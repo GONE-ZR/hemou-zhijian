@@ -1,9 +1,25 @@
 # 禾眸智鉴 · Hemou Zhijian
 
+简体中文 | [English](README.en.md)
+
+[![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-blue.svg)](https://www.python.org/)
+[![Release](https://img.shields.io/github/v/release/GONE-ZR/hemou-zhijian)](https://github.com/GONE-ZR/hemou-zhijian/releases)
+[![Demo](https://img.shields.io/badge/Demo-Online-2ea44f)](https://gone-zr.github.io/hemou-zhijian/)
+
 > 仿真优先的智慧农业病虫害 AI 预警与决策后端。
 > 没有仿真平台、没有摄像头、没有真实传感器，也能完整跑通「感知 → 决策 → 执行」闭环。
 
-[![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
+<p align="center">
+  <img src="docs/screenshots/detection.png" alt="禾眸智鉴看板：识别到玉米穗虫并给出发生等级" width="100%">
+</p>
+
+<p align="center"><sub>截图中的叶片样本由 AI 生成，仅用于演示识别效果。</sub></p>
+
+## 在线演示
+
+**https://gone-zr.github.io/hemou-zhijian/** — 打开即看，无需安装。
+在线版是纯前端演示数据；MQTT、摄像头、SQLite、执行链路请本地运行。
 
 ---
 
@@ -137,6 +153,12 @@ python scripts/verify_all.py
 包含沙箱重建、导入冒烟、接口快照比对、主链路冒烟与桌面形态检查。
 需要额外安装 `ruff`；没有 ruff 时可以先跑 `tests/smoke` 下的两个用例。
 
+## 界面预览
+
+| 收益评估与净收益决策 | 天气与作业窗口 |
+| --- | --- |
+| <img src="docs/screenshots/decision.png" alt="收益评估"> | <img src="docs/screenshots/weather.png" alt="天气与作业窗口"> |
+
 ## 许可证
 
 本项目使用 **GNU AGPL v3.0**，见 [LICENSE](LICENSE)。
@@ -150,3 +172,11 @@ python scripts/verify_all.py
 本项目用于科研、教学与技术验证，**不构成农药施用建议**。
 任何涉及实际施药、灌溉和设备控制的决策，应由具备资质的农技人员复核，
 并遵守当地农药登记、安全间隔期与环保法规。
+
+---
+
+## 参与贡献
+
+- 发现问题或有新想法：欢迎开 Issue
+- 想接自己的传感器：按上面的话题表实现一个发布者即可，欢迎把适配器提 PR
+- 如果这个项目对你有帮助，点一个 Star 是最直接的鼓励

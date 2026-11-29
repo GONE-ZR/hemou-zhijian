@@ -1,0 +1,103 @@
+# Hemou Zhijian
+
+[简体中文](README.md) | English
+
+[![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-blue.svg)](https://www.python.org/)
+[![Demo](https://img.shields.io/badge/Demo-Online-2ea44f)](https://gone-zr.github.io/hemou-zhijian/)
+
+> A simulation-first pest and disease AI backend for smart agriculture.
+> The full **sense → decide → actuate** loop runs without a simulator, a camera, or real sensors.
+
+![Dashboard](docs/screenshots/detection.png)
+
+## Live demo
+
+**https://gone-zr.github.io/hemou-zhijian/** — no installation required.
+The hosted demo uses front-end sample data; MQTT, camera, SQLite and actuator pipelines run locally.
+
+## What it does
+
+- **Sense** — consumes environmental and pest telemetry over MQTT; optionally runs a YOLOv8 segmentation model on a USB camera to count insects and estimate damaged leaf area
+- **Decide** — PDI risk index, net-benefit comparison across four treatment plans, trend forecast, confidence interval, human confirmation before dispatch
+- **Actuate** — relay mapping for irrigation, spraying, insect lamps and lighting, with interlocks and safety limits
+- **Dashboard** — single-port web UI with SSE updates, history charts, alarms, prescriptions and hot model switching
+- **Dataset loop** — automatically saves detection frames and labels for retraining
+
+The simulator is the reference data source. Real hardware plugs in through the **MQTT topic contract**;
+the backend does not need to change.
+
+## Quick start
+
+Requires Windows 10/11 and Python 3.11 (other platforms work; DPAPI secret encryption degrades gracefully).
+
+```powershell
+git clone https://github.com/GONE-ZR/hemou-zhijian.git
+cd hemou-zhijian
+python -m pip install -r requirements.txt
+
+copy config.example.json config.json
+python app.py
+```
+
+Open <http://127.0.0.1:5001/>.
+
+On first run the app copies `config.example.json` to `config.json` automatically.
+`simulator.enabled = true` by default, so demo data drives the whole pipeline even with no MQTT,
+no camera and no model.
+
+## Run modes
+
+| Mode | Requirements | Use case |
+| --- | --- | --- |
+| Pure simulation (default) | Python only | Evaluation, development, demos |
+| Simulation + camera | USB camera + `models/best.pt` | Detection and dataset capture |
+| Real hardware | MQTT broker + your sensor bridge | Field or lab deployment |
+
+## Model
+
+Weights are not stored in git. Either download the demo weight from **Releases** and place it at
+`models/best.pt`, or upload your own YOLOv8 segmentation weights from the model page.
+Without a model the vision channel is disabled; the simulation pipeline still works.
+
+## Connecting real sensors
+
+The backend only depends on MQTT topics (configurable in `config.json → mqtt.topics`):
+
+| Direction | Topic | Purpose |
+| --- | --- | --- |
+| up | `testtopic/farm/sensor/env` | Environment telemetry |
+| up | `testtopic/farm/vision/pest` | Insect count / damaged area |
+| down | `testtopic/farm/cmd/device` | Actuator commands |
+| up | `testtopic/farm/device/state` | Device state |
+| up | `testtopic/farm/device/ack` | Command acknowledgement |
+| up | `testtopic/farm/notify/water_fertilizer` | Irrigation / fertilizer advice |
+
+`gateway/` is an example adapter for the IVS virtual simulator, not a required component.
+Real sensors publish to the topics above directly.
+
+> Actuator commands can drive real relays. Validate with no load first, enable authentication,
+> and put the dashboard behind HTTPS before exposing it to a network.
+
+## Tests
+
+```powershell
+python scripts/verify_all.py
+```
+
+Covers sandbox rebuild, import smoke, API snapshot comparison, main-flow smoke and desktop checks.
+`ruff` is optional.
+
+## License
+
+**GNU AGPL v3.0**, see [LICENSE](LICENSE). AGPL is required because the vision stack depends on
+[Ultralytics](https://github.com/ultralytics/ultralytics) (AGPL-3.0). If you serve this project over a
+network, AGPL section 13 requires offering the corresponding source to users.
+
+Third-party components: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+## Disclaimer
+
+For research, teaching and technical validation only. It is **not** pesticide application advice.
+Any real spraying, irrigation or equipment control must be reviewed by a qualified agronomist and
+comply with local regulations.
