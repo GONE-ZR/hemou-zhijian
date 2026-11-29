@@ -134,6 +134,18 @@ python examples\sensor_bridge\bridge_template.py --host 127.0.0.1 --port 1883
 
 它每 3 秒生成一帧环境/虫情数据并发到默认话题，可用来验证链路。
 
+### Modbus TCP / RTU(RS485)
+
+真实传感器如果是 Modbus：
+
+```powershell
+python -m pip install -r requirements-hardware.txt
+python examples\sensor_bridge\modbus_bridge.py --map examples\sensor_bridge\modbus_map.example.json --dry-run
+```
+
+把 `modbus_map.example.json` 里的寄存器地址、缩放系数换成设备手册里的值，再去掉
+`--dry-run` 即可。字段名与本文第 2 节一致，后端不需要改。
+
 ## 8. 安全与边界
 
 - 生产环境请给 Broker 开账号密码，并在 `config.json → mqtt` 填写

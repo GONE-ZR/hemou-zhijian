@@ -1,0 +1,23 @@
+{
+  "mode": "tcp",
+  "host": "192.168.1.10",
+  "port": 502,
+  "serial_port": "COM3",
+  "baudrate": 9600,
+  "unit": 1,
+  "interval": 3.0,
+  "timeout": 2,
+  "mqtt": {
+    "host": "127.0.0.1",
+    "port": 1883,
+    "topic": "testtopic/farm/sensor/env"
+  },
+  "points": [
+    { "field": "temp", "type": "holding", "register": 0, "scale": 0.1, "unit": "C" },
+    { "field": "humidity", "type": "holding", "register": 1, "scale": 0.1, "unit": "%" },
+    { "field": "soil_temp", "type": "holding", "register": 2, "scale": 0.1, "unit": "C" },
+    { "field": "soil_moisture", "type": "holding", "register": 3, "scale": 0.1, "unit": "%" },
+    { "field": "light", "type": "holding", "register": 4, "scale": 1, "unit": "lx" },
+    { "field": "co2", "type": "holding", "register": 5, "scale": 1, "unit": "ppm" }
+  ]
+}

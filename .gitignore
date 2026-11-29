@@ -1,3 +1,6 @@
+# ===== 本地证书（自签或正式证书都不要入库）=====
+certs/
+
 # ===== 本地配置（含密钥，绝不入库；首次运行由 config.example.json 自动生成）=====
 config.json
 config.local.json

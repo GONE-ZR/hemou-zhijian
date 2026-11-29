@@ -155,7 +155,8 @@ powershell -ExecutionPolicy Bypass -File scripts\build_release.ps1
 真实硬件不需要它，直接对接 MQTT 即可。
 
 真实硬件的完整字段与报文示例见 [docs/PROTOCOL.md](docs/PROTOCOL.md)；
-可运行的发布模板见 [examples/sensor_bridge](examples/sensor_bridge)。
+可运行的发布模板见 [examples/sensor_bridge](examples/sensor_bridge)，包含
+通用 MQTT 发布模板和 **Modbus TCP / RTU(RS485)** 桥。
 
 > 执行类指令会驱动真实继电器。请先在无负载条件下验证，再接入喷药/灌溉设备；
 > 默认只监听 `127.0.0.1`，对外提供服务前务必开启口令鉴权并配置 HTTPS 反向代理。
@@ -172,6 +173,9 @@ powershell -ExecutionPolicy Bypass -File scripts\build_release.ps1
   环境数据年龄和审计行数，便于接 Prometheus / Uptime Kuma
 - **HTTPS**：`server.tls.enabled=true` + `cert`/`key`；反向代理场景设 `server.behind_proxy=true`，
   Cookie 会自动加 `Secure`
+- **证书**：`python scripts/make_self_signed_cert.py --host 192.168.1.10`；
+  反向代理样例见 `packaging/Caddyfile.example` / `packaging/nginx.conf.example`
+- **安装包签名**：`scripts/sign_release.ps1 -Pfx cert.pfx`（需要代码签名证书，可选）
 - **安全响应头**：`X-Content-Type-Options`、`X-Frame-Options`、`Referrer-Policy`、`Permissions-Policy`
 - **开机自启 / 失败重启**：
   `powershell -ExecutionPolicy Bypass -File scripts\install_task.ps1 -Action install`

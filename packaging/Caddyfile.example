@@ -1,0 +1,18 @@
+# Caddy 反向代理示例：自动申请 / 续期 HTTPS 证书
+# 用法：
+#   1. 把 hemou.example.com 换成你的域名，并解析到本机
+#   2. caddy run --config packaging/Caddyfile.example
+#   3. config.json 设置 server.behind_proxy = true，host 保持 127.0.0.1
+hemou.example.com {
+    encode gzip
+
+    reverse_proxy 127.0.0.1:5001 {
+        header_up X-Forwarded-Proto {scheme}
+        header_up X-Forwarded-For {remote_host}
+    }
+
+    # 上传识别图片 / 留样时放宽请求体
+    request_body {
+        max_size 32MB
+    }
+}

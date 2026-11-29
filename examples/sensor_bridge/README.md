@@ -27,3 +27,34 @@ python examples\sensor_bridge\bridge_template.py --host 127.0.0.1 --port 1883
 | `--host` / `--port` | `127.0.0.1` / `1883` | MQTT Broker |
 | `--prefix` | `testtopic/farm` | 话题前缀 |
 | `--interval` | `3.0` | 发布间隔（秒） |
+
+## Modbus TCP / RTU(RS485)
+
+```powershell
+python -m pip install -r requirements-hardware.txt
+
+# 1. 复制并修改寄存器映射
+copy examples\sensor_bridge\modbus_map.example.json modbus_map.json
+
+# 2. 先 dry-run，校验字段 / 寄存器 / 缩放，不连设备
+python examples\sensor_bridge\modbus_bridge.py --map modbus_map.json --dry-run
+
+# 3. 真实读取并发布
+python examples\sensor_bridge\modbus_bridge.py --map modbus_map.json
+```
+
+映射文件的关键字段：
+
+| 字段 | 说明 |
+| --- | --- |
+| `mode` | `tcp` 或 `rtu` |
+| `host` / `port` | Modbus TCP 地址 |
+| `serial_port` / `baudrate` | RTU 串口与波特率（如 `COM3` / `9600`） |
+| `unit` | 从站地址 |
+| `points[].field` | 对应后端的字段名（`temp`、`humidity`、`soil_moisture`…） |
+| `points[].type` | `holding` 或 `input` |
+| `points[].register` | 寄存器地址 |
+| `points[].scale` / `offset` | 原始值 × scale + offset |
+
+> 寄存器地址按设备手册从 0 还是 1 开始，各家不同；dry-run 只校验映射格式，
+> 真实地址请对照设备手册确认。
