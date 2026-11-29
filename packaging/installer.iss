@@ -43,5 +43,9 @@ Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: de
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Description: "启动{#MyAppName}"; Flags: nowait postinstall skipifsilent
 
+[InstallDelete]
+; 0.4.1 及更早版本的天气缓存误写进 _internal\data，升级时清掉这份残留
+Type: filesandordirs; Name: "{app}\_internal\data"
+
 [UninstallDelete]
 ; 不删除 {app}\data：运行数据由用户决定是否保留

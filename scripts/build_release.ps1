@@ -25,7 +25,7 @@ $exe = Join-Path $dist '禾眸智鉴后台.exe'
 if (-not (Test-Path $exe)) { throw "没有产物：$exe" }
 
 # PyInstaller 把 datas 放进 _internal；冻结态 BASE_DIR 是 exe 同级，必须提出来
-foreach ($name in @('web', '禾眸智鉴.ico', 'config.example.json')) {
+foreach ($name in @('web', '禾眸智鉴.ico', 'config.example.json', 'gateway', 'hemou_link.py')) {
   $src = Join-Path $dist "_internal\$name"
   $dst = Join-Path $dist $name
   if ((Test-Path $src) -and -not (Test-Path $dst)) {

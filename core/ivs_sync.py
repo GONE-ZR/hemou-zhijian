@@ -19,8 +19,24 @@ import sys
 import time
 from typing import Any, Dict, Optional, Tuple
 
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-GATEWAY_DIR = os.path.join(BASE_DIR, "gateway")
+# 可写数据区（config.json / data/）与随包脚本区（gateway/）分开：
+# 打包态数据在 exe 同级，gateway 源码在 _internal 下。
+APP_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+BUNDLE_DIR = APP_DIR
+if getattr(sys, 'frozen', False):
+    APP_DIR = os.path.dirname(os.path.abspath(sys.executable))
+    BUNDLE_DIR = getattr(sys, '_MEIPASS', APP_DIR)
+
+
+def _first_dir(*paths):
+    for p in paths:
+        if os.path.isdir(p):
+            return p
+    return paths[-1]
+
+
+GATEWAY_DIR = _first_dir(os.path.join(APP_DIR, "gateway"),
+                         os.path.join(BUNDLE_DIR, "gateway"))
 RUNTIME_CFG = os.path.join(GATEWAY_DIR, "runtime_config.json")
 
 if GATEWAY_DIR not in sys.path:
@@ -172,8 +188,8 @@ def canvas_cfg() -> Dict[str, Any]:
     所以再加一道 data/canvas.json 兜底（独立小文件，不会被后台覆盖）。
     """
     cfg: Dict[str, Any] = {}
-    for path in (os.path.join(BASE_DIR, "config.json"),
-                 os.path.join(BASE_DIR, "data", "canvas.json")):
+    for path in (os.path.join(APP_DIR, "config.json"),
+                 os.path.join(APP_DIR, "data", "canvas.json")):
         try:
             with open(path, encoding="utf-8") as f:
                 data = json.load(f) or {}

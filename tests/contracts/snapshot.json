@@ -502,7 +502,7 @@
     "relays_online": 0,
     "schema_version": 2,
     "ts": "<TS>",
-    "version": "0.4.1"
+    "version": "0.4.2"
    },
    "status": 200
   },
@@ -551,7 +551,7 @@
     "relays_on": 0,
     "schema_version": 2,
     "uptime_s": "<NUM>",
-    "version": "0.4.1"
+    "version": "0.4.2"
    },
    "status": 200
   },

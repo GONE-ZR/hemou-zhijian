@@ -104,6 +104,9 @@ Releases 提供三种文件：
 轻量包包含仿真、看板、MQTT、决策、执行链路，**不含 torch/ultralytics**。
 需要视觉检测时，用源码安装 `requirements-vision.txt`，或用 `build.spec` 自行打全量包。
 
+安装包/便携包已内置数据网关与翻译桥源码（`gateway/`、`hemou_link.py`），
+页面上的「一键恢复链路」「自动匹配」会用同一个 exe 直接拉起它们，**不需要另装 Python**。
+
 自行构建：
 
 ```powershell

@@ -22,6 +22,9 @@ import time
 import paho.mqtt.client as mqtt
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+if getattr(sys, 'frozen', False):
+    # 随 exe 一起打包运行时，脚本在 _internal；日志/端口状态要写到 exe 同级 data/
+    BASE_DIR = os.path.dirname(os.path.abspath(sys.executable))
 LOG_PATH = os.path.join(BASE_DIR, 'data', 'link.log')
 LOG_MAX_BYTES = 1 * 1024 * 1024          # 日志超过 1MB 轮转
 PORT_STATE = os.path.join(BASE_DIR, 'data', 'ivs_port.json')

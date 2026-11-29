@@ -27,6 +27,39 @@ if getattr(sys, 'frozen', False):
     BASE_DIR = os.path.dirname(os.path.abspath(sys.executable))
 sys.path.insert(0, BASE_DIR)
 
+# 随包资源（网关/翻译桥脚本）在 _internal（源码态就是仓库根），
+# 与可写数据区 BASE_DIR 分开，避免把脚本写进安装目录。
+BUNDLE_DIR = getattr(sys, '_MEIPASS', BASE_DIR)
+
+
+def _script_cmd(rel_path):
+    """随包 Python 脚本的启动参数：打包态用同一个 exe 重入，源码态用解释器。"""
+    if getattr(sys, 'frozen', False):
+        return [sys.executable, '--run-bundled', rel_path]
+    return [sys.executable, '-X', 'utf8', rel_path]
+
+
+def _run_bundled(argv):
+    """打包态子进程入口：用当前 exe 跑随包脚本（数据网关 / 翻译桥）。
+
+    不额外要求用户装 Python；脚本目录插入 sys.path 后按 __main__ 执行。
+    """
+    if not argv:
+        return 2
+    script = argv[0]
+    if not os.path.isabs(script):
+        script = os.path.join(BUNDLE_DIR, script)
+    if not os.path.isfile(script):
+        print('bundled script not found: %s' % script)
+        return 2
+    script_dir = os.path.dirname(script)
+    sys.path.insert(0, script_dir)
+    sys.argv = [script] + argv[1:]
+    os.chdir(script_dir)
+    import runpy
+    runpy.run_path(script, run_name='__main__')
+    return 0
+
 # ---- 工具函数再导出（定义体在 core/util_fs.py）----
 # core/app_*.py（mixin）与 core/routes_*.py 用 `from app import _file_meta` 之类的写法引用，
 # 所以这里必须保留同名绑定。用 noqa 标记后 ruff 的 F401 自动修复不会再把它删掉。
@@ -492,8 +525,7 @@ def create_app(app_state: App):
         import psutil
 
         out = {'ok': True, 'ts': time.strftime('%Y-%m-%d %H:%M:%S')}
-        base = os.path.dirname(os.path.abspath(__file__))
-        data_dir = os.path.join(base, 'data')
+        data_dir = os.path.join(BASE_DIR, 'data')
         os.makedirs(data_dir, exist_ok=True)
 
         procs = []
@@ -545,8 +577,8 @@ def create_app(app_state: App):
         link_err = ''
         if not link_ok:
             try:
-                subprocess.Popen([sys.executable, '-X', 'utf8', 'hemou_link.py'],
-                                 cwd=base, stdout=subprocess.DEVNULL,
+                subprocess.Popen(_script_cmd('hemou_link.py'),
+                                 cwd=BASE_DIR, stdout=subprocess.DEVNULL,
                                  stderr=subprocess.DEVNULL, creationflags=0x08000000)
                 link_started = True
                 link_ok = True
@@ -564,12 +596,11 @@ def create_app(app_state: App):
             try:
                 outf = open(os.path.join(data_dir, 'gateway.out.log'), 'ab')
                 errf = open(os.path.join(data_dir, 'gateway.log'), 'ab')
-                subprocess.Popen([sys.executable,
-                                  os.path.join(base, 'gateway', 'edge_gateway.py'),
-                                  '--ivs-ip', '192.168.56.1', '--ivs-port', str(ivs_port),
+                subprocess.Popen(_script_cmd('gateway/edge_gateway.py') +
+                                 ['--ivs-ip', '192.168.56.1', '--ivs-port', str(ivs_port),
                                   '--mqtt-host', str(m.get('host') or '127.0.0.1'),
                                   '--mqtt-port', str(m.get('port') or 1883)],
-                                 cwd=os.path.join(base, 'gateway'),
+                                 cwd=ivs_sync.GATEWAY_DIR,
                                  stdout=outf, stderr=errf, creationflags=0x08000000)
                 gw_started = True
                 gw_ok = True
@@ -603,9 +634,8 @@ def create_app(app_state: App):
         import psutil
 
         out = {'ok': False, 'ts': time.strftime('%Y-%m-%d %H:%M:%S')}
-        base = os.path.dirname(os.path.abspath(__file__))
-        data_dir = os.path.join(base, 'data')
-        gw_dir = os.path.join(base, 'gateway')
+        data_dir = os.path.join(BASE_DIR, 'data')
+        gw_dir = ivs_sync.GATEWAY_DIR
         os.makedirs(data_dir, exist_ok=True)
         changed = []
 
@@ -713,9 +743,8 @@ def create_app(app_state: App):
         try:
             outf = open(os.path.join(data_dir, 'gateway.out.log'), 'ab')
             errf = open(os.path.join(data_dir, 'gateway.log'), 'ab')
-            subprocess.Popen([sys.executable,
-                              os.path.join(gw_dir, 'edge_gateway.py'),
-                              '--ivs-ip', target['ip'], '--ivs-port', str(target['port']),
+            subprocess.Popen(_script_cmd('gateway/edge_gateway.py') +
+                             ['--ivs-ip', target['ip'], '--ivs-port', str(target['port']),
                               '--mqtt-host', str(m.get('host') or '127.0.0.1'),
                               '--mqtt-port', str(m.get('port') or 1883)],
                              cwd=gw_dir, stdout=outf, stderr=errf,
@@ -849,4 +878,6 @@ def main():
             pass
 
 if __name__ == '__main__':
+    if '--run-bundled' in sys.argv:
+        sys.exit(_run_bundled(sys.argv[sys.argv.index('--run-bundled') + 1:]))
     main()

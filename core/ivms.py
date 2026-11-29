@@ -12,9 +12,17 @@
 import json
 import os
 import re
+import sys
 import time
 
 _CACHE = {}          # path -> (mtime, size, payload)
+
+
+def _app_dir():
+    """可写数据/配置所在的根目录：打包态是 exe 同级，源码态是仓库根。"""
+    if getattr(sys, 'frozen', False):
+        return os.path.dirname(os.path.abspath(sys.executable))
+    return os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 _TYPES = [
     (('采集器',), '采集器'),
@@ -143,7 +151,7 @@ def pick_file(cfg):
         return os.path.join(folder, src) if folder else src
 
     roots = [folder] if folder else [
-        os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+        os.path.join(_app_dir(),
                      '物联网大赛-赛项三-智慧农业病虫害AI预警', 'KPC1123')
     ]
     best = None

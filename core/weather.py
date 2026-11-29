@@ -23,6 +23,7 @@ import datetime
 import json
 import os
 import re
+import sys
 import threading
 import time
 import urllib.parse
@@ -30,6 +31,9 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if getattr(sys, 'frozen', False):
+    # 打包态模块在 _internal 里，缓存必须落到 exe 同级的 data/
+    BASE_DIR = os.path.dirname(os.path.abspath(sys.executable))
 CACHE_PATH = os.path.join(BASE_DIR, 'data', 'weather_cache.json')
 
 UA = ('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '

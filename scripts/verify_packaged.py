@@ -53,7 +53,7 @@ def main(argv):
     #    这也正好满足 6.3「前端资源可外置，改界面不用重打包」。
     internal = os.path.join(DIST, '_internal')
     moved = []
-    for name in ('config.json', 'web', '禾眸智鉴.ico'):
+    for name in ('config.json', 'web', '禾眸智鉴.ico', 'gateway', 'hemou_link.py'):
         src = os.path.join(internal, name)
         dst = os.path.join(DIST, name)
         if os.path.exists(src) and not os.path.exists(dst):
