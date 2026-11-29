@@ -91,7 +91,14 @@ class Store:
                     id TEXT PRIMARY KEY,
                     action TEXT, note TEXT, operator TEXT, ts TEXT
                 );
+                CREATE TABLE IF NOT EXISTS audit_log (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    ts TEXT NOT NULL,
+                    ip TEXT, method TEXT, path TEXT, status INTEGER,
+                    operator TEXT, role TEXT, duration_ms REAL, note TEXT
+                );
                 CREATE INDEX IF NOT EXISTS idx_sensor_ts ON sensor(ts);
+                CREATE INDEX IF NOT EXISTS idx_audit_ts ON audit_log(ts);
                 CREATE INDEX IF NOT EXISTS idx_mqtt_ts ON mqtt_msg(ts);
                 CREATE INDEX IF NOT EXISTS idx_decision_ts ON decision(ts);
                 """
@@ -449,6 +456,26 @@ class Store:
             cur = self._conn.execute(sql, args)
             return cur.fetchall()
 
+    # ---------- 操作审计 ----------
+    def add_audit(self, rec):
+        sql = ("INSERT INTO audit_log(ts,ip,method,path,status,operator,role,duration_ms,note) "
+               "VALUES(?,?,?,?,?,?,?,?,?)")
+        with self._lock, self._conn:
+            self._conn.execute(sql, (
+                rec.get('ts'), rec.get('ip'), rec.get('method'), rec.get('path'),
+                rec.get('status'), rec.get('operator'), rec.get('role'),
+                rec.get('duration_ms'), rec.get('note', '')))
+
+    def audit(self, limit=100):
+        rows = self._query(
+            "SELECT ts,ip,method,path,status,operator,role,duration_ms,note "
+            "FROM audit_log ORDER BY id DESC LIMIT ?", (int(limit),))
+        cols = ('ts', 'ip', 'method', 'path', 'status', 'operator', 'role', 'duration_ms', 'note')
+        return [dict(zip(cols, r)) for r in rows]
+
+    def audit_count(self):
+        return int(self._query("SELECT COUNT(*) FROM audit_log")[0][0])
+
     # ---------- 清理 ----------
     def trim(self):
         with self._lock, self._conn:
@@ -466,6 +493,8 @@ class Store:
                                '(SELECT id FROM pest ORDER BY id DESC LIMIT 3000)')
             self._conn.execute('DELETE FROM decision WHERE id NOT IN '
                                '(SELECT id FROM decision ORDER BY id DESC LIMIT 2000)')
+            self._conn.execute('DELETE FROM audit_log WHERE id NOT IN '
+                               '(SELECT id FROM audit_log ORDER BY id DESC LIMIT 5000)')
 
     def close(self):
         """关闭前 checkpoint，避免把 WAL 留在磁盘上（强杀会丢最近数据）。"""

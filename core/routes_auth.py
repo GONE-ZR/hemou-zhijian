@@ -42,8 +42,10 @@ def register(flask_app, app_state):
         if ok:
             hours = app_state.auth.session_hours
             had_secret = bool(app_state.auth.cfg.get('secret'))
+            tls_on = bool(((app_state.cfg.get('server') or {}).get('tls') or {}).get('enabled'))
             resp.set_cookie(auth_mod.COOKIE_NAME, app_state.auth.issue(),
-                            max_age=int(hours * 3600), httponly=True, samesite='Lax')
+                            max_age=int(hours * 3600), httponly=True, samesite='Lax',
+                            secure=bool(request.is_secure or tls_on))
             if not had_secret:
                 # 首次登录会生成会话密钥；不落盘的话重启后所有 Cookie 立刻失效
                 app_state.save_cfg()

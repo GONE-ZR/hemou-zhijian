@@ -261,6 +261,10 @@
    },
    "status": 404
   },
+  "GET /api/audit [normal]": {
+   "ctype": "application/json",
+   "status": 200
+  },
   "GET /api/auth/status [normal]": {
    "ctype": "application/json",
    "json": {
@@ -496,9 +500,9 @@
     "mqtt": false,
     "ok": true,
     "relays_online": 0,
-    "schema_version": 1,
+    "schema_version": 2,
     "ts": "<TS>",
-    "version": "0.2.0"
+    "version": "0.3.0"
    },
    "status": 200
   },
@@ -525,6 +529,29 @@
     "msg": "当前是手动粘贴模式：把行情资料贴到下面文本框即可",
     "ok": false,
     "provider": "manual"
+   },
+   "status": 200
+  },
+  "GET /api/metrics [normal]": {
+   "ctype": "application/json",
+   "json": {
+    "audit_rows": "<NUM>",
+    "camera": {
+     "online": false
+    },
+    "env_age_s": null,
+    "model": false,
+    "mqtt": {
+     "connected": false,
+     "msgs": "<NUM>",
+     "pkts": "<NUM>"
+    },
+    "ok": true,
+    "pest_count": 0.0,
+    "relays_on": 0,
+    "schema_version": 2,
+    "uptime_s": "<NUM>",
+    "version": "0.3.0"
    },
    "status": 200
   },
@@ -3860,7 +3887,7 @@
   }
  },
  "meta": {
-  "case_count": 136,
+  "case_count": 138,
   "note": "",
   "skipped": {
    "GET /api/camera/scan": "会 open 真实摄像头设备，DSHOW 抢句柄会杀进程",

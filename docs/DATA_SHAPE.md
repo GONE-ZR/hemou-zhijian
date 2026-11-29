@@ -8,7 +8,7 @@
 
 | 类型 | 文件 | 说明 |
 | --- | --- | --- |
-| SQLite 主库 | `hemou.db` | 时序数据 + 日志 + AI 留痕，单文件免安装；带 `PRAGMA user_version` |
+| SQLite 主库 | `hemou.db` | 时序数据 + 日志 + AI 留痕 + 操作审计，单文件免安装；带 `PRAGMA user_version` |
 | 备份 | `backups/hemou-backup-*.zip` | 启动时按需自动备份，保留最近 7 份 |
 | SQLite WAL | `hemou.db-wal`（≈4.1 MB）、`hemou.db-shm` | 运行期产生，正常退出会 checkpoint |
 | 抓帧 | `shots/shot_*.jpg`、`shots/cap_*.jpg` | 手动抓帧 / 诊断留图 |
@@ -30,7 +30,8 @@
 | 存储库 | `sqlite3` 标准库，无 ORM |
 | 建表 | `core/store.py` 启动时 `CREATE TABLE IF NOT EXISTS` |
 | 老库兼容 | 缺列时 `ALTER TABLE ... ADD COLUMN` 自动补（`soil_temp` / `co2` / `soil_source` 就是这样加的） |
-| `schema_version` | `PRAGMA user_version`，当前值见 `core/version.py::SCHEMA_VERSION`（=1） |
+| `schema_version` | `PRAGMA user_version`，当前值见 `core/version.py::SCHEMA_VERSION`（=2） |
+| 审计表 | `audit_log`：时间、IP、方法、路径、状态码、操作者、耗时；只记写操作，不记请求体 |
 | 升级保护 | 检测到旧库时先用 sqlite backup API 生成 `hemou.db.bak-v0-时间戳`，再补列、写版本 |
 | 版本过高 | 数据库版本高于程序支持版本时拒绝启动，并给出明确提示 |
 | 保留策略 | `keep_mqtt_rows: 5000` / `keep_sensor_rows: 20000`（config.json → storage） |

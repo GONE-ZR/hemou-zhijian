@@ -26,3 +26,6 @@ jobs:
 
       - name: Backup
         run: python tests/smoke/test_backup.py
+
+      - name: Audit log
+        run: python tests/smoke/test_audit.py

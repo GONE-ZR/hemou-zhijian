@@ -30,6 +30,7 @@ sys.path.insert(0, BASE_DIR)
 # ---- 工具函数再导出（定义体在 core/util_fs.py）----
 # core/app_*.py（mixin）与 core/routes_*.py 用 `from app import _file_meta` 之类的写法引用，
 # 所以这里必须保留同名绑定。用 noqa 标记后 ruff 的 F401 自动修复不会再把它删掉。
+from core import audit as audit_mod
 from core import auth as auth_mod  # noqa: E402
 from core import autopilot as autopilot_mod  # noqa: E402
 from core import custody as custody_mod  # noqa: E402
@@ -122,6 +123,13 @@ def _validate_config(cfg):
         raise TypeError('config.json → server.port 必须是整数') from exc
     if not (1 <= port <= 65535):
         raise ValueError(f'config.json → server.port 超出范围：{port}')
+    tls = cfg['server'].get('tls') or {}
+    if tls.get('enabled'):
+        for name in ('cert', 'key'):
+            path = str(tls.get(name) or '')
+            path = path if os.path.isabs(path) else os.path.join(BASE_DIR, path)
+            if not path or not os.path.isfile(path):
+                raise ValueError(f'config.json → server.tls.{name} 文件不存在：{path}')
 
 def _hm_short(sec):
     """秒 → 简短可读（900 → 15 分钟）。仅用于日志/提示文案。"""
@@ -231,6 +239,7 @@ class App(CfgMixin, EnvMixin, RelayMixin, DatasetMixin, TrainMixin, PrescribeMix
         self._last_advice_key = None
         self._stop = threading.Event()
         self._tick_thread = None
+        self.started_at = time.time()
 
         # ---- 墒情软测量（实验台没有土壤湿度传感器）----
         self.soil_est = float(self.agr_cfg.get('initial_soil_estimate', 62))
@@ -358,6 +367,11 @@ class App(CfgMixin, EnvMixin, RelayMixin, DatasetMixin, TrainMixin, PrescribeMix
 # ---------------- Flask ----------------
 def create_app(app_state: App):
     flask_app = Flask(__name__, static_folder=None)
+    # 反向代理场景：让 request.is_secure / remote_addr 反映代理后的真实值
+    if (app_state.cfg.get('server') or {}).get('behind_proxy'):
+        from werkzeug.middleware.proxy_fix import ProxyFix
+        flask_app.wsgi_app = ProxyFix(flask_app.wsgi_app, x_for=1, x_proto=1,
+                                      x_host=1, x_port=1)
     # 2026-11-17：中文不转义 —— 每个汉字从 6 字节降回 3 字节，接口体积普遍小 30~40%
     try:
         flask_app.json.ensure_ascii = False
@@ -722,6 +736,7 @@ def create_app(app_state: App):
         out['msg'] = sync.get('msg') or ('已匹配网关端口 %s' % target)
         return jsonify(out)
 
+    audit_mod.register(flask_app, app_state)
     return flask_app
 
 def _port_busy(host, port):
@@ -746,8 +761,16 @@ def main():
     # 生产形态：同源托管 Vue 构建产物（找不到则回落内置旧看板）
     global DIST_DIR
     DIST_DIR = resolve_dist_dir(cfg.get('server'))
+    tls = cfg['server'].get('tls') or {}
+    ssl_context = None
+    if tls.get('enabled'):
+        cert = str(tls.get('cert') or '')
+        key = str(tls.get('key') or '')
+        cert = cert if os.path.isabs(cert) else os.path.join(BASE_DIR, cert)
+        key = key if os.path.isabs(key) else os.path.join(BASE_DIR, key)
+        ssl_context = (cert, key)
     shown_host = '127.0.0.1' if host in ('', '0.0.0.0', '::') else host
-    url = 'http://%s:%d/' % (shown_host, port)
+    url = '%s://%s:%d/' % ('https' if ssl_context else 'http', shown_host, port)
     want_browser = (cfg['server'].get('open_browser', True)
                     and os.environ.get('HEMOU_NO_BROWSER') != '1')
 
@@ -793,7 +816,8 @@ def main():
         if state.auth.required:
             state.log('[安全] 已开启口令登录：首次访问会跳转 /login')
         try:
-            flask_app.run(host=host, port=port, threaded=True, use_reloader=False)
+            flask_app.run(host=host, port=port, threaded=True, use_reloader=False,
+                          ssl_context=ssl_context)
         finally:
             state.shutdown()
     finally:

@@ -132,8 +132,23 @@ python app.py
 `gateway/` 目录是 **IVS 虚拟仿真平台适配器示例**，不是必需组件。
 真实硬件不需要它，直接对接 MQTT 即可。
 
+真实硬件的完整字段与报文示例见 [docs/PROTOCOL.md](docs/PROTOCOL.md)；
+可运行的发布模板见 [examples/sensor_bridge](examples/sensor_bridge)。
+
 > 执行类指令会驱动真实继电器。请先在无负载条件下验证，再接入喷药/灌溉设备；
 > 默认只监听 `127.0.0.1`，对外提供服务前务必开启口令鉴权并配置 HTTPS 反向代理。
+
+## 安全与运维
+
+- **操作审计**：所有写操作（POST/PUT/DELETE/PATCH）写入 SQLite `audit_log`，
+  `GET /api/audit?limit=100` 可查；请求体不落库，避免口令/Key 泄露
+- **运行指标**：`GET /api/metrics` 返回版本、schema、MQTT、摄像头、模型、继电器、
+  环境数据年龄和审计行数，便于接 Prometheus / Uptime Kuma
+- **HTTPS**：`server.tls.enabled=true` + `cert`/`key`；反向代理场景设 `server.behind_proxy=true`，
+  Cookie 会自动加 `Secure`
+- **安全响应头**：`X-Content-Type-Options`、`X-Frame-Options`、`Referrer-Policy`、`Permissions-Policy`
+- **开机自启 / 失败重启**：
+  `powershell -ExecutionPolicy Bypass -File scripts\install_task.ps1 -Action install`
 
 ## 配置
 
@@ -153,9 +168,10 @@ core/                  业务模块（决策、视觉、存储、MQTT、鉴权�
 gateway/               IVS 仿真平台适配器示例（可选）
 web/                   看板前端（HTML + CSS + JS）
 models/                模型权重目录（不入库）
-scripts/               验收与诊断脚本
+scripts/               验收、诊断、备份与 Windows 计划任务脚本
 tests/                 冒烟测试与接口快照
-docs/                  维护手册、数据形态、打包说明
+docs/                  维护手册、数据形态、MQTT 协议、打包说明
+examples/              传感器桥模板（硬件接入起点）
 ```
 
 ## 测试
@@ -171,6 +187,7 @@ python scripts/verify_all.py
 python tests/smoke/test_auth_unit.py
 python tests/smoke/test_store_schema.py   # 数据库版本与老库迁移
 python tests/smoke/test_backup.py         # 备份与保留策略
+python tests/smoke/test_audit.py          # 操作审计写入与查询
 ```
 
 ## 界面预览

@@ -49,6 +49,9 @@ def main():
        st_old.migration_backup or '')
     cols = {r[1] for r in st_old._conn.execute('PRAGMA table_info(sensor)')}
     ck('缺失列已补', {'soil_temp', 'co2', 'soil_source'} <= cols)
+    tables = {r[0] for r in st_old._conn.execute(
+        "SELECT name FROM sqlite_master WHERE type='table'")}
+    ck('审计表已建', 'audit_log' in tables)
     n = st_old._conn.execute('SELECT COUNT(*) FROM sensor').fetchone()[0]
     ck('历史数据未丢', n == 1, f'rows={n}')
     st_old.close()

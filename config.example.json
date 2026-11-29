@@ -11,6 +11,12 @@
       "password_hash": "",
       "session_hours": 12,
       "secret": ""
+    },
+    "behind_proxy": false,
+    "tls": {
+      "enabled": false,
+      "cert": "",
+      "key": ""
     }
   },
   "mqtt": {

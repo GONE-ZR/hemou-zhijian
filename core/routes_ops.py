@@ -30,6 +30,32 @@ def register(flask_app, app_state):
                         'relays_online': sum(1 for r in app_state.relays if r.get('on'))})
 
 
+    @flask_app.route('/api/metrics')
+    def metrics():
+        """给运维/监控用的轻量指标（JSON，不依赖额外组件）。"""
+        with app_state.lock:
+            pest = dict(app_state.pest or {})
+        age = app_state.env_age_s()
+        mqtt = app_state.mqtt_status or {}
+        return jsonify({
+            'ok': True,
+            'version': __version__,
+            'schema_version': app_state.store.schema_version(),
+            'uptime_s': round(time.time() - app_state.started_at, 1),
+            'mqtt': {
+                'connected': bool(app_state.bridge.connected),
+                'msgs': int(mqtt.get('msgs') or 0),
+                'pkts': int(getattr(app_state.bridge, 'msg_count', 0) or 0),
+            },
+            'camera': {'online': bool(app_state.vision.online)},
+            'model': app_state.vision.model is not None,
+            'relays_on': sum(1 for r in app_state.relays if r.get('on')),
+            'env_age_s': None if age is None else round(age, 1),
+            'pest_count': pest.get('count'),
+            'audit_rows': app_state.store.audit_count(),
+        })
+
+
     @flask_app.route('/api/sync/check')
     def sync_check():
         """新开一条 IVS 连接读画布当前值，和网页 env 逐项对比。

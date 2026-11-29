@@ -26,7 +26,7 @@
 | # | 类别 | 规则 |
 | --- | --- | --- |
 | N1 | 时间字段 | 键名 ∈ `{ts,time,mtime,since,at,last_ts,fetched_at,updated_at,created_at,started_at,expire}` 或以 `_ts` / `_at` 结尾 → 值替换为 `"<TS>"` |
-| N2 | 易失数值 | 键名 ∈ `{fps,infer_ms,ms,uptime_s,pid,size_mb,disk_free_gb,disk_total_gb,elapsed,rss_mb,cpu,load1,load5,pkts,msgs}` → 值替换为 `"<NUM>"` |
+| N2 | 易失数值 | 键名 ∈ `{fps,infer_ms,ms,uptime_s,pid,size_mb,disk_free_gb,disk_total_gb,elapsed,rss_mb,cpu,load1,load5,pkts,msgs,audit_rows}` → 值替换为 `"<NUM>"` |
 | N3 | 浮点 | 其余 float/int 按 `round(v, 3)`；`bool` 不参与 |
 | N4 | 绝对路径 | 字符串里的 `X:\...` 段替换为 `"<PATH>"`（桌面端必须，安装目录/用户目录逐机不同） |
 | N5 | 日期时间串 | `\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}` → `<TS>`；纯日期 `\d{4}-\d{2}-\d{2}` → `<DATE>` |
@@ -37,7 +37,7 @@
 | N10 | 二进制/大文本响应 | 正文 >64 KB 时只存 `len + sha256`，不存正文 |
 | N11 | JSON 正文长度 | **不比对** `len`（字节长度随归一化前的数字位数变化，只看解析后结构） |
 | N12 | 结构指纹端点 | `/api/weather*`、`/api/ai/market/live`（外网数据）只存 `json_shape`：保留键名与层级；列表统一为 `<LIST>`，布尔为 `<BOOL>`，叶子值为 `<STR>` / `<NUM>` / `<NULL>`（缓存、在线状态、布尔标记都会变） |
-| N13 | 运行历史端点 | `/api/timeline`、`/api/history`、`/api/logs`、`/api/ai/logs` 只比对 `status` / `ctype`；行数与字段出现情况随本次运行变化，不作为契约（详情见 `api_snapshot.py::DIGEST_ONLY_PREFIXES`） |
+| N13 | 运行历史端点 | `/api/timeline`、`/api/history`、`/api/logs`、`/api/ai/logs`、`/api/audit` 只比对 `status` / `ctype`；行数与字段出现情况随本次运行变化，不作为契约（详情见 `api_snapshot.py::DIGEST_ONLY_PREFIXES`） |
 
 ## 三、被显式排除、不参与比对的字段
 

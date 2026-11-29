@@ -40,7 +40,7 @@ VOLATILE_KEYS = {
     'fps', 'infer_ms', 'ms', 'uptime_s', 'pid', 'size_mb', 'disk_free_gb',
     'disk_total_gb', 'elapsed', 'rss_mb', 'cpu', 'load1', 'load5',
     'frame_age_s', 'jpeg_len', 'duration_s', 'env_age_s', 'age_s',
-    'pkts', 'msgs',
+    'pkts', 'msgs', 'audit_rows',
 }
 
 RE_TS = re.compile(r'\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(?:\.\d+)?')
@@ -53,7 +53,8 @@ RE_WINPATH = re.compile(r'[A-Za-z]:\\[^\s"\']*')
 SHAPE_ONLY_PREFIXES = ('/api/weather', '/api/ai/market/live')
 
 # 只比对「字段路径签名」的端点：内容是运行历史（DB 行），条数与顺序随本次跑的用例变化
-DIGEST_ONLY_PREFIXES = ('/api/timeline', '/api/history', '/api/logs', '/api/ai/logs')
+DIGEST_ONLY_PREFIXES = ('/api/timeline', '/api/history', '/api/logs', '/api/ai/logs',
+                        '/api/audit')
 
 
 def signature(obj, prefix=''):
