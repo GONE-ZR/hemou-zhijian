@@ -2,6 +2,7 @@
 
 简体中文 | [English](README.en.md) | [中文使用说明](docs/使用说明.md)
 
+[![CI](https://github.com/GONE-ZR/hemou-zhijian/actions/workflows/ci.yml/badge.svg)](https://github.com/GONE-ZR/hemou-zhijian/actions/workflows/ci.yml)
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
 [![Python 3.11](https://img.shields.io/badge/Python-3.11-blue.svg)](https://www.python.org/)
 [![Release](https://img.shields.io/github/v/release/GONE-ZR/hemou-zhijian)](https://github.com/GONE-ZR/hemou-zhijian/releases)
