@@ -502,7 +502,7 @@
     "relays_online": 0,
     "schema_version": 2,
     "ts": "<TS>",
-    "version": "0.3.0"
+    "version": "0.4.0"
    },
    "status": 200
   },
@@ -551,7 +551,7 @@
     "relays_on": 0,
     "schema_version": 2,
     "uptime_s": "<NUM>",
-    "version": "0.3.0"
+    "version": "0.4.0"
    },
    "status": 200
   },
@@ -2254,11 +2254,28 @@
    },
    "status": 400
   },
+  "POST /api/alerts/test [badjson]": {
+   "ctype": "application/json",
+   "json": {
+    "msg": "未配置 alerts.webhook_url",
+    "ok": false
+   },
+   "status": 400
+  },
+  "POST /api/alerts/test [normal]": {
+   "ctype": "application/json",
+   "json": {
+    "msg": "未配置 alerts.webhook_url",
+    "ok": false
+   },
+   "status": 400
+  },
   "POST /api/auth/login [badjson]": {
    "ctype": "application/json",
    "json": {
     "msg": "服务端未设置口令，请重启后台以自动生成",
-    "ok": false
+    "ok": false,
+    "role": null
    },
    "status": 401
   },
@@ -2266,7 +2283,8 @@
    "ctype": "application/json",
    "json": {
     "msg": "服务端未设置口令，请重启后台以自动生成",
-    "ok": false
+    "ok": false,
+    "role": null
    },
    "status": 401
   },
@@ -3887,7 +3905,7 @@
   }
  },
  "meta": {
-  "case_count": 138,
+  "case_count": 140,
   "note": "",
   "skipped": {
    "GET /api/camera/scan": "会 open 真实摄像头设备，DSHOW 抢句柄会杀进程",

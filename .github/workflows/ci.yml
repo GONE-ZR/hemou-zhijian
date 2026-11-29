@@ -29,3 +29,6 @@ jobs:
 
       - name: Audit log
         run: python tests/smoke/test_audit.py
+
+      - name: Alert webhook payloads
+        run: python tests/smoke/test_alerts.py

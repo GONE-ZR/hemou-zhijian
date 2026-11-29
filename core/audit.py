@@ -14,13 +14,15 @@ SENSITIVE_PREFIXES = (
 WRITE_METHODS = {'POST', 'PUT', 'DELETE', 'PATCH'}
 
 
-def _operator(app_state):
+def _actor(app_state):
+    """返回 (操作者, 角色)。本机未启用鉴权时按 local/admin 记录。"""
     try:
         if not app_state.auth.required:
-            return 'local'
-        return 'operator' if app_state.auth.check(request) else 'anonymous'
+            return 'local', 'admin'
+        role = app_state.auth.role(request)
+        return (role or 'anonymous'), (role or '-')
     except Exception:                                          # noqa: BLE001
-        return '-'
+        return '-', '-'
 
 
 def register(flask_app, app_state):
@@ -50,14 +52,15 @@ def register(flask_app, app_state):
             try:
                 t0 = getattr(request, '_audit_t0', time.time())
                 sensitive = any(request.path.startswith(p) for p in SENSITIVE_PREFIXES)
+                actor, role = _actor(app_state)
                 app_state.store.add_audit({
                     'ts': time.strftime('%Y-%m-%d %H:%M:%S'),
                     'ip': request.remote_addr or '-',
                     'method': request.method,
                     'path': request.path[:200],
                     'status': resp.status_code,
-                    'operator': _operator(app_state),
-                    'role': 'admin' if not app_state.auth.required else 'operator',
+                    'operator': actor,
+                    'role': role,
                     'duration_ms': round((time.time() - t0) * 1000.0, 1),
                     'note': 'sensitive' if sensitive else '',
                 })

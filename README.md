@@ -91,6 +91,28 @@ python app.py
 > 摄像头和模型都是可选的。没有摄像头时视觉通道会提示离线，环境与虫情仍由模拟器驱动。
 > Linux 无桌面环境时，可把 `opencv-python` 换成 `opencv-python-headless`。
 
+## 安装包与便携包
+
+Releases 提供三种文件：
+
+| 文件 | 说明 |
+| --- | --- |
+| `hemou-zhijian-setup-<version>.exe` | Windows 安装包（轻量版，不含 YOLO） |
+| `hemou-zhijian-v<version>-win64-lite.zip` | 免安装便携包（解压即用） |
+| `best.pt` | YOLOv8 分割演示权重 |
+
+轻量包包含仿真、看板、MQTT、决策、执行链路，**不含 torch/ultralytics**。
+需要视觉检测时，用源码安装 `requirements-vision.txt`，或用 `build.spec` 自行打全量包。
+
+自行构建：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\build_release.ps1
+```
+
+安装包会装到 `%LOCALAPPDATA%\Programs\HemouZhijian`，不需要管理员权限；
+运行数据留在安装目录的 `data/`，卸载时不会自动删除。
+
 ## 三种运行模式
 
 | 模式 | 需要什么 | 适用场景 |
@@ -140,8 +162,12 @@ python app.py
 
 ## 安全与运维
 
+- **角色权限**：`viewer` 只读、`operator` 可执行、`admin` 可改密钥/模型/审计；
+  用 `python scripts/set_password.py --add --name admin --role admin` 管理
 - **操作审计**：所有写操作（POST/PUT/DELETE/PATCH）写入 SQLite `audit_log`，
   `GET /api/audit?limit=100` 可查；请求体不落库，避免口令/Key 泄露
+- **告警通道**：`server.alerts.webhook_url` 支持飞书 / 企微 / 钉钉 / 通用 webhook；
+  `POST /api/alerts/test` 可发测试消息，同一告警 30 分钟内不重复
 - **运行指标**：`GET /api/metrics` 返回版本、schema、MQTT、摄像头、模型、继电器、
   环境数据年龄和审计行数，便于接 Prometheus / Uptime Kuma
 - **HTTPS**：`server.tls.enabled=true` + `cert`/`key`；反向代理场景设 `server.behind_proxy=true`，

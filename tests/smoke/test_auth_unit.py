@@ -42,14 +42,38 @@ def main():
     ck('识别已设口令', a.has_password() is True)
 
     tok = a.issue()
-    ck('会话令牌自洽', a.verify_token(tok) is True, tok[:12] + '…')
-    ck('篡改令牌被拒', a.verify_token(tok[:-2] + 'ff') is False)
-    ck('乱码令牌被拒', a.verify_token('not-a-token') is False)
+    ck('会话令牌自洽', a.verify_token(tok) == 'admin', tok[:12] + '…')
+    ck('篡改令牌被拒', a.verify_token(tok[:-2] + 'ff') is None)
+    ck('乱码令牌被拒', a.verify_token('not-a-token') is None)
+    ck('operator 令牌角色正确', a.verify_token(a.issue('operator')) == 'operator')
+    ck('viewer 令牌角色正确', a.verify_token(a.issue('viewer')) == 'viewer')
+    ck('未知角色降级 viewer', a.verify_token(a.issue('bogus')) == 'viewer')
 
-    ok, msg = a.login('demo-1234', ip='127.0.0.1')
+    ok, msg, role = a.login('demo-1234', ip='127.0.0.1')
     ck('登录成功分支', ok is True, msg)
-    ok, msg = a.login('wrong-pass', ip='127.0.0.1')
-    ck('登录失败分支', ok is False, msg)
+    ck('单口令兼容为 admin', role == 'admin', str(role))
+    ok, msg, role = a.login('wrong-pass', ip='127.0.0.1')
+    ck('登录失败分支', ok is False and role is None, msg)
+
+    # 多用户角色
+    cfg2 = {'server': {'host': '0.0.0.0', 'auth': {
+        'enabled': True, 'secret': 'x' * 32, 'session_hours': 1,
+        'users': [
+            {'name': 'admin', 'role': 'admin', 'password_hash': auth_mod.hash_password('admin-pass')},
+            {'name': 'op', 'role': 'operator', 'password_hash': auth_mod.hash_password('op-pass')},
+            {'name': 'view', 'role': 'viewer', 'password_hash': auth_mod.hash_password('view-pass')},
+        ]}}}
+    a2 = auth_mod.Auth(cfg2, tmp, '0.0.0.0')
+    for pw, want in (('admin-pass', 'admin'), ('op-pass', 'operator'), ('view-pass', 'viewer')):
+        ok, msg, role = a2.login(pw, ip='10.0.0.%d' % len(pw))
+        ck(f'多用户登录 {want}', ok is True and role == want, f'{msg}/{role}')
+
+    from core import permissions
+    ck('viewer 不能执行继电器', permissions.allows('viewer', 'POST', '/api/relay') is False)
+    ck('operator 可以执行继电器', permissions.allows('operator', 'POST', '/api/relay') is True)
+    ck('operator 不能改密钥', permissions.allows('operator', 'POST', '/api/security/encrypt') is False)
+    ck('admin 可以改密钥', permissions.allows('admin', 'POST', '/api/security/encrypt') is True)
+    ck('viewer 可以读状态', permissions.allows('viewer', 'GET', '/api/state') is True)
     for _ in range(6):
         a.login('wrong-pass', ip='9.9.9.9')
     ck('失败 5 次后限流', a.too_many('9.9.9.9') is True)

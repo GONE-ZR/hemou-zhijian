@@ -10,7 +10,8 @@
       "enabled": false,
       "password_hash": "",
       "session_hours": 12,
-      "secret": ""
+      "secret": "",
+      "users": []
     },
     "behind_proxy": false,
     "tls": {
@@ -1277,5 +1278,13 @@
         "cooldown_s": 5
       }
     ]
+  },
+  "alerts": {
+    "enabled": false,
+    "webhook_url": "",
+    "format": "auto",
+    "min_level": "warn",
+    "repeat_minutes": 30,
+    "timeout_s": 5
   }
 }

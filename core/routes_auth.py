@@ -37,19 +37,19 @@ def register(flask_app, app_state):
     def auth_login():
         body = request.get_json(silent=True) or {}
         ip = request.remote_addr or '-'
-        ok, msg = app_state.auth.login(str(body.get('password') or ''), ip)
-        resp = jsonify({'ok': ok, 'msg': msg})
+        ok, msg, role = app_state.auth.login(str(body.get('password') or ''), ip)
+        resp = jsonify({'ok': ok, 'msg': msg, 'role': role})
         if ok:
             hours = app_state.auth.session_hours
             had_secret = bool(app_state.auth.cfg.get('secret'))
             tls_on = bool(((app_state.cfg.get('server') or {}).get('tls') or {}).get('enabled'))
-            resp.set_cookie(auth_mod.COOKIE_NAME, app_state.auth.issue(),
+            resp.set_cookie(auth_mod.COOKIE_NAME, app_state.auth.issue(role),
                             max_age=int(hours * 3600), httponly=True, samesite='Lax',
                             secure=bool(request.is_secure or tls_on))
             if not had_secret:
                 # 首次登录会生成会话密钥；不落盘的话重启后所有 Cookie 立刻失效
                 app_state.save_cfg()
-            app_state.log('[安全] 操作员登录成功（来自 %s）' % ip)
+            app_state.log(f'[安全] {role} 登录成功（来自 {ip}）')
         return resp, (200 if ok else 401)
 
 
@@ -66,7 +66,7 @@ def register(flask_app, app_state):
         old = str(body.get('old') or '')
         new = str(body.get('new') or '')
         if app_state.auth.has_password():
-            ok, why = app_state.auth.login(old, request.remote_addr or '-')
+            ok, why, _role = app_state.auth.login(old, request.remote_addr or '-')
             if not ok:
                 return jsonify({'ok': False, 'msg': '原口令校验失败：%s' % why}), 401
         ok, msg = app_state.auth.set_password(new)

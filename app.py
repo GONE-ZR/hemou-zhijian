@@ -36,6 +36,7 @@ from core import autopilot as autopilot_mod  # noqa: E402
 from core import custody as custody_mod  # noqa: E402
 from core import (  # noqa: E402
     ivs_sync,  # noqa: E402
+    permissions,
     quality,
     routes_auth,  # noqa: E402
     routes_camera,  # noqa: E402
@@ -48,6 +49,7 @@ from core import secrets as secrets_mod  # noqa: E402
 from core import weather as weather_mod  # noqa: E402
 from core.ai_routes import ai_bp  # noqa: E402
 from core.ai_routes import init as ai_init
+from core.alerts import AlertNotifier
 from core.bus import Bus  # noqa: E402
 from core.llm import LLMClient  # noqa: E402
 from core.mqtt_bridge import MqttBridge  # noqa: E402
@@ -206,6 +208,8 @@ class App(CfgMixin, EnvMixin, RelayMixin, DatasetMixin, TrainMixin, PrescribeMix
                            keep_sensor=st.get('keep_sensor_rows', 20000))
         self.snap_dir = os.path.join(BASE_DIR, st.get('snapshot_dir', 'data/shots'))
         os.makedirs(self.snap_dir, exist_ok=True)
+        self.alerts = AlertNotifier(cfg.get('alerts') or {},
+                                    os.path.join(BASE_DIR, 'data'), self.log)
 
         self.bus = Bus()
         self.lock = threading.RLock()
@@ -385,26 +389,28 @@ def create_app(app_state: App):
     flask_app.register_blueprint(weather_bp)
 
     # ---------------- P1 鉴权：操作员口令 ----------------
-    PUBLIC_PATHS = {'/login', '/api/auth/login', '/api/auth/status',
+    PUBLIC_PATHS = {'/login', '/api/auth/login', '/api/auth/status', '/api/auth/logout',
                     '/api/health', '/api/link/ensure', '/favicon.ico'}
 
     @flask_app.before_request
     def _auth_guard():
-        """绑 127.0.0.1 时默认放行；绑 0.0.0.0 / 局域网时强制口令登录。
-
-        以前没有任何鉴权，任何能访问这个端口的人都能下发继电器、批准处方。
-        """
+        """绑 127.0.0.1 时默认放行；绑 0.0.0.0 / 局域网时强制登录并按角色授权。"""
         if not app_state.auth.required:
             return None
         path = request.path
         if path in PUBLIC_PATHS:
             return None
-        if app_state.auth.check(request):
-            return None
-        if path.startswith('/api/'):
-            return jsonify({'ok': False, 'need_login': True,
-                            'msg': '需要登录：请打开 /login'}), 401
-        return redirect('/login')
+        role = app_state.auth.role(request)
+        if not role:
+            if path.startswith('/api/'):
+                return jsonify({'ok': False, 'need_login': True,
+                                'msg': '需要登录：请打开 /login'}), 401
+            return redirect('/login')
+        need = permissions.required_role(request.method, path)
+        if permissions.ROLE_ORDER[role] < permissions.ROLE_ORDER[need]:
+            return jsonify({'ok': False, 'role': role, 'need_role': need,
+                            'msg': f'权限不足：需要 {need} 角色'}), 403
+        return None
 
     @flask_app.after_request
     def _harden(resp):
@@ -739,6 +745,13 @@ def create_app(app_state: App):
     audit_mod.register(flask_app, app_state)
     return flask_app
 
+def _console(msg):
+    """无控制台打包（console=False）时 sys.stdout 为 None，安全降级。"""
+    stream = sys.stdout
+    if stream is not None:
+        stream.write(msg + '\n')
+        stream.flush()
+
 def _port_busy(host, port):
     """端口上是否已经有服务在监听。
 
@@ -775,8 +788,8 @@ def main():
                     and os.environ.get('HEMOU_NO_BROWSER') != '1')
 
     if _port_busy(host, port):
-        print('[!] 端口 %d 上已经有后台在运行了 -> %s' % (port, url))
-        print('    直接打开上面的地址即可；页面异常时先关掉旧的控制台窗口，再运行 重启后台.bat')
+        _console('[!] 端口 %d 上已经有后台在运行了 -> %s' % (port, url))
+        _console('    直接打开上面的地址即可；页面异常时先关掉旧的控制台窗口，再运行 重启后台.bat')
         if want_browser:
             webbrowser.open(url)
         return

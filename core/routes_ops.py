@@ -56,6 +56,12 @@ def register(flask_app, app_state):
         })
 
 
+    @flask_app.route('/api/alerts/test', methods=['POST'])
+    def alerts_test():
+        ok, msg = app_state.alerts.send_test()
+        return jsonify({'ok': ok, 'msg': msg}), (200 if ok else 400)
+
+
     @flask_app.route('/api/sync/check')
     def sync_check():
         """新开一条 IVS 连接读画布当前值，和网页 env 逐项对比。

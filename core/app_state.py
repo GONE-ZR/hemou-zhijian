@@ -267,6 +267,11 @@ class StateMixin:
             except Exception as e:
                 self.log('tick 失败: %s' % e)
             n += 1
+            if n % 30 == 0:
+                try:
+                    self.alerts.check(self)
+                except Exception as ae:                        # noqa: BLE001
+                    self.log(f'[告警] 检查失败：{ae}')
             if n % 60 == 0:
                 self.store.trim()
 

@@ -16,6 +16,7 @@
 | 状态持久化 | `custody.json` | 旧阈值托管的开关（已并入 autopilot 并强制关闭） |
 | 状态持久化 | `autopilot.json` | 自动执行引擎的规则开关 |
 | 状态持久化 | `canvas.json` | IVS 画布后端缓存（`save_cfg()` 会丢掉 config 里的 canvas 段） |
+| 状态持久化 | `alerts_state.json` | 告警 webhook 去重时间戳 |
 | 状态持久化 | `ivs_port.json` | IVS 实际监听端口（网关自愈用） |
 | 缓存 | `weather_cache.json` | 天气接口缓存（过期后台刷新） |
 | 日志 | `backend.log`（当前 3.2 MB，5 MB 轮转 → `.1` `.2`） | 后台业务日志 |

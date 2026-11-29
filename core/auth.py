@@ -21,6 +21,7 @@ import time
 COOKIE_NAME = 'hemou_op'
 PBKDF2_ROUNDS = 120000
 LOCAL_HOSTS = ('127.0.0.1', 'localhost', '::1')
+ROLE_ORDER = {'viewer': 1, 'operator': 2, 'admin': 3}
 
 
 def hash_password(password, salt=None):
@@ -58,16 +59,43 @@ class Auth:
             or os.environ.get('HEMOU_FORCE_AUTH') == '1'
 
     # ---------- 口令 ----------
+    def _users(self):
+        """返回规范化用户列表；兼容旧的单口令配置。"""
+        raw = self.cfg.get('users')
+        out = []
+        if isinstance(raw, list):
+            for u in raw:
+                if not isinstance(u, dict):
+                    continue
+                role = str(u.get('role') or 'viewer')
+                hashed = str(u.get('password_hash') or '')
+                if role in ROLE_ORDER and hashed:
+                    out.append({'name': str(u.get('name') or role), 'role': role,
+                                'password_hash': hashed})
+        if out:
+            return out
+        if self.cfg.get('password_hash'):
+            return [{'name': 'admin', 'role': 'admin',
+                     'password_hash': self.cfg['password_hash']}]
+        return []
+
     def has_password(self):
-        return bool(self.cfg.get('password_hash'))
+        return bool(self._users())
 
     def set_password(self, password):
+        """修改 admin 口令；没有用户列表时按旧的单口令写入。"""
         password = str(password or '')
         if len(password) < 4:
             return False, '口令至少 4 位'
-        self.cfg['password_hash'] = hash_password(password)
+        users = self._users()
+        if users:
+            admin = next((u for u in users if u['role'] == 'admin'), users[0])
+            admin['password_hash'] = hash_password(password)
+            self.cfg['users'] = users
+        else:
+            self.cfg['password_hash'] = hash_password(password)
         self.bootstrap_password = None
-        self.log('[安全] 操作员口令已更新')
+        self.log('[安全] 管理员口令已更新')
         return True, '口令已更新'
 
     def bootstrap(self):
@@ -76,13 +104,16 @@ class Auth:
             return None
         env_pw = os.environ.get('HEMOU_OP_PASSWORD')
         pw = env_pw or secrets.token_urlsafe(9)
-        self.set_password(pw)
+        self.cfg['users'] = [{'name': 'admin', 'role': 'admin',
+                              'password_hash': hash_password(pw)}]
+        self.cfg.pop('password_hash', None)
         self.bootstrap_password = pw
         try:
             os.makedirs(os.path.dirname(self._pw_file), exist_ok=True)
             with open(self._pw_file, 'w', encoding='utf-8') as f:
-                f.write('禾眸智鉴 · 操作员口令（首次启动自动生成，登录后可在「系统安全」里修改）\n')
-                f.write('口令：%s\n' % pw)
+                f.write('禾眸智鉴 · 管理员口令（首次启动自动生成，登录后可在「系统安全」里修改）\n')
+                f.write('角色：admin\n')
+                f.write(f'口令：{pw}\n')
                 f.write('生成时间：%s\n' % time.strftime('%Y-%m-%d %H:%M:%S'))
         except OSError as e:
             self.log('[安全] 口令文件写入失败：%s' % e)
@@ -100,27 +131,35 @@ class Auth:
             self.cfg['secret'] = sec
         return sec.encode('utf-8')
 
-    def issue(self):
+    def issue(self, role='admin'):
+        role = role if role in ROLE_ORDER else 'viewer'
         exp = int(time.time() + self.session_hours * 3600)
-        sig = hmac.new(self._secret(), ('op:%d' % exp).encode('ascii'),
+        sig = hmac.new(self._secret(), f'op:{role}:{exp}'.encode('ascii'),
                        hashlib.sha256).hexdigest()
-        return '%d.%s' % (exp, sig)
+        return f'{exp}.{role}.{sig}'
 
     def verify_token(self, token):
+        """返回角色名；令牌无效/过期返回 None。"""
         try:
-            exp_s, sig = str(token).split('.', 1)
+            exp_s, role, sig = str(token).split('.', 2)
             exp = int(exp_s)
         except (ValueError, TypeError):
-            return False
-        if exp < time.time():
-            return False
-        want = hmac.new(self._secret(), ('op:%d' % exp).encode('ascii'),
+            return None
+        if role not in ROLE_ORDER or exp < time.time():
+            return None
+        want = hmac.new(self._secret(), f'op:{role}:{exp}'.encode('ascii'),
                         hashlib.sha256).hexdigest()
-        return hmac.compare_digest(want, sig)
+        return role if hmac.compare_digest(want, sig) else None
 
     def check(self, request):
         if not self.required:
             return True
+        return self.verify_token(request.cookies.get(COOKIE_NAME, '')) is not None
+
+    def role(self, request):
+        """当前请求的角色；未登录返回 None；本机未启用鉴权时按 admin。"""
+        if not self.required:
+            return 'admin'
         return self.verify_token(request.cookies.get(COOKIE_NAME, ''))
 
     # ---------- 登录限流 ----------
@@ -140,16 +179,19 @@ class Auth:
             self._fails.pop(ip, None)
 
     def login(self, password, ip='-'):
+        """返回 (ok, msg, role)。"""
         if self.too_many(ip):
-            return False, '尝试次数过多，请 5 分钟后再试'
-        if not self.has_password():
-            return False, '服务端未设置口令，请重启后台以自动生成'
-        if not verify_password(password, self.cfg.get('password_hash')):
-            self.note_fail(ip)
-            self.log('[安全] 登录失败（来自 %s）' % ip)
-            return False, '口令错误'
-        self.clear_fails(ip)
-        return True, '登录成功'
+            return False, '尝试次数过多，请 5 分钟后再试', None
+        users = self._users()
+        if not users:
+            return False, '服务端未设置口令，请重启后台以自动生成', None
+        for user in users:
+            if verify_password(password, user['password_hash']):
+                self.clear_fails(ip)
+                return True, '登录成功', user['role']
+        self.note_fail(ip)
+        self.log(f'[安全] 登录失败（来自 {ip}）')
+        return False, '口令错误', None
 
     # ---------- 状态（给界面用） ----------
     def status(self):
