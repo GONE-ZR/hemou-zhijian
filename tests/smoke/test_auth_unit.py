@@ -74,6 +74,19 @@ def main():
     ck('operator 不能改密钥', permissions.allows('operator', 'POST', '/api/security/encrypt') is False)
     ck('admin 可以改密钥', permissions.allows('admin', 'POST', '/api/security/encrypt') is True)
     ck('viewer 可以读状态', permissions.allows('viewer', 'GET', '/api/state') is True)
+    ck('viewer 不能触发链路桥', permissions.allows('viewer', 'GET', '/api/link/ensure') is False)
+    ck('operator 可以触发链路桥', permissions.allows('operator', 'GET', '/api/link/ensure') is True)
+    ck('viewer 不能自动匹配网关', permissions.allows('viewer', 'GET', '/api/gateway/auto_match') is False)
+
+    # 反代场景强制登录
+    cfg3 = {'server': {'host': '127.0.0.1', 'behind_proxy': True,
+                       'auth': {'enabled': False}}}
+    a3 = auth_mod.Auth(cfg3, tmp, '127.0.0.1')
+    ck('behind_proxy 强制登录', a3.required is True)
+
+    from core import secrets as secrets_mod
+    ck('webhook 地址纳入密钥保护',
+       ('alerts', 'webhook_url') in secrets_mod.SECRET_PATHS)
     for _ in range(6):
         a.login('wrong-pass', ip='9.9.9.9')
     ck('失败 5 次后限流', a.too_many('9.9.9.9') is True)

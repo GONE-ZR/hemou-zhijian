@@ -18,7 +18,8 @@
       "enabled": false,
       "cert": "",
       "key": ""
-    }
+    },
+    "max_upload_mb": 32
   },
   "mqtt": {
     "host": "127.0.0.1",

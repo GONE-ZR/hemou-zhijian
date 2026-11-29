@@ -55,8 +55,10 @@ class Auth:
         self._pw_file = os.path.join(base_dir, 'data', '操作员口令.txt')
         self.bootstrap_password = None       # 本次启动生成的口令（仅用于提示）
         self.lan_bind = str(host or '') not in LOCAL_HOSTS and str(host or '') != ''
+        # 反向代理通常意味着对外暴露：即使绑 127.0.0.1 也必须登录
+        self.behind_proxy = bool((cfg.get('server') or {}).get('behind_proxy'))
         self.required = bool(self.cfg.get('enabled')) or self.lan_bind \
-            or os.environ.get('HEMOU_FORCE_AUTH') == '1'
+            or self.behind_proxy or os.environ.get('HEMOU_FORCE_AUTH') == '1'
 
     # ---------- 口令 ----------
     def _users(self):

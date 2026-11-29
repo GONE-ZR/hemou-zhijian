@@ -35,3 +35,6 @@ jobs:
 
       - name: Modbus map dry-run
         run: python examples/sensor_bridge/modbus_bridge.py --map examples/sensor_bridge/modbus_map.example.json --dry-run
+
+      - name: Secret encryption (skips off Windows)
+        run: python tests/smoke/test_secrets.py

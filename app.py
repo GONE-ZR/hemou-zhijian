@@ -376,6 +376,13 @@ def create_app(app_state: App):
         from werkzeug.middleware.proxy_fix import ProxyFix
         flask_app.wsgi_app = ProxyFix(flask_app.wsgi_app, x_for=1, x_proto=1,
                                       x_host=1, x_port=1)
+
+    max_mb = int((app_state.cfg.get('server') or {}).get('max_upload_mb', 32) or 32)
+    flask_app.config['MAX_CONTENT_LENGTH'] = max_mb * 1024 * 1024
+
+    @flask_app.errorhandler(413)
+    def _payload_too_large(_err):
+        return jsonify({'ok': False, 'msg': f'上传内容超过 {max_mb} MB 限制'}), 413
     # 2026-11-17：中文不转义 —— 每个汉字从 6 字节降回 3 字节，接口体积普遍小 30~40%
     try:
         flask_app.json.ensure_ascii = False
@@ -390,7 +397,7 @@ def create_app(app_state: App):
 
     # ---------------- P1 鉴权：操作员口令 ----------------
     PUBLIC_PATHS = {'/login', '/api/auth/login', '/api/auth/status', '/api/auth/logout',
-                    '/api/health', '/api/link/ensure', '/favicon.ico'}
+                    '/api/health', '/favicon.ico'}
 
     @flask_app.before_request
     def _auth_guard():

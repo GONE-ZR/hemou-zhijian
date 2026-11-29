@@ -172,7 +172,9 @@ powershell -ExecutionPolicy Bypass -File scripts\build_release.ps1
 - **运行指标**：`GET /api/metrics` 返回版本、schema、MQTT、摄像头、模型、继电器、
   环境数据年龄和审计行数，便于接 Prometheus / Uptime Kuma
 - **HTTPS**：`server.tls.enabled=true` + `cert`/`key`；反向代理场景设 `server.behind_proxy=true`，
-  Cookie 会自动加 `Secure`
+  会自动强制登录，Cookie 自动加 `Secure`
+- **上传上限**：`server.max_upload_mb`（默认 32MB），超限返回 413
+- **密钥保护**：MQTT 口令、LLM Key、行情 Key、告警 webhook 地址都会用 DPAPI 加密
 - **证书**：`python scripts/make_self_signed_cert.py --host 192.168.1.10`；
   反向代理样例见 `packaging/Caddyfile.example` / `packaging/nginx.conf.example`
 - **安装包签名**：`scripts/sign_release.ps1 -Pfx cert.pfx`（需要代码签名证书，可选）

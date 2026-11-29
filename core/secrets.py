@@ -27,6 +27,7 @@ SECRET_PATHS = (
     ('llm', 'api_key'),
     ('mqtt', 'password'),
     ('market', 'api_key'),
+    ('alerts', 'webhook_url'),
 )
 
 

@@ -21,7 +21,7 @@ OPERATOR_PREFIXES = (
     '/api/custody', '/api/autopilot', '/api/simulator', '/api/vision',
     '/api/camera', '/api/dataset', '/api/plot', '/api/ai/prescription',
     '/api/ai/harvest', '/api/ai/test', '/api/advice/push', '/api/snapshot',
-    '/api/capture',
+    '/api/capture', '/api/link', '/api/gateway',
 )
 
 
