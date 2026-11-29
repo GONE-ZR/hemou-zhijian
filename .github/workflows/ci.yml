@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Byte-compile
+        run: python -m compileall -q app.py core gateway scripts tests
+
+      - name: Auth smoke
+        run: python tests/smoke/test_auth_unit.py
+
+      - name: Store schema migration
+        run: python tests/smoke/test_store_schema.py
+
+      - name: Backup
+        run: python tests/smoke/test_backup.py

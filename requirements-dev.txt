@@ -1,0 +1,4 @@
+# 开发与验收依赖。普通使用者不需要安装。
+-r requirements.txt
+ruff>=0.6,<1
+pytest>=8,<10

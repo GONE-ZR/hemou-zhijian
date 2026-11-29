@@ -40,6 +40,7 @@ VOLATILE_KEYS = {
     'fps', 'infer_ms', 'ms', 'uptime_s', 'pid', 'size_mb', 'disk_free_gb',
     'disk_total_gb', 'elapsed', 'rss_mb', 'cpu', 'load1', 'load5',
     'frame_age_s', 'jpeg_len', 'duration_s', 'env_age_s', 'age_s',
+    'pkts', 'msgs',
 }
 
 RE_TS = re.compile(r'\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(?:\.\d+)?')
@@ -76,15 +77,15 @@ def signature(obj, prefix=''):
 
 
 def shape(obj):
-    """结构指纹：保留键名、类型、列表长度，叶子值一律抹平。
+    """结构指纹：保留键名、类型；列表只看首元素结构，不比对长度。
 
-    用于「内容天然会变」的端点（天气预报、行情外网数据），
-    这类接口的价值在于**字段集合与层级不变**，不在具体数字。
+    用于「内容天然会变」的端点（天气预报、行情外网数据）：
+    字段集合与层级必须锁住，但条数会随缓存/在线状态变化，不能当契约。
     """
     if isinstance(obj, dict):
         return {k: shape(v) for k, v in sorted(obj.items())}
     if isinstance(obj, (list, tuple)):
-        return [shape(v) for v in obj]
+        return [shape(obj[0])] if obj else []
     if isinstance(obj, bool) or obj is None:
         return obj
     if isinstance(obj, (int, float)):

@@ -8,7 +8,8 @@
 
 | 类型 | 文件 | 说明 |
 | --- | --- | --- |
-| SQLite 主库 | `hemou.db`（≈5.1 MB） | 时序数据 + 日志 + AI 留痕，单文件免安装 |
+| SQLite 主库 | `hemou.db` | 时序数据 + 日志 + AI 留痕，单文件免安装；带 `PRAGMA user_version` |
+| 备份 | `backups/hemou-backup-*.zip` | 启动时按需自动备份，保留最近 7 份 |
 | SQLite WAL | `hemou.db-wal`（≈4.1 MB）、`hemou.db-shm` | 运行期产生，正常退出会 checkpoint |
 | 抓帧 | `shots/shot_*.jpg`、`shots/cap_*.jpg` | 手动抓帧 / 诊断留图 |
 | 状态持久化 | `model.json` | 上次热切换的权重路径（重启自动恢复） |
@@ -26,20 +27,21 @@
 
 | 项 | 现状 |
 | --- | --- |
-| 存储库 | `sqlite3` 标准库，无 ORM、无迁移框架 |
+| 存储库 | `sqlite3` 标准库，无 ORM |
 | 建表 | `core/store.py` 启动时 `CREATE TABLE IF NOT EXISTS` |
 | 老库兼容 | 缺列时 `ALTER TABLE ... ADD COLUMN` 自动补（`soil_temp` / `co2` / `soil_source` 就是这样加的） |
-| **`schema_version` / `PRAGMA user_version`** | **0 处，完全不存在** |
+| `schema_version` | `PRAGMA user_version`，当前值见 `core/version.py::SCHEMA_VERSION`（=1） |
+| 升级保护 | 检测到旧库时先用 sqlite backup API 生成 `hemou.db.bak-v0-时间戳`，再补列、写版本 |
+| 版本过高 | 数据库版本高于程序支持版本时拒绝启动，并给出明确提示 |
 | 保留策略 | `keep_mqtt_rows: 5000` / `keep_sensor_rows: 20000`（config.json → storage） |
 
-## 三、结论与建议（登记，不改）
+## 三、结论与现状
 
-1. **没有版本标识**：一旦出现"新版本代码 + 老版本数据库"，只能靠 `ALTER TABLE` 是否报错来猜。
-   建议下轮改结构**之前**先补 `PRAGMA user_version`，并在 `core/store.py` 启动时比对。
-2. **WAL 未 checkpoint 时强杀有丢数据风险**：`data/hemou.db-wal` 现有 4.1 MB。
-   正常关闭（Ctrl+C 或 `重启后台.bat`）会走 `App.shutdown()` → `store` 关闭 → checkpoint。
+1. **已有版本标识**：启动时读取 `PRAGMA user_version`；旧库先备份再迁移，版本过高直接拒绝启动。
+2. **WAL 已收敛**：正常退出走 `App.shutdown()` → `Store.close()` → `PRAGMA wal_checkpoint(TRUNCATE)`。
 3. **数据区可整体搬迁**：所有路径都由 `BASE_DIR` 派生，把整个项目目录拷走即可（`data/` 跟着走）。
-4. **备份建议**：停后台 → 拷 `data/` → 再启动。不建议在运行中拷 `hemou.db`（WAL 不一致）。
+4. **备份**：推荐 `python scripts/backup.py`（SQLite 在线备份，运行中也安全）；
+   后台每次启动还会按需自动备份到 `data/backups/`，保留最近 7 份。
 
 ## 四、本轮对数据区的操作记录
 

@@ -10,6 +10,8 @@ import sqlite3
 import time
 import threading
 
+from core.version import SCHEMA_VERSION
+
 
 SENSOR_COLS = ('ts', 'temp', 'humidity', 'soil_temp', 'soil_moisture', 'light', 'co2',
                'rain', 'rain_forecast', 'valid', 'reason', 'source', 'soil_source')
@@ -28,11 +30,22 @@ class Store:
         self.keep_mqtt = keep_mqtt
         self.keep_sensor = keep_sensor
         self._lock = threading.Lock()
+        self.migration_backup = None
+        self._existed = os.path.isfile(db_path) and os.path.getsize(db_path) > 0
         self._conn = sqlite3.connect(db_path, check_same_thread=False)
         self._conn.execute('PRAGMA journal_mode=WAL')
         self._create()
 
     def _create(self):
+        current = int(self._conn.execute('PRAGMA user_version').fetchone()[0])
+        if current > SCHEMA_VERSION:
+            self._conn.close()
+            raise RuntimeError(
+                f'数据库结构版本 v{current} 高于当前程序支持的 v{SCHEMA_VERSION}；'
+                '请升级程序，或恢复 data/ 下的备份后再启动。')
+        # 老库升级前先做一份在线备份，升级失败可直接回退
+        if self._existed and current < SCHEMA_VERSION:
+            self._backup_before_migration(current)
         with self._lock, self._conn:
             self._conn.executescript(
                 """
@@ -88,6 +101,29 @@ class Store:
                 'soil_temp': 'REAL', 'co2': 'REAL', 'soil_source': 'TEXT',
             })
             self._ensure_columns('pest', {'area_pct': 'REAL'})
+            if current < SCHEMA_VERSION:
+                self._conn.execute(f'PRAGMA user_version={SCHEMA_VERSION}')
+
+    def _backup_before_migration(self, current):
+        """升级前用 sqlite backup API 留一份完整副本（含 WAL 中的数据）。"""
+        bak = f'{self.path}.bak-v{current}-{time.strftime("%Y%m%d-%H%M%S")}'
+        if os.path.exists(bak):
+            return bak
+        try:
+            dst = sqlite3.connect(bak)
+            try:
+                with dst:
+                    self._conn.backup(dst)
+            finally:
+                dst.close()
+        except sqlite3.Error:
+            return None
+        self.migration_backup = bak
+        return bak
+
+    def schema_version(self):
+        with self._lock:
+            return int(self._conn.execute('PRAGMA user_version').fetchone()[0])
 
     def _ensure_columns(self, table, spec):
         have = {r[1] for r in self._conn.execute('PRAGMA table_info("%s")' % table)}
@@ -432,5 +468,13 @@ class Store:
                                '(SELECT id FROM decision ORDER BY id DESC LIMIT 2000)')
 
     def close(self):
+        """关闭前 checkpoint，避免把 WAL 留在磁盘上（强杀会丢最近数据）。"""
         with self._lock:
-            self._conn.close()
+            try:
+                self._conn.execute('PRAGMA wal_checkpoint(TRUNCATE)')
+            except sqlite3.Error:
+                pass
+            try:
+                self._conn.close()
+            except sqlite3.Error:
+                pass

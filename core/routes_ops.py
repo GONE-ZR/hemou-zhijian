@@ -13,6 +13,7 @@ import time
 from flask import jsonify
 
 from core import ivs_sync
+from core.version import __version__
 
 
 def register(flask_app, app_state):
@@ -21,6 +22,8 @@ def register(flask_app, app_state):
     @flask_app.route('/api/health')
     def health():
         return jsonify({'ok': True, 'ts': time.strftime('%Y-%m-%d %H:%M:%S'),
+                        'version': __version__,
+                        'schema_version': app_state.store.schema_version(),
                         'mqtt': app_state.bridge.connected,
                         'camera': app_state.vision.online,
                         'model': app_state.vision.model is not None,

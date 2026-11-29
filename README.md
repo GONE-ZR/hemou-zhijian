@@ -71,7 +71,10 @@
 ```powershell
 git clone https://github.com/GONE-ZR/hemou-zhijian.git
 cd hemou-zhijian
-python -m pip install -r requirements.txt
+python -m pip install -r requirements.txt          # 核心依赖，纯仿真够用
+
+# 需要摄像头 + YOLOv8 检测时再装（会带 torch，体积较大）
+python -m pip install -r requirements-vision.txt
 
 copy config.example.json config.json
 python app.py
@@ -136,6 +139,9 @@ python app.py
 - `config.json`：本地配置，首次运行自动生成，已加入 `.gitignore`
 - 密钥（MQTT 密码、LLM API Key）在 Windows 上用 DPAPI 加密后落盘，换机器后需要重新填写
 - 模型、数据集、日志、SQLite 都在 `data/`，不会进版本库
+- 数据库带 `schema_version`，升级前会自动备份；启动时按需自动备份到 `data/backups/`（保留 7 份）
+- 手动备份：`python scripts/backup.py`；连图片一起备份加 `--assets`
+- `GET /api/health` 返回 `version` 与 `schema_version`，便于确认现场跑的是哪一版
 
 ## 目录结构
 
@@ -157,7 +163,13 @@ python scripts/verify_all.py
 ```
 
 包含沙箱重建、导入冒烟、接口快照比对、主链路冒烟与桌面形态检查。
-需要额外安装 `ruff`；没有 ruff 时可以先跑 `tests/smoke` 下的两个用例。
+需要额外安装 `ruff`；没有 ruff 时可以直接跑轻量冒烟：
+
+```powershell
+python tests/smoke/test_auth_unit.py
+python tests/smoke/test_store_schema.py   # 数据库版本与老库迁移
+python tests/smoke/test_backup.py         # 备份与保留策略
+```
 
 ## 界面预览
 

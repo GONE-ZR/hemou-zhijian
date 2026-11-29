@@ -103,7 +103,25 @@ def load_config():
                 json.dump(cfg, f, ensure_ascii=False, indent=2)
         except OSError:
             pass
+    _validate_config(cfg)
     return secrets_mod.unprotect_tree(cfg)
+
+REQUIRED_SECTIONS = ('server', 'mqtt', 'camera', 'vision', 'params', 'safety',
+                     'storage', 'simulator', 'platform', 'plot', 'agronomy')
+
+def _validate_config(cfg):
+    """启动前做最小校验：缺段/端口非法时给出可读错误，而不是 KeyError 栈。"""
+    if not isinstance(cfg, dict):
+        raise TypeError('config.json 顶层必须是 JSON 对象')
+    missing = [k for k in REQUIRED_SECTIONS if not isinstance(cfg.get(k), dict)]
+    if missing:
+        raise ValueError(f"config.json 缺少必需配置段：{', '.join(missing)}")
+    try:
+        port = int(cfg['server'].get('port', 5001))
+    except (TypeError, ValueError) as exc:
+        raise TypeError('config.json → server.port 必须是整数') from exc
+    if not (1 <= port <= 65535):
+        raise ValueError(f'config.json → server.port 超出范围：{port}')
 
 def _hm_short(sec):
     """秒 → 简短可读（900 → 15 分钟）。仅用于日志/提示文案。"""
@@ -749,6 +767,15 @@ def main():
         state._secret_errors = secret_errors
         for err in secret_errors:
             state.log('[安全] 密钥解密失败（换机器/换 Windows 用户会导致此问题）：%s' % err)
+        if getattr(state.store, 'migration_backup', None):
+            state.log(f'[数据] 已从旧版数据库升级，升级前备份：{state.store.migration_backup}')
+        # 每次启动检查一次自动备份（24 小时内只做一次，默认不含图片资产）
+        try:
+            from core import backup as backup_mod
+            backup_mod.auto_backup_if_due(
+                os.path.join(BASE_DIR, 'data'), interval_h=24, keep=7, logger=state.log)
+        except Exception as exc:                              # noqa: BLE001
+            state.log(f'[备份] 自动备份初始化失败：{exc}')
         # 开启鉴权但没有口令时，生成一个并落盘；同时持久化 secret / 哈希
         state.auth.bootstrap()
         if state.auth.required or state.auth.has_password() or state.auth.cfg.get('secret'):

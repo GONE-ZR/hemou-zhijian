@@ -60,7 +60,11 @@ def build(verbose=True):
     # 数据区留空：让 App 自己建表，跑出干净的基线
     (SANDBOX / 'data').mkdir()
 
-    cfg = json.loads((BASE_DIR / 'config.json').read_text(encoding='utf-8'))
+    # 开源仓库不再提交 config.json；没有本地配置时用模板生成沙箱配置
+    src_cfg = BASE_DIR / 'config.json'
+    if not src_cfg.is_file():
+        src_cfg = BASE_DIR / 'config.example.json'
+    cfg = json.loads(src_cfg.read_text(encoding='utf-8'))
     for (sec, key), val in CONFIG_PATCH.items():
         cfg.setdefault(sec, {})[key] = val
     (SANDBOX / 'config.json').write_text(

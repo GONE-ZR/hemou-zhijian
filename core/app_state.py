@@ -275,3 +275,5 @@ class StateMixin:
         self.sim.stop()
         self.vision.stop()
         self.bridge.stop()
+        # 正常退出时收敛 WAL 并关闭数据库；重复调用不会抛异常
+        self.store.close()

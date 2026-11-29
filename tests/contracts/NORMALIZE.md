@@ -26,7 +26,7 @@
 | # | 类别 | 规则 |
 | --- | --- | --- |
 | N1 | 时间字段 | 键名 ∈ `{ts,time,mtime,since,at,last_ts,fetched_at,updated_at,created_at,started_at,expire}` 或以 `_ts` / `_at` 结尾 → 值替换为 `"<TS>"` |
-| N2 | 易失数值 | 键名 ∈ `{fps,infer_ms,ms,uptime_s,pid,size_mb,disk_free_gb,disk_total_gb,elapsed,rss_mb,cpu,load1,load5}` → 值替换为 `"<NUM>"` |
+| N2 | 易失数值 | 键名 ∈ `{fps,infer_ms,ms,uptime_s,pid,size_mb,disk_free_gb,disk_total_gb,elapsed,rss_mb,cpu,load1,load5,pkts,msgs}` → 值替换为 `"<NUM>"` |
 | N3 | 浮点 | 其余 float/int 按 `round(v, 3)`；`bool` 不参与 |
 | N4 | 绝对路径 | 字符串里的 `X:\...` 段替换为 `"<PATH>"`（桌面端必须，安装目录/用户目录逐机不同） |
 | N5 | 日期时间串 | `\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}` → `<TS>`；纯日期 `\d{4}-\d{2}-\d{2}` → `<DATE>` |
@@ -36,7 +36,7 @@
 | N9 | 列表顺序 | **不排序**（业务顺序有意义，如告警列表、时间线） |
 | N10 | 二进制/大文本响应 | 正文 >64 KB 时只存 `len + sha256`，不存正文 |
 | N11 | JSON 正文长度 | **不比对** `len`（字节长度随归一化前的数字位数变化，只看解析后结构） |
-| N12 | 结构指纹端点 | `/api/weather*`、`/api/ai/market/live`（外网数据）只存 `json_shape`：保留键名、类型、列表长度，叶子值抹平为 `<STR>` / `<NUM>` |
+| N12 | 结构指纹端点 | `/api/weather*`、`/api/ai/market/live`（外网数据）只存 `json_shape`：保留键名、类型；列表只看首元素结构，不比对长度（缓存/在线状态会改变条数），叶子值抹平为 `<STR>` / `<NUM>` |
 | N13 | 字段签名端点 | `/api/timeline`、`/api/history`、`/api/logs`、`/api/ai/logs` 只存 `json_sig`：字段路径 + 类型，**不计条数**（行数是运行历史，不是接口契约） |
 
 ## 三、被显式排除、不参与比对的字段

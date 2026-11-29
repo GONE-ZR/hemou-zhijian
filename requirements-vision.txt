@@ -1,0 +1,9 @@
+# 视觉推理依赖（YOLOv8 检测/分割）。
+# 不装也能跑：视觉通道会自动关闭，仿真与决策链路不受影响。
+#
+# GPU 用户请先按 https://pytorch.org/get-started/locally/ 安装匹配 CUDA 的 torch，
+# 再执行：pip install -r requirements-vision.txt
+# CPU 用户直接安装即可，ultralytics 会自动带 CPU 版 torch。
+
+-r requirements.txt
+ultralytics>=8.0,<9
