@@ -66,5 +66,18 @@ if (-not $SkipInstaller) {
   }
 }
 
+# 发布资产校验和（随 Release 上传，别人下载后可核对完整性）
+$sums = Join-Path $root 'dist\SHA256SUMS.txt'
+$assets = @(
+  $zip,
+  (Join-Path $root "dist\installer\hemou-zhijian-setup-$version.exe"),
+  (Join-Path $root 'models\best.pt')
+) | Where-Object { Test-Path $_ }
+$lines = foreach ($f in $assets) {
+  '{0}  {1}' -f (Get-FileHash $f -Algorithm SHA256).Hash.ToLower(), (Split-Path $f -Leaf)
+}
+Set-Content -Path $sums -Value $lines -Encoding ascii
+Write-Host "Checksums: $sums"
+
 Get-ChildItem (Join-Path $root 'dist') -Filter 'hemou-*' |
   Select-Object Name, @{n='MB'; e={[math]::Round($_.Length / 1MB, 1)}}

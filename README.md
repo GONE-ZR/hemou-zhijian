@@ -184,6 +184,7 @@ powershell -ExecutionPolicy Bypass -File scripts\build_release.ps1
 - **安全响应头**：`X-Content-Type-Options`、`X-Frame-Options`、`Referrer-Policy`、`Permissions-Policy`
 - **开机自启 / 失败重启**：
   `powershell -ExecutionPolicy Bypass -File scripts\install_task.ps1 -Action install`
+- **漏洞上报**：请勿开公开 Issue，走 [SECURITY.md](SECURITY.md) 里的私密通道
 
 ## 配置
 
