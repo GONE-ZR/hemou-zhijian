@@ -56,6 +56,22 @@ def main():
     ck('历史数据未丢', n == 1, f'rows={n}')
     st_old.close()
 
+    # --- v1 -> v2：有版本号但还没有 audit_log ---
+    v1 = os.path.join(tmp, 'v1.db')
+    conn = sqlite3.connect(v1)
+    conn.execute('PRAGMA user_version=1')
+    conn.execute('CREATE TABLE sensor (id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT NOT NULL)')
+    conn.commit()
+    conn.close()
+
+    st_v1 = Store(v1)
+    ck('v1 升级后版本正确', st_v1.schema_version() == SCHEMA_VERSION)
+    tables_v1 = {r[0] for r in st_v1._conn.execute(
+        "SELECT name FROM sqlite_master WHERE type='table'")}
+    ck('v1 升级建审计表', 'audit_log' in tables_v1)
+    ck('v1 升级前已备份', bool(st_v1.migration_backup))
+    st_v1.close()
+
     print(f"== 结论：{'PASS' if not FAILS else 'FAIL ' + ', '.join(FAILS)} ==")
     return 0 if not FAILS else 1
 
