@@ -89,6 +89,7 @@ python app.py
 默认 `simulator.enabled = true`：即使没有 MQTT、没有摄像头、没有模型，也会产生演示数据并跑通决策链路。
 
 > 摄像头和模型都是可选的。没有摄像头时视觉通道会提示离线，环境与虫情仍由模拟器驱动。
+> Linux 无桌面环境时，可把 `opencv-python` 换成 `opencv-python-headless`。
 
 ## 三种运行模式
 
