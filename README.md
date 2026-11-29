@@ -21,6 +21,10 @@
 **https://gone-zr.github.io/hemou-zhijian/** — 打开即看，无需安装。
 在线版是纯前端演示数据；MQTT、摄像头、SQLite、执行链路请本地运行。
 
+<p align="center">
+  <img src="docs/screenshots/demo.gif" alt="操作演示：上传识别、收益评估、天气窗口" width="88%">
+</p>
+
 ---
 
 ## 这是什么

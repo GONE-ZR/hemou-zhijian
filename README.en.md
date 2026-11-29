@@ -16,6 +16,10 @@
 **https://gone-zr.github.io/hemou-zhijian/** — no installation required.
 The hosted demo uses front-end sample data; MQTT, camera, SQLite and actuator pipelines run locally.
 
+<p align="center">
+  <img src="docs/screenshots/demo.gif" alt="Walkthrough: upload detection, profit estimate, weather window" width="88%">
+</p>
+
 ## What it does
 
 - **Sense** — consumes environmental and pest telemetry over MQTT; optionally runs a YOLOv8 segmentation model on a USB camera to count insects and estimate damaged leaf area
