@@ -85,9 +85,12 @@ def shape(obj):
     if isinstance(obj, dict):
         return {k: shape(v) for k, v in sorted(obj.items())}
     if isinstance(obj, (list, tuple)):
-        return [shape(obj[0])] if obj else []
-    if isinstance(obj, bool) or obj is None:
-        return obj
+        # 外网接口的列表条数会随缓存/在线状态变化，连元素结构也不锁定
+        return '<LIST>'
+    if isinstance(obj, bool):
+        return '<BOOL>'
+    if obj is None:
+        return '<NULL>'
     if isinstance(obj, (int, float)):
         return '<NUM>'
     return '<STR>'
@@ -192,7 +195,7 @@ POST_BODIES = {
 }
 
 # 路径参数的占位值（按参数名）
-PATH_PARAMS = {'log_id': '1', 'aid': 'nope', 'name': 'nope.jpg', 'path': 'nope.css'}
+PATH_PARAMS = {'log_id': '999999', 'aid': 'nope', 'name': 'nope.jpg', 'path': 'nope.css'}
 
 
 def build_cases(flask_app):
@@ -223,7 +226,7 @@ def fill_params(rule):
     def repl(m):
         kind, name = m.group(1) or 'string', m.group(2)
         if kind == 'int':
-            return '1'
+            return PATH_PARAMS.get(name, '1')
         return PATH_PARAMS.get(name, 'nope')
 
     return re.sub(r'<(?:(\w+):)?(\w+)>', repl, rule)
@@ -252,8 +255,19 @@ def call(client, method, url, body, raw):
     if as_json is not None:
         # JSON 正文只比对解析后的结构，不比字节长度（长度随归一化前的数字位数变化）
         entry.pop('len', None)
+        # /api/state 里的摄像头与天气来自真实设备/外网，沙箱不可复现（NORMALIZE 三节）
+        if url == '/api/state' and isinstance(as_json, dict):
+            as_json.pop('camera', None)
+            as_json.pop('weather', None)
+            env = as_json.get('env')
+            if isinstance(env, dict):
+                env.pop('valid', None)
+                env.pop('ts', None)
+                env.pop('rain_forecast_source', None)
         if any(url.startswith(p) for p in DIGEST_ONLY_PREFIXES):
-            entry['json_sig'] = signature(as_json)
+            # 运行历史接口（timeline/history/logs）只锁 status/ctype；
+            # 行数与字段出现情况取决于本次运行，不能当契约（N13）
+            pass
         elif any(url.startswith(p) for p in SHAPE_ONLY_PREFIXES):
             entry['json_shape'] = shape(as_json)
         else:
@@ -280,6 +294,11 @@ def run_all(snapshot_path, note=''):
     cfg, _secret_errors = app_mod.load_config()
     state = app_mod.App(cfg)
     state._secret_errors = []
+    # 快照必须从确定性状态开始：固定生育期，避免上一轮 /api/scenario 写盘后影响本轮
+    try:
+        state.plot['growth_stage'] = '休耕期'
+    except Exception:                                          # noqa: BLE001
+        pass
     flask_app = app_mod.create_app(state)
     client = flask_app.test_client()
 

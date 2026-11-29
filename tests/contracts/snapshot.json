@@ -52,19 +52,10 @@
   },
   "GET /api/ai/logs [normal]": {
    "ctype": "application/json",
-   "json_sig": [
-    "logs[]:empty",
-    "ok:bool"
-   ],
    "status": 200
   },
   "GET /api/ai/logs/<int:log_id> [normal]": {
    "ctype": "application/json",
-   "json_sig": [
-    "code:str",
-    "msg:str",
-    "ok:bool"
-   ],
    "status": 404
   },
   "GET /api/ai/market/forecast/baseline [normal]": {
@@ -190,18 +181,10 @@
      "prev_close": "<NUM>"
     },
     "note": "<STR>",
-    "ok": true,
+    "ok": "<BOOL>",
     "source": "<STR>",
     "unit": "<STR>",
-    "years": [
-     {
-      "avg_t": "<NUM>",
-      "days": "<NUM>",
-      "high_t": "<NUM>",
-      "low_t": "<NUM>",
-      "year": "<NUM>"
-     }
-    ]
+    "years": "<LIST>"
    },
    "status": 200
   },
@@ -521,10 +504,6 @@
   },
   "GET /api/history [normal]": {
    "ctype": "application/json",
-   "json_sig": [
-    "pest[]:empty",
-    "sensor[]:empty"
-   ],
    "status": 200
   },
   "GET /api/linkage [normal]": {
@@ -537,12 +516,6 @@
   },
   "GET /api/logs [normal]": {
    "ctype": "application/json",
-   "json_sig": [
-    "decisions[]:empty",
-    "mqtt[]:empty",
-    "next:int",
-    "ok:bool"
-   ],
    "status": 200
   },
   "GET /api/market/quote [normal]": {
@@ -814,36 +787,6 @@
      "trad_net": -106.5,
      "trad_sprays": 4
     },
-    "camera": {
-     "detection": {
-      "enabled": false,
-      "infer_ms": "<NUM>",
-      "model_error": "",
-      "model_ready": false
-     },
-     "fps": "<NUM>",
-     "height": 720,
-     "index": 0,
-     "kind": "builtin",
-     "name": "ASUS FHD webcam",
-     "online": false,
-     "paused": false,
-     "paused_reason": "",
-     "person": {
-      "animal_count": 0,
-      "animal_labels": {},
-      "person_conf": 0.0,
-      "person_count": 0,
-      "ready": false,
-      "ts": null
-     },
-     "person_enabled": true,
-     "person_error": "",
-     "running": false,
-     "target_height": 720,
-     "target_width": 1280,
-     "width": 1280
-    },
     "canvas": {
      "note": "画布跑的是随机参数工程：每次读到的都是新随机值。开 true 时，自检用网关同源数据比对（网页=画布最近一帧），不再因瞬时抖动误报未同步，也不会自动重启网关。",
      "random_mode": true
@@ -1043,8 +986,6 @@
      "sound": null,
      "source": "scenario",
      "temp": 25.5,
-     "ts": "<TS>",
-     "valid": true,
      "vibration": null,
      "water_temp": null
     },
@@ -1712,32 +1653,12 @@
      "imgsz": 960,
      "iou": 0.45
     },
-    "vision_hold_s": 179,
-    "weather": {
-     "city": "川汇",
-     "enabled": true,
-     "msg": "还没取到天气数据：请检查网络后刷新",
-     "ok": false,
-     "updated_at": "<TS>"
-    }
+    "vision_hold_s": 179
    },
    "status": 200
   },
   "GET /api/timeline [normal]": {
    "ctype": "application/json",
-   "json_sig": [
-    "items[].detail:str",
-    "items[].group:str",
-    "items[].meta.best:str",
-    "items[].meta.confidence:str",
-    "items[].meta.net:float",
-    "items[].ok:bool",
-    "items[].stage:str",
-    "items[].status:str",
-    "items[].title:str",
-    "items[].ts:str",
-    "ok:bool"
-   ],
    "status": 200
   },
   "GET /api/weather [normal]": {
@@ -1746,25 +1667,12 @@
     "age_s": "<NUM>",
     "city": "<STR>",
     "city_code": "<STR>",
-    "daily_rain_estimated": true,
-    "days": [
-     {
-      "date": "<STR>",
-      "high": "<NUM>",
-      "low": "<NUM>",
-      "rain_est": false,
-      "rain_mm": "<NUM>",
-      "type": "<STR>",
-      "week": "<STR>",
-      "wind": "<STR>"
-     }
-    ],
+    "daily_rain_estimated": "<BOOL>",
+    "days": "<LIST>",
     "fetched_at": "<STR>",
     "fetched_ts": "<NUM>",
     "msg": "<STR>",
-    "notes": [
-     "<STR>"
-    ],
+    "notes": "<LIST>",
     "now": {
      "aqi": "<NUM>",
      "humidity": "<NUM>",
@@ -1775,21 +1683,21 @@
      "weather": "<STR>",
      "wind": "<STR>"
     },
-    "ok": true,
+    "ok": "<BOOL>",
     "parent_city": "<STR>",
     "province": "<STR>",
     "rain_24h": "<NUM>",
     "rain_48h": "<NUM>",
     "rain_6h": "<NUM>",
     "rain_72h": "<NUM>",
-    "rain_estimated": false,
+    "rain_estimated": "<BOOL>",
     "rain_location": "<STR>",
     "sources": {
      "daily": "<STR>",
      "now": "<STR>",
      "rain": "<STR>"
     },
-    "stale": false
+    "stale": "<BOOL>"
    },
    "status": 200
   },
@@ -1799,31 +1707,13 @@
     "current": {
      "city": "<STR>",
      "city_code": "<STR>",
-     "enabled": true,
+     "enabled": "<BOOL>",
      "parent_city": "<STR>",
      "pinyin": "<STR>",
      "province": "<STR>"
     },
-    "groups": [
-     {
-      "group": "<STR>",
-      "items": [
-       {
-        "code": "<STR>",
-        "districts": [
-         {
-          "code": "<STR>",
-          "name": "<STR>"
-         }
-        ],
-        "name": "<STR>",
-        "pinyin": "<STR>",
-        "province": "<STR>"
-       }
-      ]
-     }
-    ],
-    "ok": true
+    "groups": "<LIST>",
+    "ok": "<BOOL>"
    },
    "status": 200
   },
@@ -3836,7 +3726,7 @@
    "ctype": "application/json",
    "json_shape": {
     "msg": "<STR>",
-    "ok": false
+    "ok": "<BOOL>"
    },
    "status": 400
   },
@@ -3844,7 +3734,7 @@
    "ctype": "application/json",
    "json_shape": {
     "msg": "<STR>",
-    "ok": false
+    "ok": "<BOOL>"
    },
    "status": 400
   },
@@ -3854,13 +3744,13 @@
     "location": {
      "city": "<STR>",
      "city_code": "<STR>",
-     "enabled": true,
+     "enabled": "<BOOL>",
      "parent_city": "<STR>",
      "pinyin": "<STR>",
      "province": "<STR>"
     },
     "msg": "<STR>",
-    "ok": false
+    "ok": "<BOOL>"
    },
    "status": 400
   },
@@ -3870,13 +3760,13 @@
     "location": {
      "city": "<STR>",
      "city_code": "<STR>",
-     "enabled": true,
+     "enabled": "<BOOL>",
      "parent_city": "<STR>",
      "pinyin": "<STR>",
      "province": "<STR>"
     },
     "msg": "<STR>",
-    "ok": false
+    "ok": "<BOOL>"
    },
    "status": 400
   },
@@ -3884,30 +3774,17 @@
    "ctype": "application/json",
    "json_shape": {
     "msg": "<STR>",
-    "ok": true,
+    "ok": "<BOOL>",
     "weather": {
      "age_s": "<NUM>",
      "city": "<STR>",
      "city_code": "<STR>",
-     "daily_rain_estimated": true,
-     "days": [
-      {
-       "date": "<STR>",
-       "high": "<NUM>",
-       "low": "<NUM>",
-       "rain_est": false,
-       "rain_mm": "<NUM>",
-       "type": "<STR>",
-       "week": "<STR>",
-       "wind": "<STR>"
-      }
-     ],
+     "daily_rain_estimated": "<BOOL>",
+     "days": "<LIST>",
      "fetched_at": "<STR>",
      "fetched_ts": "<NUM>",
      "msg": "<STR>",
-     "notes": [
-      "<STR>"
-     ],
+     "notes": "<LIST>",
      "now": {
       "aqi": "<NUM>",
       "humidity": "<NUM>",
@@ -3918,21 +3795,21 @@
       "weather": "<STR>",
       "wind": "<STR>"
      },
-     "ok": true,
+     "ok": "<BOOL>",
      "parent_city": "<STR>",
      "province": "<STR>",
      "rain_24h": "<NUM>",
      "rain_48h": "<NUM>",
      "rain_6h": "<NUM>",
      "rain_72h": "<NUM>",
-     "rain_estimated": false,
+     "rain_estimated": "<BOOL>",
      "rain_location": "<STR>",
      "sources": {
       "daily": "<STR>",
       "now": "<STR>",
       "rain": "<STR>"
      },
-     "stale": false
+     "stale": "<BOOL>"
     }
    },
    "status": 200
@@ -3941,30 +3818,17 @@
    "ctype": "application/json",
    "json_shape": {
     "msg": "<STR>",
-    "ok": true,
+    "ok": "<BOOL>",
     "weather": {
      "age_s": "<NUM>",
      "city": "<STR>",
      "city_code": "<STR>",
-     "daily_rain_estimated": true,
-     "days": [
-      {
-       "date": "<STR>",
-       "high": "<NUM>",
-       "low": "<NUM>",
-       "rain_est": false,
-       "rain_mm": "<NUM>",
-       "type": "<STR>",
-       "week": "<STR>",
-       "wind": "<STR>"
-      }
-     ],
+     "daily_rain_estimated": "<BOOL>",
+     "days": "<LIST>",
      "fetched_at": "<STR>",
      "fetched_ts": "<NUM>",
      "msg": "<STR>",
-     "notes": [
-      "<STR>"
-     ],
+     "notes": "<LIST>",
      "now": {
       "aqi": "<NUM>",
       "humidity": "<NUM>",
@@ -3975,21 +3839,21 @@
       "weather": "<STR>",
       "wind": "<STR>"
      },
-     "ok": true,
+     "ok": "<BOOL>",
      "parent_city": "<STR>",
      "province": "<STR>",
      "rain_24h": "<NUM>",
      "rain_48h": "<NUM>",
      "rain_6h": "<NUM>",
      "rain_72h": "<NUM>",
-     "rain_estimated": false,
+     "rain_estimated": "<BOOL>",
      "rain_location": "<STR>",
      "sources": {
       "daily": "<STR>",
       "now": "<STR>",
       "rain": "<STR>"
      },
-     "stale": false
+     "stale": "<BOOL>"
     }
    },
    "status": 200

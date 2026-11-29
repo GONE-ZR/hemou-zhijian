@@ -230,6 +230,7 @@ class App(CfgMixin, EnvMixin, RelayMixin, DatasetMixin, TrainMixin, PrescribeMix
         self._last_pest_publish = 0.0
         self._last_advice_key = None
         self._stop = threading.Event()
+        self._tick_thread = None
 
         # ---- 墒情软测量（实验台没有土壤湿度传感器）----
         self.soil_est = float(self.agr_cfg.get('initial_soil_estimate', 62))

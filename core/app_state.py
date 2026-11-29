@@ -221,7 +221,8 @@ class StateMixin:
         if self.cfg['simulator'].get('auto_fallback', True) and not self.sim.running:
             threading.Thread(target=self._auto_fallback_sim, name='sim-fallback',
                              daemon=True).start()
-        threading.Thread(target=self._tick, name='tick', daemon=True).start()
+        self._tick_thread = threading.Thread(target=self._tick, name='tick', daemon=True)
+        self._tick_thread.start()
         # 天气在后台先取一遍：不阻塞启动，也不让第一屏「天气」空白太久
         if (self.cfg.get('weather') or {}).get('enabled', True):
             self.weather._spawn_refresh()
@@ -275,5 +276,8 @@ class StateMixin:
         self.sim.stop()
         self.vision.stop()
         self.bridge.stop()
+        # 先等 tick 线程退出，再关数据库，避免在查询中途 close 触发 ProgrammingError
+        if self._tick_thread is not None:
+            self._tick_thread.join(timeout=2.0)
         # 正常退出时收敛 WAL 并关闭数据库；重复调用不会抛异常
         self.store.close()

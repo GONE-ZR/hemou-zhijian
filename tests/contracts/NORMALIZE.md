@@ -36,8 +36,8 @@
 | N9 | 列表顺序 | **不排序**（业务顺序有意义，如告警列表、时间线） |
 | N10 | 二进制/大文本响应 | 正文 >64 KB 时只存 `len + sha256`，不存正文 |
 | N11 | JSON 正文长度 | **不比对** `len`（字节长度随归一化前的数字位数变化，只看解析后结构） |
-| N12 | 结构指纹端点 | `/api/weather*`、`/api/ai/market/live`（外网数据）只存 `json_shape`：保留键名、类型；列表只看首元素结构，不比对长度（缓存/在线状态会改变条数），叶子值抹平为 `<STR>` / `<NUM>` |
-| N13 | 字段签名端点 | `/api/timeline`、`/api/history`、`/api/logs`、`/api/ai/logs` 只存 `json_sig`：字段路径 + 类型，**不计条数**（行数是运行历史，不是接口契约） |
+| N12 | 结构指纹端点 | `/api/weather*`、`/api/ai/market/live`（外网数据）只存 `json_shape`：保留键名与层级；列表统一为 `<LIST>`，布尔为 `<BOOL>`，叶子值为 `<STR>` / `<NUM>` / `<NULL>`（缓存、在线状态、布尔标记都会变） |
+| N13 | 运行历史端点 | `/api/timeline`、`/api/history`、`/api/logs`、`/api/ai/logs` 只比对 `status` / `ctype`；行数与字段出现情况随本次运行变化，不作为契约（详情见 `api_snapshot.py::DIGEST_ONLY_PREFIXES`） |
 
 ## 三、被显式排除、不参与比对的字段
 
@@ -45,6 +45,7 @@
 | --- | --- |
 | `/api/state` → `env.valid / env.ts` | 依赖真实 MQTT 数据源，沙箱无 broker |
 | `/api/state` → `camera.*` | 沙箱不打开摄像头（`auto_start=false`），真实环境有设备时不同 |
+| `/api/state` → `weather.*` | 依赖外网天气接口，离线/限流时 `ok` 与 `msg` 会变 |
 | `/api/state` → `uptime_s` | 进程运行时长（N2 已归一） |
 | `/api/history`、`/api/timeline`、`/api/logs` | 沙箱 DB 为空，真实库有历史数据；只比对结构 |
 | `/api/weather*` | 网络数据（录制时离线 → 缓存为空），只比对结构与 `ok` 字段 |
