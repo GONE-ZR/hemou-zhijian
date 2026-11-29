@@ -1,6 +1,6 @@
 # 禾眸智鉴 · Hemou Zhijian
 
-简体中文 | [English](README.en.md)
+简体中文 | [English](README.en.md) | [中文使用说明](docs/使用说明.md)
 
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
 [![Python 3.11](https://img.shields.io/badge/Python-3.11-blue.svg)](https://www.python.org/)
@@ -78,6 +78,8 @@ python app.py
 ```
 
 打开 <http://127.0.0.1:5001/>。
+
+更完整的图文步骤、配置说明、MQTT 报文和排障见 **[中文使用说明](docs/使用说明.md)**。
 
 首次启动若没有 `config.json`，程序会自动从 `config.example.json` 生成一份。
 默认 `simulator.enabled = true`：即使没有 MQTT、没有摄像头、没有模型，也会产生演示数据并跑通决策链路。
