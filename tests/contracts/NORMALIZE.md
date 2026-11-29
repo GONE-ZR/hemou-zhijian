@@ -38,6 +38,7 @@
 | N11 | JSON 正文长度 | **不比对** `len`（字节长度随归一化前的数字位数变化，只看解析后结构） |
 | N12 | 结构指纹端点 | `/api/weather*`、`/api/ai/market/live`（外网数据）只存 `json_shape`：保留键名与层级；列表统一为 `<LIST>`，布尔为 `<BOOL>`，叶子值为 `<STR>` / `<NUM>` / `<NULL>`（缓存、在线状态、布尔标记都会变） |
 | N13 | 运行历史端点 | `/api/timeline`、`/api/history`、`/api/logs`、`/api/ai/logs`、`/api/audit` 只比对 `status` / `ctype`；行数与字段出现情况随本次运行变化，不作为契约（详情见 `api_snapshot.py::DIGEST_ONLY_PREFIXES`） |
+| N14 | 文本响应换行 | `text/html`、`text/css`、`application/javascript`、`text/javascript` 的正文先 `CRLF → LF`，再算 `len` / `sha256` / `text`；换行风格由 `git autocrlf` 与平台决定，不能当接口契约 |
 
 ## 三、被显式排除、不参与比对的字段
 

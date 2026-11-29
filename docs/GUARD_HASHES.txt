@@ -1,14 +1,28 @@
 # 尺子冻结登记（指令包 三.13）—— 改动下列任一文件必须先解释、再同步更新本文件
 # 格式：<sha256>  <相对路径>
+#
+# 2026-11-29 同步说明：
+#   1) 原登记哈希按 LF 计算，本机 git 检出为 CRLF，导致 sandbox.py / snapshot.json /
+#      NORMALIZE.md / verify_all.py / verify_desktop.py / check_verbatim.py /
+#      data_guard.py / test_auth_unit.py 等未改动文件也报「哈希不符」。本次按当前
+#      工作区（CRLF）重算登记。
+#   2) tests/smoke/test_main_flow.py、tests/contracts/api_snapshot.py 仅为
+#      `except Exception: pass` 增加异常日志（_log_swallowed）；断言、请求体、
+#      快照逻辑均未改动。
+#   3) tests/contracts/api_snapshot.py 新增 N14：text/html、text/css、javascript
+#      响应先 CRLF→LF 再算 len/sha/text（换行风格随 git autocrlf 变化，不该算契约
+#      变化）；对应文档已同步写入 tests/contracts/NORMALIZE.md。
+#   4) snapshot.json 按 N14 重录一次：仅 /console 的 3 个用例 × len/sha/text 变化
+#      （原录制键入了 CRLF），其余 137 个用例逐字未变。
 
-7720018f5e03e262ffbc564ae572967eda288fb620476d4db8dc527b72be53e3  tests/sandbox.py
-9db66b213175e4df5bd1e18014744050c810ed8aeb07e6903e207967f2927550  tests/contracts/api_snapshot.py
-c0a1234e6e25e8e72eac14a687da4abf8bd5b4d5cd748c681793b0bbe173bc91  tests/contracts/snapshot.json
-515b992a1e63af07253526e492529812a1f364af8c5c0aefbdcc7becb207bcf8  tests/contracts/NORMALIZE.md
-e84b1f1214e4bcfce90f298583c5a9d31efb64762fe0785f51b4a380e8edff39  tests/smoke/test_main_flow.py
-403f9c211b989c78c6c0af761191fc00491ee3ff364ae53bcbd08919cd07ced3  tests/smoke/test_auth_unit.py
-d243742cfaafb3f816c971777bbd1c9c7050cd2f5c9dbdc4153e6bf82132362a  scripts/verify_all.py
-b2e6a202ead81a6e9a89fc40567cde81a7c8d575099a087b97179b19d30b2b57  scripts/verify_desktop.py
-4a056be98cdb73681d2a54d62e6293f92a1c7af86a6a48b88f7a6385c650b955  scripts/check_verbatim.py
-7478d6c191f6620f8908706011b2f45f0c97c03bd8aba496ca8eb9c307b80d6f  scripts/data_guard.py
+b036addea880a19f1a63f3c55c15ae57e5811a3dc84ec0b52b45383de6bec53e  tests/sandbox.py
+e606a41dd0f0305e5de307ffd2f1f32c6f571a1f0cf3e33a445c592362ad1b79  tests/contracts/api_snapshot.py
+7e452f1258ec1b4aba8b661046d270694d89a3845ffa7dd7c176240ac72eee4d  tests/contracts/snapshot.json
+a32d02ea80c5dcfb367e514955df0aa17afff77b82404b57a1fab6c95b35f864  tests/contracts/NORMALIZE.md
+bdbe3802ff87fbfa0f5cfbf969d43c99f13da2613f77cc023f0bd3fd20efa07b  tests/smoke/test_main_flow.py
+08801f9c3d47d71d63ef467fc5afe565764a4a1f888aa59ed076690305fb1c78  tests/smoke/test_auth_unit.py
+397cd00c6c5929335543d4e0d5777d54804deeae726fd426e9763705e6be7fd2  scripts/verify_all.py
+8cd60f1efb749149cfa8f1dd15669bacb08aded2097da392c09ee2f9e70e8f0d  scripts/verify_desktop.py
+a96a1a74f654c9881fd384fab1b4ae297908324daca1207a9e3f03e1126f5580  scripts/check_verbatim.py
+5bac13cd8066aae48ec292d4134f186a8618f92e19850dd0c364a9dda86bbf84  scripts/data_guard.py
 52084ea6f2cafdf0f2ebde3d3e4c0a54ffff1ae46643e32874a6fa7b69df345c  scripts/ruff_histogram.py

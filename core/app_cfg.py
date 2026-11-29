@@ -17,6 +17,33 @@ from app import BASE_DIR, LOG_PATH
 from core import secrets as secrets_mod
 
 
+def _log_swallowed(owner, where, exc):
+    """记录被忽略的异常：同一位置/同类型 60 秒内只记一次，避免刷屏。"""
+    import logging
+    import time
+
+    key = (where, type(exc).__name__)
+    now = time.time()
+    if now - _SWALLOW_LOG.get(key, 0) < 60:
+        return
+    _SWALLOW_LOG[key] = now
+    msg = f'[忽略异常] {where}: {type(exc).__name__}: {str(exc)[:200]}'
+    log = getattr(owner, 'log', None)
+    if callable(log):
+        try:
+            log(msg)
+        except Exception:  # noqa: BLE001 —— 日志再失败也只能放弃，不能影响主流程
+            return
+        return
+    try:
+        logging.getLogger(__name__).debug(msg)
+    except Exception:  # noqa: BLE001 —— 兜底日志失败同样只能放弃
+        return
+
+
+_SWALLOW_LOG = {}
+
+
 class CfgMixin:
     """CfgMixin 方法分片（对应 app.py::class App 的 3 个方法）。"""
 
@@ -25,8 +52,8 @@ class CfgMixin:
         line = '[%s] %s' % (time.strftime('%Y-%m-%d %H:%M:%S'), msg)
         try:
             print(line, flush=True)
-        except Exception:
-            pass
+        except Exception as exc:
+            _log_swallowed(self, 'core/app_cfg.py:56', exc)
         try:
             os.makedirs(os.path.dirname(LOG_PATH), exist_ok=True)
             # 5 MB 滚动，保留 .1~.3 三代（2026-11-17：以前只留一代且直接覆盖，长跑日志会一直涨）
@@ -40,8 +67,8 @@ class CfgMixin:
                 pass
             with open(LOG_PATH, 'a', encoding='utf-8') as f:
                 f.write(line + '\n')
-        except Exception:
-            pass
+        except Exception as exc:
+            _log_swallowed(self, 'core/app_cfg.py:71', exc)
 
 
     # ---------------- 数据集自动留样 + 迭代训练 ----------------

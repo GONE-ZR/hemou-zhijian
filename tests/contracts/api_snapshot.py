@@ -57,6 +57,33 @@ DIGEST_ONLY_PREFIXES = ('/api/timeline', '/api/history', '/api/logs', '/api/ai/l
                         '/api/audit')
 
 
+def _log_swallowed(owner, where, exc):
+    """记录被忽略的异常：同一位置/同类型 60 秒内只记一次，避免刷屏。"""
+    import logging
+    import time
+
+    key = (where, type(exc).__name__)
+    now = time.time()
+    if now - _SWALLOW_LOG.get(key, 0) < 60:
+        return
+    _SWALLOW_LOG[key] = now
+    msg = f'[忽略异常] {where}: {type(exc).__name__}: {str(exc)[:200]}'
+    log = getattr(owner, 'log', None)
+    if callable(log):
+        try:
+            log(msg)
+        except Exception:  # noqa: BLE001 —— 日志再失败也只能放弃，不能影响主流程
+            return
+        return
+    try:
+        logging.getLogger(__name__).debug(msg)
+    except Exception:  # noqa: BLE001 —— 兜底日志失败同样只能放弃
+        return
+
+
+_SWALLOW_LOG = {}
+
+
 def signature(obj, prefix=''):
     """字段路径签名：只留「有哪些字段、什么类型」，不留数量和值。
 
@@ -244,9 +271,11 @@ def call(client, method, url, body, raw):
             kwargs['json'] = body if body is not None else {}
     resp = client.open(url, method=method, **kwargs)
     data = resp.get_data()
-    ctype = resp.headers.get('Content-Type', '')
-    entry = {'status': resp.status_code, 'ctype': ctype.split(';')[0].strip(),
-             'len': len(data)}
+    ctype = resp.headers.get('Content-Type', '').split(';')[0].strip()
+    # N14：文本响应的换行风格由 git autocrlf / 平台决定，统一成 LF 再算长度与指纹
+    if ctype in ('text/html', 'text/css', 'application/javascript', 'text/javascript'):
+        data = data.replace(b'\r\n', b'\n')
+    entry = {'status': resp.status_code, 'ctype': ctype, 'len': len(data)}
     as_json = None
     if 'json' in entry['ctype'] and data:
         try:
@@ -298,8 +327,8 @@ def run_all(snapshot_path, note=''):
     # 快照必须从确定性状态开始：固定生育期，避免上一轮 /api/scenario 写盘后影响本轮
     try:
         state.plot['growth_stage'] = '休耕期'
-    except Exception:                                          # noqa: BLE001
-        pass
+    except Exception as exc:                                          # noqa: BLE001
+        _log_swallowed(None, 'tests/contracts/api_snapshot.py:331', exc)
     flask_app = app_mod.create_app(state)
     client = flask_app.test_client()
 
@@ -315,8 +344,8 @@ def run_all(snapshot_path, note=''):
             failed.append(case_id)
     try:
         state.shutdown()
-    except Exception:
-        pass
+    except Exception as exc:
+        _log_swallowed(None, 'tests/contracts/api_snapshot.py:348', exc)
     return {
         'meta': {'note': note, 'case_count': len(results),
                  'skipped': {k: v for k, v in sorted(SKIP.items())}},

@@ -26,13 +26,15 @@ ROOT = os.path.dirname(HERE)                            # 禾眸智鉴-后台
 GATEWAY = os.path.join(ROOT, "gateway")                 # gateway 目录（含 kv_codec / kv_wsn）
 sys.path.insert(0, GATEWAY)
 
-IVS_IP = os.environ.get("IVS_IP", "192.168.56.1")
-IVS_PORT = int(os.environ.get("IVS_PORT", "4000"))
-MQTT_HOST = os.environ.get("MQTT_HOST", "127.0.0.1")
-MQTT_PORT = int(os.environ.get("MQTT_PORT", "1883"))
-MQTT_USER = os.environ.get("MQTT_USER", "gone")
-MQTT_PASS = os.environ.get("MQTT_PASS", "2006215zhr")
-IVMS_FILE = os.environ.get("IVMS_FILE", os.path.join(os.path.expanduser("~"), "Desktop", "ivms.ivms"))
+# 全部走环境变量（见项目根 .env.example）；空值按默认处理，不在代码里写死任何口令。
+IVS_IP = os.environ.get("IVS_IP") or "192.168.56.1"
+IVS_PORT = int(os.environ.get("IVS_PORT") or "4000")
+MQTT_HOST = os.environ.get("MQTT_HOST") or "127.0.0.1"
+MQTT_PORT = int(os.environ.get("MQTT_PORT") or "1883")
+MQTT_USER = os.environ.get("MQTT_USER") or ""
+MQTT_PASS = os.environ.get("MQTT_PASS") or ""
+IVMS_FILE = (os.environ.get("IVMS_FILE")
+             or os.path.join(os.path.expanduser("~"), "Desktop", "ivms.ivms"))
 
 try:
     import kv_codec  # noqa: E402
@@ -53,6 +55,33 @@ TOOLS = [
     {"name": "mqtt_publish", "description": "向本机 mosquitto(1883) 发布消息。topic 如 testtopic/farm/sensor/env。",
      "inputSchema": {"type": "object", "properties": {"topic": {"type": "string"}, "payload": {"type": "string"}, "retain": {"type": "boolean", "default": False}}, "required": ["topic", "payload"], "type": "object"}},
 ]
+
+
+def _log_swallowed(owner, where, exc):
+    """记录被忽略的异常：同一位置/同类型 60 秒内只记一次，避免刷屏。"""
+    import logging
+    import time
+
+    key = (where, type(exc).__name__)
+    now = time.time()
+    if now - _SWALLOW_LOG.get(key, 0) < 60:
+        return
+    _SWALLOW_LOG[key] = now
+    msg = f'[忽略异常] {where}: {type(exc).__name__}: {str(exc)[:200]}'
+    log = getattr(owner, 'log', None)
+    if callable(log):
+        try:
+            log(msg)
+        except Exception:  # noqa: BLE001 —— 日志再失败也只能放弃，不能影响主流程
+            return
+        return
+    try:
+        logging.getLogger(__name__).debug(msg)
+    except Exception:  # noqa: BLE001 —— 兜底日志失败同样只能放弃
+        return
+
+
+_SWALLOW_LOG = {}
 
 
 def http_get(path, timeout=6):
@@ -171,7 +200,8 @@ def tool_mqtt_publish(args):
     payload = str((args or {}).get("payload", ""))
     retain = bool((args or {}).get("retain"))
     c = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
-    c.username_pw_set(MQTT_USER, MQTT_PASS)
+    if MQTT_USER:
+        c.username_pw_set(MQTT_USER, MQTT_PASS)
     c.connect(MQTT_HOST, MQTT_PORT, 60)
     c.loop_start()
     info = c.publish(topic, payload, retain=retain, qos=1)
@@ -201,8 +231,8 @@ def main():
     try:
         sys.stdout.reconfigure(encoding="utf-8")
         sys.stdin.reconfigure(encoding="utf-8", errors="replace")
-    except Exception:
-        pass
+    except Exception as exc:
+        _log_swallowed(None, 'mcp/ivs_mcp.py:232', exc)
     for line in sys.stdin:
         line = line.strip()
         if not line:

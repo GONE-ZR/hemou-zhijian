@@ -17,6 +17,7 @@ import threading
 import time
 import webbrowser
 
+from dotenv import load_dotenv
 from flask import Flask, jsonify, redirect, request, send_from_directory
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -25,11 +26,41 @@ if getattr(sys, 'frozen', False):
     # 不能拿它推导数据区，否则 data/ 会写进临时目录，关掉就丢。
     # 冻结态一律以 exe 所在目录为根 —— 源码态走不到这个分支，行为零变化。
     BASE_DIR = os.path.dirname(os.path.abspath(sys.executable))
+
+# 本地 .env 只补默认值：已存在的系统环境变量优先（HEMOU_* / LLM_* / MQTT_* 见 .env.example）
+load_dotenv(os.path.join(BASE_DIR, '.env'), override=False)
 sys.path.insert(0, BASE_DIR)
 
 # 随包资源（网关/翻译桥脚本）在 _internal（源码态就是仓库根），
 # 与可写数据区 BASE_DIR 分开，避免把脚本写进安装目录。
 BUNDLE_DIR = getattr(sys, '_MEIPASS', BASE_DIR)
+
+
+def _log_swallowed(owner, where, exc):
+    """记录被忽略的异常：同一位置/同类型 60 秒内只记一次，避免刷屏。"""
+    import logging
+    import time
+
+    key = (where, type(exc).__name__)
+    now = time.time()
+    if now - _SWALLOW_LOG.get(key, 0) < 60:
+        return
+    _SWALLOW_LOG[key] = now
+    msg = f'[忽略异常] {where}: {type(exc).__name__}: {str(exc)[:200]}'
+    log = getattr(owner, 'log', None)
+    if callable(log):
+        try:
+            log(msg)
+        except Exception:  # noqa: BLE001 —— 日志再失败也只能放弃，不能影响主流程
+            return
+        return
+    try:
+        logging.getLogger(__name__).debug(msg)
+    except Exception:  # noqa: BLE001 —— 兜底日志失败同样只能放弃
+        return
+
+
+_SWALLOW_LOG = {}
 
 
 def _script_cmd(rel_path):
@@ -419,8 +450,8 @@ def create_app(app_state: App):
     # 2026-11-17：中文不转义 —— 每个汉字从 6 字节降回 3 字节，接口体积普遍小 30~40%
     try:
         flask_app.json.ensure_ascii = False
-    except Exception:
-        pass
+    except Exception as exc:
+        _log_swallowed(None, 'app.py:450', exc)
     cfg = app_state.cfg
 
     ai_init(app_state)
@@ -559,16 +590,16 @@ def create_app(app_state: App):
         try:
             with open(os.path.join(data_dir, 'ivs_port.json'), encoding='utf-8') as f:
                 ivs_port = int(json.load(f).get('ivs_port') or 4000)
-        except Exception:
-            pass
+        except Exception as exc:
+            _log_swallowed(None, 'app.py:590', exc)
         ivs_up = False
         try:
             s = socket.socket()
             s.settimeout(1.2)
             ivs_up = (s.connect_ex(('192.168.56.1', ivs_port)) == 0)
             s.close()
-        except Exception:
-            pass
+        except Exception as exc:
+            _log_swallowed(None, 'app.py:598', exc)
         out['ivs'] = {'ip': '192.168.56.1', 'port': ivs_port, 'up': ivs_up}
 
         # [2] 翻译桥 hemou_link.py
@@ -646,8 +677,8 @@ def create_app(app_state: App):
         try:
             for _ip, _port in ivs_sync.discover_endpoints():
                 candidates.append({'ip': _ip, 'port': _port})
-        except Exception:
-            pass
+        except Exception as exc:
+            _log_swallowed(None, 'app.py:677', exc)
         for ip in ('192.168.56.1', '127.0.0.1'):
             for port in range(4000, 4011):
                 if any(c['ip'] == ip and c['port'] == port for c in candidates):
@@ -718,8 +749,8 @@ def create_app(app_state: App):
                 json.dump({'ivs_port': target['port'], 'ivs_ip': target['ip'], 'ts': out['ts']},
                           open(ivs_port_path, 'w', encoding='utf-8'), ensure_ascii=False, indent=2)
                 changed.append('ivs_port.json %s→%s' % (jport or '无', target['port']))
-            except Exception:
-                pass
+            except Exception as exc:
+                _log_swallowed(None, 'app.py:749', exc)
         out['changed'] = changed
 
         # [4] 网关进程：全部清掉再拉起唯一一个（2026-11-23 实测：双网关互抢 IVS 会话 → 页面冻结在旧值）
@@ -736,8 +767,8 @@ def create_app(app_state: App):
         for pid in killed:
             try:
                 psutil.Process(pid).wait(timeout=5)
-            except Exception:
-                pass
+            except Exception as exc:
+                _log_swallowed(None, 'app.py:767', exc)
         gw_action = ('restarted(cleared %d)' % len(killed)) if killed else 'started'
         m = (app_state.cfg.get('mqtt') or {})
         try:
@@ -767,8 +798,8 @@ def create_app(app_state: App):
         time.sleep(1.5)
         try:
             ivs_sync.request_reconnect()
-        except Exception:
-            pass
+        except Exception as exc:
+            _log_swallowed(None, 'app.py:798', exc)
         time.sleep(1.5)
         with app_state.lock:
             env = dict(app_state.env or {})

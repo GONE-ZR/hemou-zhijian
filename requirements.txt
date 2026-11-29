@@ -3,12 +3,16 @@
 # 精确环境基准见 docs/ENV_BASELINE.txt。
 
 flask>=3.0,<4
+werkzeug>=3.0,<4
 paho-mqtt>=2.0,<3
 numpy>=1.26,<3
 opencv-python>=4.8,<5
 psutil>=5.9,<8
 Pillow>=10,<13
 python-dotenv>=1.0,<2
+
+# 自签 HTTPS 证书生成（scripts/make_self_signed_cert.py）
+cryptography>=41,<60
 
 # Windows 摄像头设备名枚举（可选；不装只是认不出设备名）
 pygrabber>=0.2,<1; sys_platform == "win32"

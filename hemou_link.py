@@ -71,6 +71,33 @@ TELEMETRY_STALE_S = 300          # 超过这么久没有遥测 → 判链路失�
 TELEMETRY_REALERT_S = 600        # 失联期间每 10 分钟再提醒一次（不刷屏）
 
 
+def _log_swallowed(owner, where, exc):
+    """记录被忽略的异常：同一位置/同类型 60 秒内只记一次，避免刷屏。"""
+    import logging
+    import time
+
+    key = (where, type(exc).__name__)
+    now = time.time()
+    if now - _SWALLOW_LOG.get(key, 0) < 60:
+        return
+    _SWALLOW_LOG[key] = now
+    msg = f'[忽略异常] {where}: {type(exc).__name__}: {str(exc)[:200]}'
+    log = getattr(owner, 'log', None)
+    if callable(log):
+        try:
+            log(msg)
+        except Exception:  # noqa: BLE001 —— 日志再失败也只能放弃，不能影响主流程
+            return
+        return
+    try:
+        logging.getLogger(__name__).debug(msg)
+    except Exception:  # noqa: BLE001 —— 兜底日志失败同样只能放弃
+        return
+
+
+_SWALLOW_LOG = {}
+
+
 def load_mqtt_cfg():
     with open(os.path.join(BASE_DIR, 'config.json'), 'r', encoding='utf-8') as f:
         cfg = json.load(f)
@@ -146,8 +173,8 @@ def ivs_endpoints():
                 ep = (ip, port)
                 if ep not in out:
                     out.append(ep)
-    except Exception:
-        pass
+    except Exception as exc:
+        _log_swallowed(None, 'hemou_link.py:177', exc)
     return out
 
 
@@ -454,8 +481,8 @@ def main():
     try:
         with open(os.path.join(BASE_DIR, 'config.json'), 'r', encoding='utf-8') as f:
             stale_s = int((json.load(f).get('link') or {}).get('telemetry_stale_s') or stale_s)
-    except Exception:
-        pass
+    except Exception as exc:
+        _log_swallowed(None, 'hemou_link.py:485', exc)
     TelemetryWatchdog(link, stale_s).start()
     log.info('禾眸数据链路翻译桥 v2 启动（IVS网关 ⇄ 禾眸后台，含端口看门狗 + 遥测看门狗）')
     try:

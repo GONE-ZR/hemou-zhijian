@@ -25,6 +25,33 @@ weather_bp = Blueprint('weather', __name__)
 _ctx = {'state': None}
 
 
+def _log_swallowed(owner, where, exc):
+    """记录被忽略的异常：同一位置/同类型 60 秒内只记一次，避免刷屏。"""
+    import logging
+    import time
+
+    key = (where, type(exc).__name__)
+    now = time.time()
+    if now - _SWALLOW_LOG.get(key, 0) < 60:
+        return
+    _SWALLOW_LOG[key] = now
+    msg = f'[忽略异常] {where}: {type(exc).__name__}: {str(exc)[:200]}'
+    log = getattr(owner, 'log', None)
+    if callable(log):
+        try:
+            log(msg)
+        except Exception:  # noqa: BLE001 —— 日志再失败也只能放弃，不能影响主流程
+            return
+        return
+    try:
+        logging.getLogger(__name__).debug(msg)
+    except Exception:  # noqa: BLE001 —— 兜底日志失败同样只能放弃
+        return
+
+
+_SWALLOW_LOG = {}
+
+
 def init(app_state):
     _ctx['state'] = app_state
 
@@ -136,8 +163,8 @@ def _redlines(s, w, env, ctx):
             min_h = float(s.safety.get('spray_min_interval_h') or 0)
             if min_h and gap_h < min_h:
                 out.append('距上次喷药仅 %.1f 小时（最小间隔 %g 小时）' % (gap_h, min_h))
-        except Exception:
-            pass
+        except Exception as exc:
+            _log_swallowed(None, 'core/weather_routes.py:167', exc)
     if env.get('valid') is False:
         out.append('感知数据异常：%s，此时不允许下发任何执行动作' % (env.get('reason') or '原因未知'))
     return out

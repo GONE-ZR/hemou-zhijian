@@ -18,6 +18,34 @@ try:                                  # 允许以 core.vision 或顶层 vision �
 except ImportError:                   # pragma: no cover
     import camdev
 
+
+def _log_swallowed(owner, where, exc):
+    """记录被忽略的异常：同一位置/同类型 60 秒内只记一次，避免刷屏。"""
+    import logging
+    import time
+
+    key = (where, type(exc).__name__)
+    now = time.time()
+    if now - _SWALLOW_LOG.get(key, 0) < 60:
+        return
+    _SWALLOW_LOG[key] = now
+    msg = f'[忽略异常] {where}: {type(exc).__name__}: {str(exc)[:200]}'
+    log = getattr(owner, 'log', None)
+    if callable(log):
+        try:
+            log(msg)
+        except Exception:  # noqa: BLE001 —— 日志再失败也只能放弃，不能影响主流程
+            return
+        return
+    try:
+        logging.getLogger(__name__).debug(msg)
+    except Exception:  # noqa: BLE001 —— 兜底日志失败同样只能放弃
+        return
+
+
+_SWALLOW_LOG = {}
+
+
 FONT_CANDIDATES = [
     r'C:\Windows\Fonts\msyh.ttc',
     r'C:\Windows\Fonts\simhei.ttf',
@@ -128,8 +156,8 @@ class Vision:
             if self._cap is not None:
                 try:
                     self._cap.release()
-                except Exception:
-                    pass
+                except Exception as exc:
+                    _log_swallowed(self, 'core/vision.py:160', exc)
                 self._cap = None
         self.online = False
         self.fps = 0.0
@@ -280,8 +308,8 @@ class Vision:
                         try:
                             # 2026-11-24：存下人员框（不只是计数），给 _infer_loop 做重叠抑制
                             pboxes.append(tuple(float(v) for v in b.xyxy[0].tolist()))
-                        except Exception:
-                            pass
+                        except Exception as exc:
+                            _log_swallowed(self, 'core/vision.py:312', exc)
                     elif label in self._ANIMAL_CLASSES:
                         animals[label] = animals.get(label, 0) + 1
             with self._lock:
@@ -470,8 +498,8 @@ class Vision:
         if self._fourcc_of(cap).upper() != 'MJPG':
             try:
                 cap.release()
-            except Exception:
-                pass
+            except Exception as exc:
+                _log_swallowed(self, 'core/vision.py:502', exc)
             fp2 = self._open_with_order(False)
             if fp2 is not None:
                 cap, backend, ok_fourcc = fp2
@@ -545,8 +573,8 @@ class Vision:
                     self.online = False
                     try:
                         self._cap.release()
-                    except Exception:
-                        pass
+                    except Exception as exc:
+                        _log_swallowed(self, 'core/vision.py:577', exc)
                     self._cap = None
                     fail = 0
                     # 2026-11-23：热插拔拔出后必须清缓存帧，否则 /api/frame.jpg 永远返回

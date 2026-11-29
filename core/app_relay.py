@@ -16,6 +16,33 @@ from app import MU_TO_M2, _hm_short, clamp
 from core import kpc
 
 
+def _log_swallowed(owner, where, exc):
+    """记录被忽略的异常：同一位置/同类型 60 秒内只记一次，避免刷屏。"""
+    import logging
+    import time
+
+    key = (where, type(exc).__name__)
+    now = time.time()
+    if now - _SWALLOW_LOG.get(key, 0) < 60:
+        return
+    _SWALLOW_LOG[key] = now
+    msg = f'[忽略异常] {where}: {type(exc).__name__}: {str(exc)[:200]}'
+    log = getattr(owner, 'log', None)
+    if callable(log):
+        try:
+            log(msg)
+        except Exception:  # noqa: BLE001 —— 日志再失败也只能放弃，不能影响主流程
+            return
+        return
+    try:
+        logging.getLogger(__name__).debug(msg)
+    except Exception:  # noqa: BLE001 —— 兜底日志失败同样只能放弃
+        return
+
+
+_SWALLOW_LOG = {}
+
+
 class RelayMixin:
     """RelayMixin 方法分片（对应 app.py::class App 的 11 个方法）。"""
 
@@ -50,8 +77,8 @@ class RelayMixin:
                         if _t:
                             try:
                                 _t.cancel()
-                            except Exception:
-                                pass
+                            except Exception as exc:
+                                _log_swallowed(self, 'core/app_relay.py:81', exc)
                             r['_timer'] = None
         self.last_ack = {'relay': rid, 'ok': ok, 'msg': msg[:140], 'ts': ts}
         self.log('[平台回执] relay=%s ok=%s %s' % (rid, ok, msg[:120]))
@@ -217,14 +244,14 @@ class RelayMixin:
                         if _t:
                             try:
                                 _t.cancel()
-                            except Exception:
-                                pass
+                            except Exception as exc:
+                                _log_swallowed(self, 'core/app_relay.py:248', exc)
                             r['_timer'] = None
                         changed = True
                 if changed:
                     self.push_state()
-            except Exception:
-                pass
+            except Exception as exc:
+                _log_swallowed(self, 'core/app_relay.py:254', exc)
 
 
     def _schedule_off(self, relay, duration_s):
@@ -233,8 +260,8 @@ class RelayMixin:
         if relay.get('_timer'):
             try:
                 relay['_timer'].cancel()
-            except Exception:
-                pass
+            except Exception as exc:
+                _log_swallowed(self, 'core/app_relay.py:264', exc)
         t = threading.Timer(float(duration_s), lambda: self.set_relay(
             relay['id'], False, reason='定时关闭（%ss 到时）' % duration_s, source='timer'))
         t.daemon = True
@@ -294,8 +321,8 @@ class RelayMixin:
         if relay.get('_timer'):
             try:
                 relay['_timer'].cancel()
-            except Exception:
-                pass
+            except Exception as exc:
+                _log_swallowed(self, 'core/app_relay.py:325', exc)
             relay['_timer'] = None
         self.recompute()
         self.push_state()
@@ -339,8 +366,8 @@ class RelayMixin:
                     if dt < self.safety['spray_min_interval_h']:
                         return False, ('距上次喷药仅 %.1f 小时，未满安全间隔 %d 小时'
                                        % (dt, self.safety['spray_min_interval_h'])), None
-                except Exception:
-                    pass
+                except Exception as exc:
+                    _log_swallowed(self, 'core/app_relay.py:370', exc)
 
         relay = self.relay_of_plan(plan)
         if relay is not None:

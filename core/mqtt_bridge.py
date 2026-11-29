@@ -19,6 +19,33 @@ except Exception:  # pragma: no cover
     _HAS_V2 = False
 
 
+def _log_swallowed(owner, where, exc):
+    """记录被忽略的异常：同一位置/同类型 60 秒内只记一次，避免刷屏。"""
+    import logging
+    import time
+
+    key = (where, type(exc).__name__)
+    now = time.time()
+    if now - _SWALLOW_LOG.get(key, 0) < 60:
+        return
+    _SWALLOW_LOG[key] = now
+    msg = f'[忽略异常] {where}: {type(exc).__name__}: {str(exc)[:200]}'
+    log = getattr(owner, 'log', None)
+    if callable(log):
+        try:
+            log(msg)
+        except Exception:  # noqa: BLE001 —— 日志再失败也只能放弃，不能影响主流程
+            return
+        return
+    try:
+        logging.getLogger(__name__).debug(msg)
+    except Exception:  # noqa: BLE001 —— 兜底日志失败同样只能放弃
+        return
+
+
+_SWALLOW_LOG = {}
+
+
 class MqttBridge:
     def __init__(self, cfg, on_message, on_status, log=None):
         self.cfg = cfg
@@ -101,8 +128,8 @@ class MqttBridge:
         parsed = None
         try:
             parsed = json.loads(payload)
-        except Exception:
-            pass
+        except Exception as exc:
+            _log_swallowed(self, 'core/mqtt_bridge.py:132', exc)
         # 回调里的异常绝不能穿回 paho 的网络线程：一旦穿出去，loop 会退出，
         # 而 connected 仍为 True（界面显示“在线”却再也收不到数据）。
         try:
@@ -115,8 +142,8 @@ class MqttBridge:
     def _notify(self, ok, text):
         try:
             self.on_status(ok, text)
-        except Exception:
-            pass
+        except Exception as exc:
+            _log_swallowed(self, 'core/mqtt_bridge.py:146', exc)
 
     # ---------- 对外 ----------
     def start(self):
@@ -139,5 +166,5 @@ class MqttBridge:
         try:
             self._client.loop_stop()
             self._client.disconnect()
-        except Exception:
-            pass
+        except Exception as exc:
+            _log_swallowed(self, 'core/mqtt_bridge.py:170', exc)

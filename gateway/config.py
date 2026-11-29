@@ -24,6 +24,8 @@ import kv_codec
 from config_devices import _normalize_actuator_item, _normalize_interlock_item, _normalize_registry, _normalize_sensor_item, build_default_device_registry, load_device_registry, save_device_registry  # noqa: F401  （再导出：搬去 gateway/config_devices.py）
 from config_devices import BASE_DIR, CHART_PALETTE, DEVICES_CONFIG_PATH, _CONFIG_LOCK  # noqa: F401
 load_dotenv(os.path.join(BASE_DIR, ".env"), override=False)
+# 项目根 .env 与后台共用一份（模板见仓库根 .env.example）；已加载的变量不覆盖
+load_dotenv(os.path.join(os.path.dirname(BASE_DIR), ".env"), override=False)
 
 RUNTIME_CONFIG_PATH = os.path.join(BASE_DIR, "runtime_config.json")
 DB_PATH = os.path.join(BASE_DIR, "hemou.db")
@@ -120,6 +122,34 @@ CROP_THRESHOLDS: Dict[str, Dict[str, Dict[str, Any]]] = {
 
 DEFAULT_CROP = "夏玉米"
 DEFAULT_STAGE = "大喇叭口期"
+
+
+def _log_swallowed(owner, where, exc):
+    """记录被忽略的异常：同一位置/同类型 60 秒内只记一次，避免刷屏。"""
+    import logging
+    import time
+
+    key = (where, type(exc).__name__)
+    now = time.time()
+    if now - _SWALLOW_LOG.get(key, 0) < 60:
+        return
+    _SWALLOW_LOG[key] = now
+    msg = f'[忽略异常] {where}: {type(exc).__name__}: {str(exc)[:200]}'
+    log = getattr(owner, 'log', None)
+    if callable(log):
+        try:
+            log(msg)
+        except Exception:  # noqa: BLE001 —— 日志再失败也只能放弃，不能影响主流程
+            return
+        return
+    try:
+        logging.getLogger(__name__).debug(msg)
+    except Exception:  # noqa: BLE001 —— 兜底日志失败同样只能放弃
+        return
+
+
+_SWALLOW_LOG = {}
+
 
 def compute_agronomic_indices(metrics: Optional[Dict[str, Any]]) -> Dict[str, Any]:
     """根据微气象与土壤墒情实时计算夏玉米温湿耦合植保风险指数 (PDI 0~100) 与冠层水汽压差 (VPD kPa)。"""
@@ -395,8 +425,8 @@ def save_runtime_config(patch: Dict[str, Any]) -> Dict[str, Any]:
             try:
                 with open(RUNTIME_CONFIG_PATH, "r", encoding="utf-8") as f:
                     current = _merge_runtime_config(json.load(f))
-            except Exception:
-                pass
+            except Exception as exc:
+                _log_swallowed(None, 'gateway/config.py:427', exc)
 
         for k, v in (patch or {}).items():
             if k == "llm" and isinstance(v, dict):
@@ -477,8 +507,8 @@ def detect_local_ivs_candidates(port: int = 4000) -> List[str]:
                 wildcard_found = True
             elif ip not in specific_ips:
                 specific_ips.append(ip)
-    except Exception:
-        pass
+    except Exception as exc:
+        _log_swallowed(None, 'gateway/config.py:509', exc)
 
     result = list(specific_ips)
     if wildcard_found:
@@ -489,6 +519,6 @@ def detect_local_ivs_candidates(port: int = 4000) -> List[str]:
                 ip = info[4][0]
                 if ip not in result and not ip.startswith("169.254."):
                     result.append(ip)
-        except Exception:
-            pass
+        except Exception as exc:
+            _log_swallowed(None, 'gateway/config.py:521', exc)
     return result

@@ -17,6 +17,33 @@ sys.path.insert(0, BASE)
 sys.path.insert(0, os.path.join(BASE, "gateway"))
 
 
+def _log_swallowed(owner, where, exc):
+    """记录被忽略的异常：同一位置/同类型 60 秒内只记一次，避免刷屏。"""
+    import logging
+    import time
+
+    key = (where, type(exc).__name__)
+    now = time.time()
+    if now - _SWALLOW_LOG.get(key, 0) < 60:
+        return
+    _SWALLOW_LOG[key] = now
+    msg = f'[忽略异常] {where}: {type(exc).__name__}: {str(exc)[:200]}'
+    log = getattr(owner, 'log', None)
+    if callable(log):
+        try:
+            log(msg)
+        except Exception:  # noqa: BLE001 —— 日志再失败也只能放弃，不能影响主流程
+            return
+        return
+    try:
+        logging.getLogger(__name__).debug(msg)
+    except Exception:  # noqa: BLE001 —— 兜底日志失败同样只能放弃
+        return
+
+
+_SWALLOW_LOG = {}
+
+
 def load_cfg():
     with open(os.path.join(BASE, "config.json"), encoding="utf-8") as f:
         cfg = json.load(f)
@@ -108,8 +135,8 @@ def ivs_probe(ip, port, secs=5):
 def main():
     try:
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    except Exception:
-        pass
+    except Exception as exc:
+        _log_swallowed(None, 'scripts/diag_link.py:139', exc)
     cfg, pwd_src = load_cfg()
     m = cfg.get("mqtt") or {}
     print("==== 1. 后台 config.json 的 MQTT 凭据 ====")
@@ -117,11 +144,11 @@ def main():
           % (m.get("host"), m.get("port"), m.get("username"), len(str(m.get("password") or "")), pwd_src))
 
     print("\n==== 2. MQTT 认证探测 ====")
-    tests = [
-        try_connect(None, None, "anon", 3.0),
-        try_connect("gone", "", "gone-empty", 3.0),
-        try_connect(m.get("username"), str(m.get("password") or ""), "cfg", 6.0),
-    ]
+    tests = [try_connect(None, None, "anon", 3.0)]
+    if os.environ.get("MQTT_USER"):
+        tests.append(try_connect(os.environ["MQTT_USER"], os.environ.get("MQTT_PASS") or "",
+                                 "env", 3.0))
+    tests.append(try_connect(m.get("username"), str(m.get("password") or ""), "cfg", 6.0))
     for t in tests:
         print("   [%s] connected=%s rc=%s msgs=%s" % (t["label"], t["connected"], t["rc"], t["msgs"] or "{}"))
         if t.get("sample"):

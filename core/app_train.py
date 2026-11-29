@@ -18,6 +18,33 @@ from pathlib import Path
 from app import BASE_DIR, clamp, norm_user_path
 
 
+def _log_swallowed(owner, where, exc):
+    """记录被忽略的异常：同一位置/同类型 60 秒内只记一次，避免刷屏。"""
+    import logging
+    import time
+
+    key = (where, type(exc).__name__)
+    now = time.time()
+    if now - _SWALLOW_LOG.get(key, 0) < 60:
+        return
+    _SWALLOW_LOG[key] = now
+    msg = f'[忽略异常] {where}: {type(exc).__name__}: {str(exc)[:200]}'
+    log = getattr(owner, 'log', None)
+    if callable(log):
+        try:
+            log(msg)
+        except Exception:  # noqa: BLE001 —— 日志再失败也只能放弃，不能影响主流程
+            return
+        return
+    try:
+        logging.getLogger(__name__).debug(msg)
+    except Exception:  # noqa: BLE001 —— 兜底日志失败同样只能放弃
+        return
+
+
+_SWALLOW_LOG = {}
+
+
 class TrainMixin:
     """TrainMixin 方法分片（对应 app.py::class App 的 6 个方法）。"""
 
@@ -156,16 +183,16 @@ class TrainMixin:
                         ('%.3f' % self.train_state['map50']) if self.train_state.get('map50') is not None else '--')
                 except RuntimeError:
                     raise
-                except Exception:
-                    pass
+                except Exception as exc:
+                    _log_swallowed(None, 'core/app_train.py:187', exc)
 
             def _on_end(trainer):
                 try:
                     best = Path(str(trainer.save_dir), 'weights', 'best.pt')
                     if best.exists():
                         self.train_state['best_pt'] = str(best)
-                except Exception:
-                    pass
+                except Exception as exc:
+                    _log_swallowed(None, 'core/app_train.py:195', exc)
 
             model = YOLO(base_model)
             model.add_callback('on_train_epoch_end', _on_epoch)
@@ -260,8 +287,8 @@ class TrainMixin:
             with open(self.MODEL_JSON_PATH, 'w', encoding='utf-8') as f:
                 json.dump({'path': p, 'ts': time.strftime('%Y-%m-%d %H:%M:%S')},
                           f, ensure_ascii=False)
-        except Exception:
-            pass
+        except Exception as exc:
+            _log_swallowed(self, 'core/app_train.py:291', exc)
         msg = '已热切换推理权重：%s' % p
         if overwrite_best:
             best = Path(BASE_DIR, self.cfg['vision'].get('model_path', 'models/best.pt'))

@@ -5,6 +5,11 @@ certs/
 config.json
 config.local.json
 
+# ===== 环境变量（含密钥，绝不入库；示例文件 .env.example 除外）=====
+.env
+.env.*
+!.env.example
+
 # ===== 数据区（真实业务数据，不进版本库）=====
 data/
 
@@ -43,3 +48,59 @@ Thumbs.db
 .testsandbox_live/
 .oldsrc/
 .testsandbox_old/
+
+# 由 GitHub 加速助手 · 项目发布生成（仅作用于发布副本）
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+
+# 日志、缓存与临时文件
+*.log
+*.tmp
+*.bak
+*.swp
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# 依赖与构建产物
+node_modules/
+dist/
+build/
+target/
+coverage/
+htmlcov/
+
+# 密钥与私有数据（无论什么项目都别提交）
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+.npmrc
+.pypirc
+.netrc
+.git-credentials
+credentials.json
+secrets.*
+*.sqlite
+*.sqlite3
+*.db
+*.kdbx
+
+# Python
+.venv/
+venv/
+*.egg-info/
+.tox/
+.git/
+.testsandbox/
