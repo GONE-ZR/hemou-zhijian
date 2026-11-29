@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>禾眸智鉴 · 一屏总览（单页版）</title>
+<!--
+  禾眸智鉴 · 四段式单页总览
+  设计继承：frontend/src/styles/theme.css（暖土墨色 + 叶绿 #a3c06b，无光晕无玻璃）
+  数据策略：先渲染内置快照 → 再尝试 /api/state 覆盖（后端没起/断网也永远不白屏）
+  依赖：0（不引 Tailwind CDN、不引 ECharts，图表用内联 SVG 手绘）
+-->
+<link rel="stylesheet" href="css/app.css?v=20261126">
+</head>
+<body>
+<div class="shell">
+
+<!-- 侧边栏：经营分析 / 生长监测 / 后台管理；监控三项不设导航，主界面照常展示 -->
+<aside class="sidebar">
+  <div class="sb-brand">
+    <div class="brand-mark">禾</div>
+    <div><b>禾眸智鉴</b><span>多源感知 · 智能决策</span></div>
+  </div>
+  <nav class="sb-nav">
+    <div class="sb-group">经营分析</div>
+    <a class="sb-item" data-view="harvest" title="收益评估"><i><svg viewBox="0 0 24 24"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10Z"/><path d="M2 21c0-3 1.9-5.4 5.1-6C9.5 14.5 12 13 13 12"/></svg></i><span>收益评估</span></a>
+    <div class="sb-group">生长监测</div>
+    <a class="sb-item" data-view="gdd" title="玉米有效积温 · 生育期判定"><i><svg viewBox="0 0 24 24"><path d="M14 4v10.5a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/></svg></i><span>有效积温</span></a>
+    <a class="sb-item" data-view="weather" title="天气与作业窗口"><i><svg viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.7-9h1.8a4.5 4.5 0 1 1 0 9Z"/></svg></i><span>天气与作业</span></a>
+    <div class="sb-group">后台管理</div>
+    <a class="sb-item muted" data-view="trace" title="数据留痕"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></i><span>数据留痕</span></a>
+    <a class="sb-item muted" data-view="settings" title="系统设置"><i><svg viewBox="0 0 24 24"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></svg></i><span>系统设置</span></a>
+  </nav>
+  <div class="sb-foot">
+    <div id="sbFoot">试验田 · 夏玉米</div>
+    <button class="sb-mini" id="sbHide" title="隐藏侧栏">« 隐藏</button>
+  </div>
+</aside>
+
+<!-- 边缘把手：贴侧栏右缘中间，展开时 ‹ 、收起/隐藏时 › -->
+<button class="sb-handle" id="sbHandle" title="收起侧栏" aria-label="收起或展开侧栏">‹</button>
+
+<div class="main">
+
+<!-- 仿真网关同步条：自动检测虚拟仿真平台网关（IVS 画布）并实时核对画布 ↔ 网页数据（2026-11-23） -->
+<div class="gwbar syncing" id="gwBar" title="点击展开：画布 ↔ 网页逐项对比">
+  <span class="gw-dot"></span>
+  <b>仿真网关</b>
+  <span id="gwState">自动检测中…</span>
+  <span class="gw-meta" id="gwMeta"></span>
+  <div class="gw-actions">
+    <select class="gw-btn" id="camSel" title="选择摄像头：内置 / USB 外接。拔插后点右侧 ↻ 重新扫描">
+      <option value="">镜头：未扫描</option>
+    </select>
+    <button class="gw-btn" id="camRescan" title="重新扫描本机摄像头（热插拔后再点一次）">↻</button>
+    <button class="gw-btn" id="camSwap" title="在电脑自带摄像头 ↔ USB 外接摄像头之间切换">⇄ 换镜头</button>
+    <button class="gw-btn" id="camQuality" title="切换采集分辨率：流畅(640×480,~16fps) / 高清(1280×720,~4fps) / 超清(1920×1080,~2fps)">画质：流畅</button>
+    <button class="gw-btn gw-btn-main" id="gwMatch" title="自动扫描画布端口 → 修正配置 → 按需重启网关 → 复核同步（一键自愈）">⚡ 自动匹配</button>
+    <button class="gw-btn" id="gwRecheck" title="立即重新检测一次">重新检测</button>
+    <button class="gw-btn" id="gwReconnect" title="让数据网关重建 IVS 会话">重连网关</button>
+  </div>
+  <div class="gw-panel" id="gwPanel">
+    <div id="gwSummary" style="font-size:12px; color:var(--txt-2)">尚未检测 · 等待首轮自动检测</div>
+    <div class="gw-rows" id="gwRows"></div>
+  </div>
+</div>
+
+<header class="topbar">
+  <button class="sb-toggle" id="sbToggle" title="收起 / 展开侧栏" aria-label="切换侧栏">☰</button>
+  <div>
+    <h1>一屏总览</h1>
+    <div class="page-sub" id="plotLine">试验田 · 玉米 · 拔节期</div>
+  </div>
+  <div class="topbar-right">
+    <button class="btn btn-ghost btn-sm" id="btnAsk" title="问一问（大模型）">问一问</button>
+    <span class="chip" id="chipMqtt"><span class="dot dot-mute"></span>链路 <b>--</b></span>
+    <span class="chip" id="chipData"><span class="dot dot-mute"></span>数据 <b>--</b></span>
+    <span class="chip" id="chipCanvas" title="画布在线 = 环境帧在实时到达（画布「开始运行」且已通电）"><span class="dot dot-mute"></span>画布 <b>--</b></span>
+    <span class="chip opt" id="chipCam"><span class="dot dot-ok"></span>摄像头 <b>--</b></span>
+    <span class="chip opt" id="chipModel"><span class="dot dot-ok"></span>模型 <b>--</b></span>
+    <span class="chip"><span class="num" id="clock">--:--:--</span></span>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- 窄屏下侧栏隐藏，这两个入口改由顶部按钮提供 -->
+  <div class="quicknav">
+    <button class="btn btn-ghost btn-sm" data-view="gdd">◔ 有效积温</button>
+    <button class="btn btn-ghost btn-sm" data-view="trace">◷ 数据留痕</button>
+    <button class="btn btn-ghost btn-sm" data-view="settings">⚙ 系统设置</button>
+  </div>
+
+  <!-- 急停与安全锁提示条（0xCA2D 触发时高亮，移植自 v4.0） -->
+  <div class="estop-banner" id="estopBanner" hidden>
+    <span>⛔ 检测到田头紧急停泵信号（0xCA2D）：已锁定高危水泵/灌溉开关，请检查现场并复位急停按钮。</span>
+  </div>
+
+  <!-- 主页常驻：玉米生育期判定（任务栏入口已移除，但功能保留并可直接从首页进入） -->
+  <section id="secGddHome">
+    <div class="card gdd-home-card" id="gddHomeCard" role="button" tabindex="0" title="查看玉米有效积温完整模块">
+      <div>
+        <div class="kpi-label">玉米生育期 · 有效积温判定 <span class="badge badge-info" id="gddHomeBadge">--</span></div>
+        <div class="gdd-home-stage" id="gddHomeStage">--</div>
+        <div class="gdd-home-sub" id="gddHomeSub">--</div>
+      </div>
+      <div>
+        <div class="kpi-label">累计有效积温</div>
+        <div class="gdd-home-total"><span id="gddHomeTotal">--</span><small> ℃·d</small></div>
+        <div class="meter mt8"><i id="gddHomeMeter" style="width:0"></i></div>
+        <button class="btn btn-accent btn-sm mt8" id="gddHomeOpen">查看完整模块 →</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="modebar" id="modebar">
+    <span class="dot dot-warn"></span>
+    <span id="modeText">正在尝试连接后台…</span>
+    <span class="mono" id="modeHint">静态快照兜底</span>
+  </div>
+
+  <!-- ═════════ 01 感知 ═════════ -->
+  <section id="secSense">
+    <div class="sec-hd">
+      <b>01</b><h2>感知 · 环境与天气</h2><div class="rule"></div>
+      <span class="sec-sub" id="envSource">源 --</span>
+    </div>
+
+    <div class="env-grid" id="envGrid"></div>
+
+    <div class="grid mt12 sense-cam-grid">
+      <div class="card">
+        <div class="card-hd cam-card-hd">
+          <span class="card-title" id="camCardTitle">实时画面</span>
+          <input type="file" id="inpUploadDetect" accept="image/*" hidden>
+          <div class="cam-toolbar" id="camToolbar" role="toolbar" aria-label="画面与识别控制栅" aria-controls="camBox">
+            <div class="cam-tb-group" role="group" aria-label="镜头控制">
+              <button type="button" class="btn btn-ghost btn-sm" id="btnCam" title="开启或关闭摄像头采集">开启摄像头</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btnCamSwitch" title="扫描本机全部摄像头（含 USB 外接），点击在多个镜头间循环切换">切换镜头</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btnSnap" title="保存当前帧为留档图片">截帧留档</button>
+            </div>
+            <span class="cam-sep" role="separator" aria-orientation="vertical"></span>
+            <div class="cam-tb-group" role="group" aria-label="定格与上传识别">
+              <button type="button" class="btn btn-accent btn-sm" id="btnCapture" title="抓拍当前镜头画面并在大屏直接框选识别">拍照识别</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btnUploadDetect" title="上传本地虫情图片并在大屏直接框选识别">上传识别</button>
+            </div>
+            <span class="cam-sep" role="separator" aria-orientation="vertical"></span>
+            <div class="cam-tb-group" role="group" aria-label="识别图层开关">
+              <button type="button" class="btn btn-ghost btn-sm cam-toggle" id="btnDetect" aria-pressed="true" title="开关实时病虫害目标检测">实时检测</button>
+              <button type="button" class="btn btn-ghost btn-sm cam-toggle" id="btnMask" aria-pressed="false" title="叠加显示病虫害分割掩码轮廓">分割掩码</button>
+              <span id="camFps" class="mono dim">未开启</span>
+            </div>
+          </div>
+        </div>
+        <div class="cam" id="camBox">
+          <div class="cam-empty" id="camEmpty">
+            <div>
+              <div style="font-size:13px;color:var(--txt-2);font-weight:600">摄像头未开启</div>
+              <div class="dim mt8">点上方「开启摄像头」进入实时识别，或直接点「上传识别」检测本地照片</div>
+            </div>
+          </div>
+          <img id="camImg" alt="识别画面" style="display:none">
+          <canvas id="camCanvas" style="display:none"></canvas>
+          <div class="cam-hud" id="camHud"></div>
+          <!-- 2026-11-26：识别证据图 —— 检出病虫害时把「带框那一帧」钉在这块画面上 -->
+          <div class="cam-evidence" id="camEvidence" hidden>
+            <img id="camEvidenceImg" alt="最近一次识别证据图">
+            <div class="ce-bar">
+              <span class="ce-meta" id="camEvidenceMeta">--</span>
+              <button type="button" class="ce-btn" id="btnEvidenceSave" title="保存这张带识别框的图">存图</button>
+              <button type="button" class="ce-btn" id="btnEvidenceClose" title="收起证据图">×</button>
+            </div>
+          </div>
+          <div class="cam-stage-bar" id="camStageBar" hidden>
+            <div class="csb-info">
+              <span class="csb-tag" id="csbTag">拍照定格</span>
+              <span class="csb-text" id="csbText">--</span>
+            </div>
+            <div class="csb-acts">
+              <button type="button" class="btn btn-ghost btn-sm csb-btn" id="btnStagePlan">防治方案</button>
+              <a class="btn btn-ghost btn-sm csb-btn" id="btnStageSave" download="识别留档.jpg">保存图片</a>
+              <button type="button" class="btn btn-primary btn-sm csb-primary" id="btnBackLive">↩ 返回实时画面</button>
+            </div>
+          </div>
+        </div>
+        <div class="row wrapf mt12" style="gap:10px">
+          <span class="badge badge-info" id="detState">检测 --</span>
+          <span class="dim">分级规则：面积占比 &lt;5% 轻度 / 5~15% 中度 / &gt;15% 重度；≤1 级不推荐化学农药</span>
+        </div>
+      </div>
+
+      <div class="stack pest-stack">
+        <div class="card">
+          <div class="card-hd">
+            <span class="card-title">虫情与分级</span>
+            <span class="card-extra" id="pestSource">--</span>
+          </div>
+          <div class="row" style="gap:16px">
+            <div class="grade-ring" id="gradeRing"><b id="gradeNum">--</b><span>级</span></div>
+            <div style="min-width:0">
+              <div class="kpi-label">综合分级</div>
+              <div style="font-size:16px;margin-top:4px" id="gradeLabel">--</div>
+              <div class="kpi-sub" id="gradeRoutes">--</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card pest-info" id="pestInfoCard">
+        <div class="card-hd">
+          <span class="card-title">虫害识别详情</span>
+          <span class="card-extra" id="piMeta">--</span>
+        </div>
+        <div class="pi-shot" id="piShotWrap" style="display:none">
+          <img id="piShotImg" alt="拍照识别结果">
+          <div class="pi-shot-bar">
+            <span id="piShotMeta">--</span>
+            <button class="pi-shot-x" id="piShotClose" title="关闭照片，恢复实时识别">×</button>
+          </div>
+        </div>
+        <div class="pi-head">
+          <div>
+            <div class="pi-name" id="piName">等待识别…</div>
+            <div class="pi-sub" id="piSub">--</div>
+          </div>
+          <span class="badge badge-mute" id="piLevel">--</span>
+        </div>
+        <div class="pi-area">
+          <div class="row-between"><span class="dim">面积占比</span><b id="piArea">--</b></div>
+          <div class="meter mt8"><i id="piBar" style="width:0"></i></div>
+        </div>
+        <div class="pi-sec">
+          <div class="pi-label">显著特征</div>
+          <p id="piFeature">当前帧尚未识别到目标。</p>
+        </div>
+        <div class="pi-sec">
+          <div class="pi-label">多发季节</div>
+          <p id="piSeason">--</p>
+        </div>
+        <div class="pi-sec">
+          <div class="pi-label">建议施肥 / 用药</div>
+          <p class="pi-advice" id="piAdvice">--</p>
+        </div>
+        <div class="pi-chips" id="piChips"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card mt12 sim-topo">
+      <div class="card-hd">
+        <span class="card-title">农田感知与执行设备</span>
+        <span class="card-extra" id="topoMeta">--</span>
+      </div>
+      <div class="sim-sub"><span class="dot dot-ok"></span>感知层 <span id="topoCount">--</span>
+        <span class="dim">ZigBee / LoRa · 实时值</span></div>
+      <div class="sim-cards" id="topoSensors"></div>
+      <!-- 2026-11-23：执行层设备网格（MQTT QoS1 · 运行状态）已按需求删除，设备状态改在下方执行区查看 -->
+    </div>
+    <!-- 2026-11-23：执行区（relayGrid）移至 03 区块，与智能农情分析报告左右并排 -->
+  </section>
+
+  <!-- ═════════ 03 研判 ═════════ -->
+  <section id="secDecide">
+    <div class="sec-hd">
+      <b>03</b><h2>研判 · 决策与处方</h2><div class="rule"></div>
+      <span class="sec-sub" id="decMeta">--</span>
+    </div>
+
+    <!-- 2026-11-23：执行区与农情报告合并为同一张卡（左设备 · 右报告 560px），报告改紧凑版 -->
+    <div class="grid g-exec merged">
+      <div id="relayGrid"></div>
+      <!-- 2026-11-23 v2：右侧报告按「研判合并布局 demo」重排 —— ⋯菜单 / 来源胶囊带 tooltip /
+           元信息行（作物·生育期·生成时间·PDI）/ 结论强调框 / 处置建议逐条操作 / 决策依据 /
+           待决定框（统计芯片+执行预览）/ AI 原始返回折叠 -->
+      <div class="card rx-report">
+        <div class="rx-hd">
+          <span class="card-title">智能农情分析报告</span>
+          <span class="tip">
+            <span class="rx-src" id="rxSource" role="button" tabindex="0" title="点击重新生成">--</span>
+            <span class="tipbox" id="rxSrcTip"></span>
+          </span>
+          <span class="card-extra">
+            <span class="rx-menu-wrap">
+              <button class="iconbtn" id="rxMore" title="更多操作" aria-label="更多操作">⋯</button>
+              <div class="rx-menu hidden" id="rxMenu">
+                <button data-rxmenu="api">API 配置</button>
+                <button data-rxmenu="trace">查看 AI 留痕</button>
+                <button data-rxmenu="copy">复制结论</button>
+                <button data-rxmenu="export">导出本次报告</button>
+              </div>
+            </span>
+            <button class="btn btn-primary btn-sm" id="btnRxGen">重新生成</button>
+          </span>
+        </div>
+
+        <div class="rx-meta-line">
+          <b id="rxHeadline">玉米</b>
+          <span class="badge badge-warn" id="rxAttention" hidden></span>
+          <span class="dot"></span>
+          <select id="rxStageSel" class="rx-stage" title="生育期（人工指定后按此评估）"></select>
+          <span class="tag" id="rxStageTag">自动识别</span>
+          <span class="spacer"></span>
+          <span id="rxMeta">--</span>
+          <span class="dot" id="rxPdiDot"></span>
+          <span id="rxPdi">PDI --</span>
+        </div>
+
+        <div class="conclusion">
+          <span class="lbl">结论</span>
+          <p id="rxGuidance">--</p>
+        </div>
+
+        <!-- 2026-11-24：关键指标 + 分维度研判（模型/规则引擎都返回了 metrics 与 sections，
+             但以前的渲染只接了结论+动作+依据，这两块一直被丢掉，报告看着“没信息”。） -->
+        <div class="rx-metrics" id="rxMetricsWrap" hidden>
+          <div class="m-row" id="rxMetrics"></div>
+        </div>
+        <div class="rx-sections" id="rxSectionsWrap" hidden>
+          <div id="rxSections"></div>
+        </div>
+
+        <!-- 2026-11-23：一键执行 —— 农情分析完成后，可直接把全部「可下发」建议动作经 MQTT 下发 -->
+        <button class="btn btn-accent quick-exec" id="btnQuickExec" hidden
+          title="一次性下发本报告所有「可下发」动作（如喷灌、开杀虫灯）">⚡ 一键执行建议动作</button>
+
+        <div class="listhd"><h2>处置建议</h2><span id="rxListCnt">--</span></div>
+        <div class="rx-list" id="rxList"></div>
+
+        <div class="basis" id="rxBasisWrap">
+          <div class="bh">决策依据</div>
+          <div id="rxBasis"></div>
+        </div>
+
+        <div class="rx-prescription">
+          <div class="dbox">
+            <div class="d-title">
+              <span class="rx-tag">待决定</span>
+              <span id="rxPick">--</span>
+              <span class="tag tag-rec" id="rxRecTag" hidden>后台推荐</span>
+            </div>
+            <div class="d-sub" id="rxSummary">--</div>
+            <div class="stats" id="rxStats"></div>
+            <div class="d-btns">
+              <button class="btn btn-warn btn-sm" id="btnAccept">采纳并执行</button>
+              <button class="btn btn-ghost btn-sm" id="btnReject">驳回</button>
+            </div>
+            <div class="execprev" id="rxPrev" hidden>
+              <div class="eh">执行预览</div>
+              <div id="rxPrevList"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="rp-foot">
+          <button class="linkbtn" id="btnRxRaw">AI 原始返回</button>
+          <button class="linkbtn" id="btnRxTrace">数据留痕</button>
+        </div>
+        <pre class="pre hidden" id="rxRaw"></pre>
+      </div>
+    </div>
+
+    <!-- 2026-11-23：决策依据模块与防控方案比对卡已按需求删除（数据仍可在数据留痕抽屉中查看） -->
+  </section>
+
+  <!-- ═════════ 抽屉：数据留痕 ═════════ -->
+  <aside class="drawer" id="drawerTrace" aria-hidden="true">
+    <div class="drawer-hd">
+      <b>数据留痕</b><span class="dim">统一时间线 · MQTT 报文 · 决策留痕</span>
+      <button class="drawer-x" data-close="1" title="关闭">×</button>
+    </div>
+    <div class="drawer-bd">
+    <div class="grid g3" style="gap:12px">
+      <div><div class="kpi-label">传感器入库</div><div class="num" style="font-size:19px" id="stPkts">--</div></div>
+      <div><div class="kpi-label">MQTT 累计</div><div class="num" style="font-size:19px" id="stMsgs">--</div></div>
+      <div><div class="kpi-label">数据龄</div><div class="num" style="font-size:19px" id="stAge">--</div></div>
+    </div>
+    <div class="divider"></div>
+    <table class="table">
+      <thead><tr><th style="width:118px">时间</th><th style="width:64px">类型</th><th style="width:150px">标题</th><th>详情</th><th style="width:48px">状态</th></tr></thead>
+      <tbody id="tlTable"><tr><td colspan="5" class="dim">暂无记录</td></tr></tbody>
+    </table>
+    <p class="dim mt12" style="font-size:12px;line-height:1.8">
+      时序数据落在 SQLite（data/hemou.db），决策、处方、审批、MQTT 报文全部可回溯 —— 用于答辩时证明“每一次下发都有依据”。
+    </p>
+    <div class="divider"></div>
+    <div class="row-between"><span class="kpi-label">系统日志</span>
+      <button class="btn btn-ghost btn-sm" id="btnLoadLogs">加载最近 40 条</button></div>
+    <div class="pre mt8" id="logBox" style="max-height:230px">未加载</div>
+    <div class="divider"></div>
+    <div class="row-between"><span class="kpi-label">报警记录</span>
+      <button class="btn btn-ghost btn-sm" id="btnLoadAlarms">刷新</button></div>
+    <div class="list mt8" id="alarmList"><div class="list-item dim">未加载</div></div>
+    </div>
+  </aside>
+
+  <!-- ═════════ 抽屉：系统设置 ═════════ -->
+  <aside class="drawer" id="drawerSettings" aria-hidden="true">
+    <div class="drawer-hd">
+      <b>系统设置</b><span class="dim">运行信息 · 大模型 · 鉴权</span>
+      <button class="drawer-x" data-close="1" title="关闭">×</button>
+    </div>
+    <div class="drawer-bd">
+    <div class="grid g3" style="gap:12px">
+      <div><div class="kpi-label">后台时间</div><div class="mono" id="seTs">--</div></div>
+      <div><div class="kpi-label">模型</div><div class="muted" id="seModel">--</div></div>
+      <div><div class="kpi-label">推理耗时</div><div class="muted" id="seInfer">--</div></div>
+      <div><div class="kpi-label">大模型</div><div class="muted" id="seLlm">--</div></div>
+      <div><div class="kpi-label">鉴权</div><div class="muted" id="seAuth">--</div></div>
+      <div><div class="kpi-label">演示数据</div><div class="muted" id="seSim">--</div></div>
+    </div>
+    <div class="divider"></div>
+    <div class="grid g2" style="gap:12px">
+      <div><div class="kpi-label">权重路径</div><div class="mono" id="sePath">--</div></div>
+      <div><div class="kpi-label">类别</div><div class="muted" id="seClasses">--</div></div>
+    </div>
+    <p class="dim mt12" style="font-size:12px;line-height:1.8">
+      大模型只做“解释与建议”，不参与直接下发；所有动作仍需人工批准，模型无法驱动继电器。
+    </p>
+
+    <details class="fold mt12">
+      <summary>地块与作物<span class="tag" id="tagPlot">--</span></summary>
+      <div class="grid g2 mt8" style="gap:8px">
+        <div class="field"><label>作物</label><input id="setCrop" placeholder="夏玉米"></div>
+        <div class="field"><label>生育期</label><input id="setStage" placeholder="拔节期"></div>
+      </div>
+      <button class="btn btn-primary btn-sm mt8" id="btnSavePlot">保存地块</button>
+    </details>
+
+    <details class="fold">
+      <summary>大模型配置<span class="tag" id="tagLlm">--</span></summary>
+      <div class="field mt8"><label>接口地址（OpenAI 兼容）</label><input id="setLlmUrl" placeholder="https://api.deepseek.com/v1"></div>
+      <div class="field mt8"><label>模型名</label><input id="setLlmModel" placeholder="deepseek-chat"></div>
+      <div class="field mt8"><label>API Key（留空不修改）</label><input id="setLlmKey" type="password" placeholder="sk-..."></div>
+      <div class="grid g2 mt8" style="gap:8px">
+        <div class="field"><label>温度</label><input id="setLlmTemp" type="number" step="0.1" placeholder="默认"></div>
+        <div class="field"><label>最大 tokens</label><input id="setLlmTokens" type="number" step="64" placeholder="默认"></div>
+      </div>
+      <div class="row mt8" style="gap:8px">
+        <button class="btn btn-primary btn-sm" id="btnSaveLlm">保存</button>
+        <button class="btn btn-ghost btn-sm" id="btnTestLlm">连通性测试</button>
+      </div>
+    </details>
+
+    <details class="fold">
+      <summary>模型热切换 / 留样<span class="tag" id="tagModel">--</span></summary>
+      <div class="field mt8"><label>权重路径（覆盖 models/best.pt）</label><input id="setModelPath" placeholder="models/best.pt"></div>
+      <div class="row mt8 wrapf" style="gap:8px">
+        <button class="btn btn-primary btn-sm" id="btnApplyModel">应用模型</button>
+        <span class="dim" style="font-size:12px">已留样 <b id="tagDataset">--</b> 张</span>
+      </div>
+    </details>
+
+    <details class="fold">
+      <summary>安全与鉴权<span class="tag" id="tagSec">--</span></summary>
+      <div class="grid g3 mt8" style="gap:8px">
+        <div class="field"><label>原口令</label><input id="setPwdOld" type="password"></div>
+        <div class="field"><label>新口令</label><input id="setPwdNew" type="password"></div>
+        <div class="field"><label>确认新口令</label><input id="setPwd2" type="password"></div>
+      </div>
+      <div class="row mt8 wrapf" style="gap:8px">
+        <button class="btn btn-primary btn-sm" id="btnSetPwd">更新口令</button>
+        <button class="btn btn-ghost btn-sm" id="btnEncrypt">启停 DPAPI 加密</button>
+      </div>
+    </details>
+
+    <details class="fold" style="margin-bottom:0">
+      <summary>模型训练（慎用，会占显卡）<span class="tag" id="tagTrain">--</span></summary>
+      <div class="field mt8"><label>data.yaml 路径</label><input id="setYaml" placeholder="datasets/corn/data.yaml"></div>
+      <div class="grid g2 mt8" style="gap:8px">
+        <div class="field"><label>epochs</label><input id="setEpochs" type="number" value="50"></div>
+        <div class="field"><label>imgsz</label><input id="setImgsz" type="number" value="640"></div>
+      </div>
+      <button class="btn btn-danger btn-sm mt8" id="btnTrain">开始训练</button>
+      <div class="dim mt8" id="trainMsg" style="font-size:12px">--</div>
+    </details>
+    </div>
+  </aside>
+
+  <div class="foot">
+    <b style="color:var(--txt-2)">数据来源</b>：环境/虫情/决策/执行四段实时来自 <span class="mono">GET /api/state</span>（SSE <span class="mono">/api/stream</span> 优先），
+    趋势来自 <span class="mono">/api/history</span>，画面来自 <span class="mono">/video</span>。
+    当前页面为<b style="color:var(--txt-2)">单页版</b>（A1 独立文件，Vue 工程零改动）；后台未启动时展示内置静态快照，不白屏、不报错。<br>
+    设计语言继承自 <span class="mono">frontend/src/styles/theme.css</span>：暖土墨色 + 叶绿 #a3c06b，颜色只表达状态，装饰一律中性。
+  </div>
+</div><!-- /wrap -->
+</div><!-- /main -->
+</div><!-- /shell -->
+
+<!-- ═════════ 天气与作业窗口（独立页，从首页移到左侧任务栏） ═════════ -->
+<aside class="view" id="viewWeather">
+  <div class="row-between" style="margin-bottom:12px">
+    <div>
+      <h2 style="font-size:16px">天气与作业窗口</h2>
+      <div class="dim" style="font-size:12px">未来雨量 · 打药/灌溉窗口 · 7 天预报</div>
+    </div>
+    <button class="btn btn-primary" id="wxBack">← 返回总览</button>
+  </div>
+
+  <div class="card" id="wxCard">
+    <div class="card-hd">
+      <span class="card-title">天气与作业窗口</span>
+      <span class="card-extra">
+        <select id="wxCity" style="width:128px; padding:4px 8px; font-size:12px"></select>
+        <button class="btn btn-ghost btn-sm" id="btnWxRefresh">刷新</button>
+        <button class="btn btn-ghost btn-sm" id="btnWxAdvice" title="交由 DeepSeek 生成打药/灌溉建议">AI 建议</button>
+        <span id="wxUpdated">--</span>
+      </span>
+    </div>
+    <div class="row-between"><span class="dim">未来 24 小时雨量</span>
+      <span><b class="num" id="rain24">--</b> <small class="dim">mm</small></span></div>
+    <div class="row-between mt8"><span class="dim">未来 48 小时雨量</span>
+      <span><b class="num" id="rain48">--</b> <small class="dim">mm</small></span></div>
+    <div class="row-between mt8"><span class="dim">未来 72 小时雨量</span>
+      <span><b class="num" id="rain72">--</b> <small class="dim">mm</small></span></div>
+    <div class="divider"></div>
+    <div class="row-between"><span class="dim">未来 6h 雨窗</span>
+      <span id="rainWin" class="badge badge-mute">--</span></div>
+    <div class="row-between mt8"><span class="dim">风</span><span id="wxWind" class="muted">--</span></div>
+    <div class="divider"></div>
+    <div class="kpi-label">打药 / 灌溉建议</div>
+    <p class="mt8" style="font-size:12px;color:var(--txt-2);line-height:1.85" id="wxAdvice">--</p>
+    <div class="divider"></div>
+    <div class="row-between"><span class="kpi-label">未来 7 天</span>
+      <span class="dim" id="wxSources" style="font-size:11px">--</span></div>
+    <div class="wx-days" id="wxDays"></div>
+  </div>
+</aside>
+
+<!-- ═════════ 系统设置（独立页，与 Vue 版 4 个 tab 一致） ═════════ -->
+<aside class="view" id="viewSettings">
+  <div class="row-between" style="margin-bottom:12px">
+    <div>
+      <h2 style="font-size:16px">系统设置</h2>
+      <div class="dim" style="font-size:12px">大模型 · 安全与鉴权 · 数据与模型</div>
+    </div>
+    <button class="btn btn-primary" id="vsBack">← 返回总览</button>
+  </div>
+
+  <div class="tabs" id="vsTabs">
+    <button class="on" data-tab="llm">大模型</button>
+    <button data-tab="security">安全与鉴权</button>
+    <button data-tab="data">数据与模型</button>
+  </div>
+
+  <!-- ① 大模型 -->
+  <div class="stack mt12" data-pane="llm">
+    <div class="card">
+      <div class="card-hd">
+        <span class="card-title">大模型配置</span>
+        <span class="card-extra">
+          <span class="badge badge-mute" id="vsLlmState">--</span>
+          <button class="btn btn-ghost btn-sm" id="vsTestLlm">连通性测试</button>
+        </span>
+      </div>
+      <div class="grid g2" style="gap:12px">
+        <div class="field" style="grid-column:1/-1"><label>接口地址（OpenAI 兼容）</label><input id="vsBaseUrl" placeholder="https://api.deepseek.com/v1"></div>
+        <div class="field"><label>模型名</label><input id="vsModel" placeholder="deepseek-chat"></div>
+        <div class="field"><label>API Key（掩码回显，留空不修改）</label><input id="vsApiKey" placeholder="sk-..."></div>
+        <div class="field"><label>温度 <span id="vsTempVal">0.4</span></label><input id="vsTemp" type="range" min="0" max="1" step="0.1" value="0.4"></div>
+        <div class="field"><label>最大 tokens</label><input id="vsTokens" type="number" value="2048"></div>
+      </div>
+      <div class="row-between mt12">
+        <label class="row" style="gap:6px; font-size:12px; color:var(--txt-3)"><input id="vsAllowLocal" type="checkbox"> 允许本地/内网地址</label>
+        <button class="btn btn-primary btn-sm" id="vsSaveLlm">保存配置</button>
+      </div>
+      <p class="dim mt8" style="font-size:11px">大模型不参与直接下发，只生成处方与解释；所有动作仍需人工批准。</p>
+      <details class="fold mt12" style="margin-bottom:0">
+        <summary>AI 调用记录<span class="tag" id="vsAiLogCount">--</span></summary>
+        <div class="row mt8"><button class="btn btn-ghost btn-sm" id="vsLoadAiLogs">加载最近 20 条</button></div>
+        <div class="list mt8" id="vsAiLogList"><div class="list-item dim">未加载</div></div>
+      </details>
+    </div>
+  </div>
+
+  <!-- ③ 安全与鉴权 -->
+  <div class="stack mt12" data-pane="security" style="display:none">
+    <div class="card">
+      <div class="card-hd"><span class="card-title">操作员与鉴权</span>
+        <span class="card-extra"><span class="badge badge-mute" id="vsAuthState">--</span></span></div>
+      <div class="list" style="font-size:12px">
+        <div class="list-item"><span class="dim">绑定地址</span><span class="mono" style="margin-left:auto" id="vsBound">--</span></div>
+        <div class="list-item"><span class="dim">会话时长</span><span class="num" style="margin-left:auto" id="vsSession">--</span></div>
+        <div class="list-item"><span class="dim">已设口令</span><span style="margin-left:auto" id="vsHasPwd">--</span></div>
+      </div>
+      <div class="grid g3 mt12" style="gap:10px">
+        <div class="field"><label>原口令</label><input id="vsPwdOld" type="password"></div>
+        <div class="field"><label>新口令</label><input id="vsPwdNew" type="password"></div>
+        <div class="field"><label>确认新口令</label><input id="vsPwd2" type="password"></div>
+      </div>
+      <button class="btn btn-block mt12" id="vsChangePwd">更新口令</button>
+    </div>
+
+    <div class="card">
+      <div class="card-hd"><span class="card-title">密钥安全</span>
+        <span class="card-extra"><span class="badge badge-mute" id="vsEncState">--</span></span></div>
+      <p class="dim" style="font-size:12px">启用后用 Windows DPAPI 加密 config.json 中的 API Key 与 MQTT 密码，只有当前 Windows 用户能解密。</p>
+      <div class="pre mt12" id="vsPlainPaths" style="max-height:70px; display:none"></div>
+      <div class="row mt12 wrapf" style="gap:8px">
+        <button class="btn btn-primary btn-sm" id="vsEncrypt">加密密钥</button>
+        <button class="btn btn-ghost btn-sm" id="vsDemote">改回明文（需确认）</button>
+        <button class="btn btn-ghost btn-sm" id="vsRefreshSec" style="margin-left:auto">刷新状态</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ④ 数据与模型 -->
+  <div class="stack mt12" data-pane="data" style="display:none">
+    <div class="card">
+      <div class="card-hd"><span class="card-title">检测参数</span>
+        <span class="card-extra">影响实时检测与留样</span></div>
+      <div class="grid g3" style="gap:10px">
+        <div class="field"><label>检测置信度</label><input id="vsVisConf" type="number" min="0.05" max="0.95" step="0.05" value="0.7"></div>
+        <div class="field"><label>IoU</label><input id="vsVisIou" type="number" min="0.05" max="0.95" step="0.05" value="0.45"></div>
+        <div class="field"><label>推理尺寸</label><input id="vsVisImgsz" type="number" min="320" max="1536" step="32" value="960"></div>
+      </div>
+      <div class="row-between mt12 wrapf" style="gap:8px">
+        <span class="dim" style="font-size:11px">置信度越低越容易检出，也更容易误报；留样门槛在下方单独设置。改动后自动保存，重启后保持。</span>
+        <button class="btn btn-primary btn-sm" id="vsSaveVis">保存检测参数</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd"><span class="card-title">当前模型</span>
+        <span class="card-extra"><span class="badge badge-mute" id="vsModelState">--</span></span></div>
+      <div class="list" style="font-size:12px">
+        <div class="list-item"><span class="dim">权重路径</span><span class="mono" style="margin-left:auto" id="vsModelPath">--</span></div>
+        <div class="list-item"><span class="dim">类别</span><span style="margin-left:auto" id="vsModelClasses">--</span></div>
+        <div class="list-item"><span class="dim">文件大小</span><span class="mono" style="margin-left:auto" id="vsModelSize">--</span></div>
+        <div class="list-item"><span class="dim">更新时间</span><span class="mono" style="margin-left:auto" id="vsModelMtime">--</span></div>
+        <div class="list-item"><span class="dim">最近训练 mAP50</span><span class="mono" style="margin-left:auto" id="vsModelMap">--</span></div>
+        <div class="list-item" id="vsModelErrRow" style="display:none"><span class="dim">错误</span><span style="margin-left:auto; color:var(--danger)" id="vsModelError">--</span></div>
+      </div>
+      <div class="field mt12"><label>热切换权重路径</label><input id="vsModelNewPath" placeholder="models/best.pt 或训练输出 best.pt"></div>
+      <p class="dim mt8" id="vsModelHint" style="font-size:11px">应用前会校验文件并加载一次；勾选覆盖时旧 best.pt 自动备份，可回滚。</p>
+      <div class="row-between mt8 wrapf" style="gap:8px">
+        <label class="row" style="gap:6px; font-size:12px; color:var(--txt-3)"><input id="vsOverwriteBest" type="checkbox"> 覆盖 models/best.pt</label>
+        <div class="row" style="gap:6px">
+          <button class="btn btn-ghost btn-sm" id="vsRollbackModel">回滚上一版本</button>
+          <button class="btn btn-primary btn-sm" id="vsApplyModel">应用模型</button>
+        </div>
+      </div>
+      <div class="divider mt12"></div>
+      <div class="field"><label>已训练模型库（训练完成自动归档到 models/trained）</label>
+        <select id="vsModelVersion"><option value="">暂无训练版本</option></select></div>
+      <div class="row-between mt8 wrapf" style="gap:8px">
+        <span class="dim" id="vsModelVersionMeta" style="font-size:11px">--</span>
+        <button class="btn btn-accent btn-sm" id="vsApplyVersion">应用选中版本</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd"><span class="card-title">数据集留样</span>
+        <span class="card-extra"><span class="tag">已留样 <b id="vsDsCount">0</b> 张</span></span></div>
+      <div class="field"><label>留样目录</label><input id="vsDsDir" placeholder="data\samples"></div>
+      <div class="row-between mt8 wrapf" style="font-size:11px">
+        <span class="dim" id="vsDsDisk">磁盘剩余 --</span>
+        <span class="row" style="gap:10px; flex-wrap:wrap">
+          <label class="row" style="gap:6px; color:var(--txt-3)"><input id="vsDsAuto" type="checkbox"> 检出即自动留样</label>
+          <label class="row" style="gap:6px; color:var(--txt-3)"><input id="vsDsEmpty" type="checkbox"> 空背景也留样（治误报）</label>
+        </span>
+      </div>
+      <div class="grid g2 mt12" style="gap:12px">
+        <div class="field"><label>留样间隔（秒）</label><input id="vsDsInterval" type="number" min="2" max="3600" value="10"></div>
+        <div class="field"><label>置信度门槛（≥）</label><input id="vsDsMinConf" type="number" min="0.1" max="0.95" step="0.05" value="0.6"></div>
+        <div class="field"><label>清晰度下限（Laplacian）</label><input id="vsDsSharp" type="number" min="0" max="500" step="1" value="40"></div>
+        <div class="field"><label>亮度下限（0~255）</label><input id="vsDsBright" type="number" min="0" max="255" step="1" value="35"></div>
+        <div class="field"><label>近重复去重（汉明距离）</label><input id="vsDsDedup" type="number" min="0" max="20" step="1" value="5"></div>
+        <div class="field"><label>背景比例（病虫的 %，8:2 填 20）</label><input id="vsDsBgRatio" type="number" min="0" max="50" step="1" value="20"></div>
+        <label class="row" style="gap:6px; font-size:12px; color:var(--txt-3); align-self:end; padding-bottom:7px"><input id="vsDsAllBoxes" type="checkbox" checked> 所有框都达门槛才留样</label>
+      </div>
+      <div class="field mt12"><label>分类门槛（可选，JSON；不填则用统一门槛）</label>
+        <input id="vsDsClassConf" placeholder='{"玉米螟":0.7,"蚜虫":0.65}'></div>
+      <div class="row-between mt12 wrapf" style="gap:8px">
+        <span class="dim mono" id="vsDsDirShow" style="font-size:11px">--</span>
+        <span class="row" style="gap:8px">
+          <button class="btn btn-accent btn-sm" id="vsViewShots">查看抓拍照片</button>
+          <button class="btn btn-accent btn-sm" id="vsOpenSamples">查看 / 管理留样</button>
+        </span>
+      </div>
+      <button class="btn btn-primary btn-sm btn-block mt12" id="vsSaveDs">保存留样设置</button>
+      <p class="dim mt8" style="font-size:11px">严格模式下所有检出框都要达标才留样，并过滤过糊/过暗帧、按感知哈希去重；留样与标注框同帧写入 images/labels，元数据写入 metadata.jsonl。</p>
+    </div>
+
+    <div class="card">
+      <div class="card-hd"><span class="card-title">模型迭代训练</span>
+        <span class="card-extra"><span class="badge badge-mute" id="vsTrainState">--</span></span></div>
+      <div class="field"><label>data.yaml 路径</label><input id="vsYaml" placeholder="D:\\禾眸数据集\\data.yaml"></div>
+      <div class="grid g3 mt12" style="gap:10px">
+        <div class="field"><label>epochs</label><input id="vsEpochs" type="number" value="60"></div>
+        <div class="field"><label>imgsz</label><input id="vsImgsz" type="number" value="640"></div>
+        <div class="field"><label>基础权重</label>
+          <select id="vsBasePreset">
+            <option value="">当前加载的权重（默认）</option>
+            <option value="yolov8n.pt">yolov8n.pt（最快）</option>
+            <option value="yolov8s.pt">yolov8s.pt（推荐）</option>
+            <option value="yolov8m.pt">yolov8m.pt（更准）</option>
+            <option value="custom">自定义路径…</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid g2 mt12" style="gap:10px">
+        <div class="field"><label>验证集划分</label>
+          <select id="vsSplitMode">
+            <option value="date">按日期（推荐，避免泄漏）</option>
+            <option value="random">随机 8:2</option>
+          </select>
+        </div>
+        <div class="field" id="vsBaseCustomWrap" style="display:none"><label>自定义权重路径</label>
+          <input id="vsBaseModel" placeholder="D:\...\xxx.pt"></div>
+      </div>
+      <button class="btn btn-primary btn-sm btn-block mt12" id="vsStartTrain">开始训练</button>
+      <button class="btn btn-ghost btn-sm btn-block mt8" id="vsTrainCancel">取消训练</button>
+      <div class="row-between mt12" style="font-size:12px">
+        <span class="dim">进度</span><span class="num" id="vsTrainProgress">0 / 0</span>
+      </div>
+      <div class="meter mt8"><i id="vsTrainMeter" style="width:0"></i></div>
+      <div class="pre mt12" id="vsTrainMsg" style="max-height:90px">尚未开始训练</div>
+      <div class="dim mt8" id="vsTrainBest" style="font-size:11px; display:none"></div>
+    </div>
+  </div>
+</aside>
+
+<!-- ═════════ 收益评估（独立页：价格预测 + 收成收入 + 全因素） ═════════ -->
+<aside class="view" id="viewHarvest">
+  <div class="row-between" style="margin-bottom:12px">
+    <div>
+      <h2 style="font-size:16px">收益评估</h2>
+      <div class="dim" style="font-size:12px">看看明年玉米啥价 · 今年能收多少粮、挣多少钱 · 哪些事会影响价钱</div>
+    </div>
+    <button class="btn btn-primary" id="hvBack">← 返回总览</button>
+  </div>
+
+  <div class="card">
+    <div class="card-hd"><span class="card-title">明年玉米啥价？（先看这三年）</span>
+      <span class="card-extra"><span class="badge badge-mute" id="pfYear">--</span></span></div>
+    <div class="dim mt8" style="font-size:12px; display:flex; align-items:center; gap:6px; flex-wrap:wrap">
+      预测地区：<select id="pfRegionSel" style="max-width:220px; font-size:12px"><option value="auto">跟随全局天气设置</option></select>
+      <span id="pfRegion" style="color:var(--txt)">--</span>
+    </div>
+    <div id="pfPkg" class="mt8" style="display:none; border:1px solid var(--line-soft); border-radius:8px; padding:8px 10px"></div>
+    <div id="pfBase" class="mt8" style="display:flex; flex-direction:column; gap:6px">
+      <div class="dim" style="font-size:12px">正在拉最近三年的玉米价…</div>
+    </div>
+    <div class="row mt8 wrapf" style="gap:8px">
+      <button class="btn btn-primary btn-sm" id="btnPriceFc">预测明年价格</button>
+      <button class="btn btn-ghost btn-sm" id="btnPricePush" disabled>发到消息通知</button>
+    </div>
+    <div class="pre mt8" id="pfOut" style="max-height:340px; display:none"></div>
+  </div>
+
+  <div class="card mt12">
+    <div class="card-hd"><span class="card-title">今年能收多少粮 · 能挣多少钱</span>
+      <span class="card-extra"><span class="badge badge-mute" id="hvMeta">--</span></span></div>
+    <div class="row mt8 wrapf" style="gap:8px">
+      <button class="btn btn-primary btn-sm" id="btnHarvestEst">算一算今年收成</button>
+    </div>
+    <div id="hvOut" style="display:none"></div>
+  </div>
+</aside>
+
+<!-- ═════════ 玉米有效积温（精简版：只保留判定与录入） ═════════ -->
+<aside class="view" id="viewGdd">
+  <div class="row-between" style="margin-bottom:12px">
+    <div>
+      <h2 style="font-size:16px">玉米生育期</h2>
+      <div class="dim" style="font-size:12px">按有效积温自动判定 · 温度来自网页天气地址</div>
+    </div>
+    <button class="btn btn-primary" id="gddBack">← 返回总览</button>
+  </div>
+
+  <div class="card">
+    <div class="card-hd">
+      <span class="card-title">当前阶段 <i>GDD</i></span>
+      <span class="card-extra">
+        <span class="badge badge-info" id="gddStageBadge">--</span>
+        <span class="mono" id="gddWeatherLoc">--</span>
+      </span>
+    </div>
+    <div class="gdd-stage-name"><span id="gddStage">--</span><small id="gddStageSub">请先录入逐日温度</small></div>
+    <div class="meter mt12"><i id="gddStageMeter" style="width:0"></i></div>
+    <div class="gdd-track" id="gddTrack"></div>
+    <div class="row-between mt12">
+      <div><div class="kpi-label">累计有效积温</div><div class="gdd-home-total"><span id="gddTotal">--</span><small> ℃·d</small></div></div>
+      <div style="text-align:right"><div class="kpi-label">记录天数</div><div class="gdd-home-total"><span id="gddDays">--</span><small> 天</small></div></div>
+    </div>
+    <div class="notice mt12" id="gddNext">--</div>
+    <div class="row wrapf mt12" style="gap:8px">
+      <button class="btn btn-primary btn-sm" id="gddReal">载入真实历史温度</button>
+      <button class="btn btn-ghost btn-sm" id="gddWxImport">☁ 同步未来预报</button>
+      <button class="btn btn-ghost btn-sm" id="gddAddRow">+ 添加一天</button>
+      <span class="dim" style="font-size:11px">真实数据来自 Open-Meteo 历史再分析</span>
+    </div>
+  </div>
+
+  <details class="fold mt12" id="gddDailyFold">
+    <summary>逐日温度记录 <span class="tag" id="gddDaysTag">0 天</span></summary>
+    <div class="gdd-form-row">
+      <div class="field"><label>播种日期</label><input type="date" id="gddSowDate"></div>
+      <div class="field"><label>生物学零度 ℃</label><input type="number" id="gddBase" step="0.5" value="10"></div>
+      <div class="field"><label>上限温度 ℃</label><input type="number" id="gddCeil" step="0.5" value="35"></div>
+    </div>
+    <div class="gdd-table-wrap mt12">
+      <table class="table">
+        <thead><tr><th style="width:132px">日期</th><th style="width:88px">最高 ℃</th><th style="width:88px">最低 ℃</th><th style="width:100px">当日 GDD</th><th style="width:80px">累计</th><th style="width:40px"></th></tr></thead>
+        <tbody id="gddRows"><tr><td colspan="6" class="dim">暂无记录</td></tr></tbody>
+      </table>
+    </div>
+    <div class="row-between mt8 wrapf" style="gap:8px">
+      <div class="row wrapf" style="gap:6px">
+        <button class="btn btn-ghost btn-sm" id="gddClear">清空</button>
+      </div>
+      <span class="dim" id="gddSource" style="font-size:11px">--</span>
+    </div>
+    <div class="divider"></div>
+    <div class="field"><label>批量导入：每行 日期,最高温,最低温</label>
+      <textarea id="gddPaste" rows="3" placeholder="2026-06-10,32,22"></textarea></div>
+    <button class="btn btn-primary btn-sm mt8" id="gddImport">导入并替换</button>
+  </details>
+</aside>
+
+<!-- ═════════ 留样管理（查看 / 单删 / 批量删） ═════════ -->
+<aside class="view" id="viewSamples">
+  <div class="row-between" style="margin-bottom:12px">
+    <div>
+      <h2 style="font-size:16px">留样管理</h2>
+      <div class="dim" style="font-size:12px">每张自动留样的原图与标注都在这里，可直接删除不合格样本</div>
+    </div>
+    <button class="btn btn-primary" id="smpBack">← 返回设置</button>
+  </div>
+  <div class="card">
+    <div class="card-hd">
+      <span class="card-title">样本库 <i id="smpCount">0 张</i></span>
+      <span class="card-extra mono" id="smpDir">--</span>
+    </div>
+    <div class="row wrapf mt8" style="gap:8px">
+      <button class="btn btn-ghost btn-sm" id="smpSelectAll">全选</button>
+      <button class="btn btn-ghost btn-sm" id="smpRefresh">刷新</button>
+      <button class="btn btn-danger btn-sm" id="smpDeleteSel">删除选中</button>
+      <button class="btn btn-danger btn-sm" id="smpDeleteAll">一键删除全部</button>
+    </div>
+    <div class="smp-grid mt12" id="smpGrid"></div>
+    <div class="dim mt12" id="smpEmpty" style="display:none; font-size:12px">还没有留样图片</div>
+  </div>
+</aside>
+
+<!-- ───────── 留样标注查看器（原图 + 标注框 + 类别/置信度） ───────── -->
+<div class="mask" id="smpViewer" style="display:none">
+  <div class="modal smp-viewer">
+    <div class="row-between">
+      <h3 id="smpViewTitle">标注查看</h3>
+      <button class="btn btn-ghost btn-sm" id="smpViewClose">关闭</button>
+    </div>
+    <div class="smp-stage">
+      <img id="smpViewImg" alt="">
+      <canvas id="smpViewCanvas"></canvas>
+    </div>
+    <div class="smp-legend" id="smpViewLegend"></div>
+    <div class="row" style="justify-content:flex-end;gap:8px;margin-top:10px">
+      <button class="btn btn-danger btn-sm" id="smpViewDelete">删除这张</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═════════ 数据留痕（独立页，与 Vue 版 3 个 tab 一致） ═════════ -->
+<aside class="view" id="viewData">
+  <div class="row-between" style="margin-bottom:12px">
+    <div>
+      <h2 style="font-size:16px">数据留痕</h2>
+      <div class="dim" style="font-size:12px">统一时间线（重复农事建议已合并） · MQTT 报文 · 决策留痕</div>
+    </div>
+    <button class="btn btn-primary" id="tvBack">← 返回总览</button>
+  </div>
+
+  <div class="card">
+    <div class="row-between wrapf">
+      <div class="tabs" id="tvTabs">
+        <button class="on" data-ttab="timeline">统一时间线</button>
+        <button data-ttab="mqtt">MQTT 报文</button>
+        <button data-ttab="decision">决策留痕</button>
+      </div>
+      <div class="row wrapf" id="tvFilters" style="gap:8px">
+        <select id="tvGroup" style="width:130px"><option value="">全部类型</option></select>
+        <select id="tvLimit" style="width:100px">
+          <option value="50">50 条</option>
+          <option value="100" selected>100 条</option>
+          <option value="200">200 条</option>
+        </select>
+        <button class="btn btn-sm btn-ghost" id="tvRefresh">刷新</button>
+      </div>
+    </div>
+
+    <div data-tpane="timeline" class="mt16" style="overflow-x:auto">
+      <table class="table">
+        <thead><tr><th style="width:140px">时间</th><th style="width:96px">类型</th><th style="width:190px">标题</th><th>详情</th><th style="width:80px">状态</th></tr></thead>
+        <tbody id="tvTlBody"><tr><td colspan="5" class="dim">加载中…</td></tr></tbody>
+      </table>
+    </div>
+
+    <div data-tpane="mqtt" class="mt16" style="display:none; overflow-x:auto">
+      <table class="table">
+        <thead><tr><th style="width:140px">时间</th><th style="width:46px">方向</th><th style="width:240px">主题</th><th>报文</th></tr></thead>
+        <tbody id="tvMqttBody"><tr><td colspan="4" class="dim">加载中…</td></tr></tbody>
+      </table>
+    </div>
+
+    <div data-tpane="decision" class="mt16" style="display:none; overflow-x:auto">
+      <table class="table">
+        <thead><tr><th style="width:140px">时间</th><th style="width:100px">最优方案</th><th style="width:80px">净收益</th><th style="width:70px">置信度</th><th>理由</th></tr></thead>
+        <tbody id="tvDecBody"><tr><td colspan="5" class="dim">加载中…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+
+  <div class="card mt12">
+    <div class="card-hd"><span class="card-title">报警记录</span>
+      <span class="card-extra"><button class="btn btn-ghost btn-sm" id="tvLoadAlarms">刷新</button></span></div>
+    <div class="list" id="tvAlarmList"><div class="list-item dim">未加载</div></div>
+  </div>
+</aside>
+
+<!-- ═════════ 抽屉：问一问（大模型） ═════════ -->
+<aside class="drawer" id="drawerAI" aria-hidden="true">
+  <div class="drawer-hd">
+    <b>问问一</b><span class="dim">把多源感知数据讲成人话</span>
+    <button class="drawer-x" data-close="1" title="关闭">×</button>
+  </div>
+  <div class="drawer-bd" style="display:flex; flex-direction:column">
+    <div id="chatList" style="flex:1; overflow-y:auto; min-height:220px">
+      <div class="chat-item"><div class="chat-avatar">禾</div><div class="chat-bubble">可以问我：现在该不该打药？为什么推荐杀虫灯？墒情够不够？</div></div>
+    </div>
+    <div class="row mt12" style="gap:8px">
+      <input id="askInput" placeholder="比如：现在该不该打药？为什么？">
+      <button class="btn btn-primary" id="btnAskSend">发送</button>
+    </div>
+    <div class="dim mt8" style="font-size:12px;line-height:1.7">
+      每次提问会自动附带当前农场快照（环境 / 虫量 / 分级 / 决策 / 墒情）；大模型只解释与建议，不能驱动继电器。
+    </div>
+  </div>
+</aside>
+
+<div class="mask" id="pestMask" style="display:none">
+  <div class="modal" style="width:min(560px,100%);max-height:88vh;overflow:auto">
+    <div class="row-between">
+      <h3 id="ppTitle">虫害处置方案</h3>
+      <button class="drawer-x" id="ppClose" title="关闭">×</button>
+    </div>
+    <div class="pi-shot" style="margin-top:10px">
+      <img id="ppImg" alt="拍照识别" style="max-height:200px">
+      <div class="pi-shot-bar"><span id="ppMeta">--</span></div>
+    </div>
+    <div class="pp-name" id="ppName">--</div>
+    <div class="pp-alias" id="ppAlias"></div>
+    <div id="ppBody" class="mt8"><div class="dim" style="font-size:12px">正在生成方案…</div></div>
+    <div class="pp-src" id="ppSrc"></div>
+  </div>
+</div>
+
+<div class="mask" id="flameMask" style="display:none">
+  <div class="modal" style="width:min(430px,100%);border-color:rgba(234,88,12,.5)">
+    <div class="row-between"><h3 style="color:var(--danger)">⚠ 火情预警</h3><button class="drawer-x" id="flameClose">×</button></div>
+    <div class="mt8" style="font-size:12px;line-height:1.75">
+      <b style="color:var(--danger)">检测到火焰信号</b>
+      <span class="dim" style="font-size:12px" id="flameNote">　画布火焰模拟器处于触发状态，每 2 秒自动复核。</span>
+    </div>
+    <div class="pre mt12" style="font-size:12px">建议处置：排查田间明火与高温作业点，确认现场安全后再恢复作业；信号解除后本提醒自动收起并重新布防。</div>
+    <div class="row mt12 wrapf" style="gap:8px">
+      <button class="btn btn-primary btn-sm" id="flameAck">我知道了</button>
+    </div>
+  </div>
+</div>
+
+<div class="mask" id="smokeMask" style="display:none">
+  <div class="modal" style="width:min(430px,100%);border-color:rgba(234,88,12,.5)">
+    <div class="row-between"><h3 style="color:var(--danger)">烟雾预警</h3><button class="drawer-x" id="smokeClose">×</button></div>
+    <div class="mt8" style="font-size:12px;line-height:1.75">
+      <b style="color:var(--danger)">检测到烟雾信号</b>
+      <span class="dim" style="font-size:12px" id="smokeNote">　烟雾传感器处于告警状态，每 2 秒自动复核。</span>
+    </div>
+    <div class="pre mt12" style="font-size:12px">建议处置：排查明火、高温设备与线路过热点；确认现场安全后再恢复作业。信号解除后本提醒自动收起。</div>
+    <div class="row mt12 wrapf" style="gap:8px">
+      <button class="btn btn-primary btn-sm" id="smokeAck">我知道了</button>
+    </div>
+  </div>
+</div>
+
+<div class="mask" id="waterMask" style="display:none">
+  <div class="modal" style="width:min(440px,100%);border-color:rgba(37,99,235,.5)">
+    <div class="row-between"><h3 style="color:#1d4ed8">水位预警</h3><button class="drawer-x" id="waterClose">×</button></div>
+    <div class="mt8" style="font-size:12px;line-height:1.75">
+      <b style="color:#1d4ed8">液位超过报警阈值</b>
+      <span class="dim" style="font-size:12px">　触发＝超声液位读数超过 2000mm；回落自动收起。</span>
+    </div>
+    <div class="pre mt12" id="waterBody" style="font-size:12px">--</div>
+    <div class="row mt12 wrapf" style="gap:8px">
+      <button class="btn btn-primary btn-sm" id="waterAck">我知道了</button>
+    </div>
+  </div>
+</div>
+
+<div class="alarm-frame" id="alarmFrame"></div>
+<canvas class="alarm-fx" id="alarmFx"></canvas>
+
+<div class="drawer-mask" id="drawerMask"></div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script src="js/functions.js?v=20261126"></script>
+<script src="js/app.js?v=20261126"></script>
+</body>
+</html>
+
+@media (prefers-reduced-motion: reduce){
+  *, *::before, *::after{animation:none !important; transition:none !important}
+  html{scroll-behavior:auto}
+}

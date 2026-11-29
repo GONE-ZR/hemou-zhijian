@@ -1,0 +1,6 @@
+flask>=2.2
+paho-mqtt>=1.6
+opencv-python>=4.8
+numpy>=1.24
+pygrabber>=0.2       # 摄像头设备名枚举（内置/USB 识别，网页「⇄ 换镜头」用）；不装也能跑，只是会退化成不知道设备名
+ultralytics>=8.0        # 可选：不装也能跑，只是不做 YOLOv8 检测

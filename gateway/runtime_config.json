@@ -1,0 +1,18 @@
+{
+  "mode": "mock",
+  "ivs_ip": "192.168.1.100",
+  "ivs_port": 4000,
+  "mqtt_host": "127.0.0.1",
+  "mqtt_port": 1883,
+  "mqtt_username": "",
+  "mqtt_password": "",
+  "poll_interval_sec": 0.5,
+  "ivs_session_refresh_sec": 0,
+  "ivs_freeze_reconnect_sec": 8.0,
+  "vision": {
+    "mode": "stub",
+    "remote_url": "",
+    "model_path": "best.pt",
+    "confidence": 0.25
+  }
+}

@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>禾眸智鉴 · 监控大屏</title>
+<link rel="stylesheet" href="/console/console.css">
+</head>
+<body>
+
+<!-- ============ 顶栏 ============ -->
+<header class="topbar">
+  <div class="brand">
+    <div class="mark">禾</div>
+    <div>
+      <b>禾眸智鉴</b>
+      <span>多源感知 · 智能决策大屏</span>
+    </div>
+  </div>
+
+  <nav class="nav">
+    <button class="nav-it on" data-page="overview">实时监控</button>
+    <button class="nav-it" data-page="alarms">告警中心<span class="nav-badge" id="alarmBadge" hidden>0</span></button>
+    <button class="nav-it" data-page="devices">设备管理</button>
+  </nav>
+
+  <div class="top-status">
+    <span class="chip" id="chipMqtt"><i class="dot"></i>MQTT</span>
+    <span class="chip" id="chipCam"><i class="dot"></i>摄像头</span>
+    <span class="chip" id="chipData"><i class="dot"></i>数据 <b id="dataAge">--</b></span>
+    <span class="clock mono" id="clock">--:--:--</span>
+    <a class="chip link" href="/总览-单页版.html" title="返回一屏总览">一屏总览 ↗</a>
+  </div>
+</header>
+
+<!-- ============ 页 1：监控大屏 ============ -->
+<main class="page on" id="page-overview">
+
+  <!-- KPI 带 -->
+  <section class="kpi-row">
+    <div class="kpi" id="kpiDev">
+      <div class="k-ic ic-blue">▣</div>
+      <div><div class="k-label">接入设备</div><div class="k-value num" id="kDevTotal">--</div>
+        <div class="k-sub" id="kDevSub">摄像头 ×1 · 执行器 -- 路</div></div>
+      <canvas class="spark" width="120" height="34"></canvas>
+    </div>
+    <div class="kpi" id="kpiOnline">
+      <div class="k-ic ic-green">◉</div>
+      <div><div class="k-label">在线设备</div><div class="k-value num ok" id="kDevOnline">--</div>
+        <div class="k-sub" id="kDevOnlineSub">--</div></div>
+      <canvas class="spark" width="120" height="34"></canvas>
+    </div>
+    <div class="kpi" id="kpiAlarm">
+      <div class="k-ic ic-red">!</div>
+      <div><div class="k-label">今日告警</div><div class="k-value num bad" id="kAlarmToday">--</div>
+        <div class="k-sub" id="kAlarmSub">严重 -- · 一般 --</div></div>
+      <canvas class="spark" width="120" height="34"></canvas>
+    </div>
+    <div class="kpi" id="kpiPending">
+      <div class="k-ic ic-amber">◌</div>
+      <div><div class="k-label">待处理</div><div class="k-value num warn" id="kAlarmPending">--</div>
+        <div class="k-sub" id="kAlarmPendingSub">进入告警中心处理 ↗</div></div>
+      <canvas class="spark" width="120" height="34"></canvas>
+    </div>
+  </section>
+
+  <div class="grid main-grid">
+    <!-- 视频墙 -->
+    <section class="card span-8">
+      <div class="card-hd">
+        <div><h3>实时画面 · YOLO 识别叠加</h3>
+          <p class="sub">识别框 / 置信度由 Canvas 叠加，随流实时更新</p></div>
+        <div class="grid-switch" id="gridSwitch">
+          <button data-cols="1">1×1</button>
+          <button data-cols="2" class="on">2×2</button>
+          <button data-cols="3">3×3</button>
+        </div>
+      </div>
+      <div class="vgrid cols-2" id="vgrid"></div>
+      <div class="focus-bar" id="focusBar" hidden></div>
+    </section>
+
+    <!-- 传感器点位 -->
+    <section class="card span-4">
+      <div class="card-hd">
+        <div><h3>传感点位 · 状态分布</h3><p class="sub" id="plotSub">--</p></div>
+        <span class="tag" id="senseTag">--</span>
+      </div>
+      <div class="site-map" id="siteMap">
+        <div class="site-cam" id="siteCam">CAM</div>
+        <div class="site-node" data-k="temp" style="--x:18%;--y:24%"><b>温</b><span id="nTemp">--</span></div>
+        <div class="site-node" data-k="humidity" style="--x:52%;--y:14%"><b>湿</b><span id="nHum">--</span></div>
+        <div class="site-node" data-k="soil_moisture" style="--x:80%;--y:38%"><b>墒</b><span id="nSoil">--</span></div>
+        <div class="site-node" data-k="light" style="--x:30%;--y:62%"><b>光</b><span id="nLight">--</span></div>
+        <div class="site-node" data-k="co2" style="--x:66%;--y:74%"><b>碳</b><span id="nCo2">--</span></div>
+      </div>
+      <div class="legend-row">
+        <span><i class="lg ok"></i>适宜</span><span><i class="lg warn"></i>偏离</span>
+        <span><i class="lg bad"></i>超限</span><span><i class="lg mute"></i>缺测</span>
+      </div>
+      <div class="divider"></div>
+      <div class="env-mini" id="envMini"></div>
+    </section>
+  </div>
+</main>
+
+<!-- ============ 页 2：告警中心 ============ -->
+<main class="page" id="page-alarms">
+  <div class="grid alarm-grid">
+    <section class="card span-5 alarm-left">
+      <div class="card-hd">
+        <div><h3>实时告警流</h3><p class="sub" id="alarmMeta">--</p></div>
+        <div class="filter-chips" id="alarmFilter">
+          <button data-lv="all" class="on">全部</button>
+          <button data-lv="critical">严重</button>
+          <button data-lv="warn">一般</button>
+          <button data-lv="info">提示</button>
+        </div>
+      </div>
+      <div class="alarm-list" id="alarmList"></div>
+    </section>
+
+    <section class="card span-7 alarm-right">
+      <div class="card-hd"><div><h3>详情审阅</h3><p class="sub" id="detailSub">在左侧选择一条告警</p></div></div>
+      <div id="detailEmpty" class="empty-big">
+        <div class="ic">☰</div>
+        <p>选中告警后，这里显示现场抓拍、发生时间、设备来源，并可执行处置。</p>
+      </div>
+      <div id="detailBody" hidden>
+        <div class="snap-compare">
+          <figure><img id="snapAnno" alt="AI 标注帧"><figcaption>AI 标注帧（告警首见时抓拍）</figcaption></figure>
+          <figure><img id="snapRaw" alt="原始画面"><figcaption>当前实时画面</figcaption></figure>
+        </div>
+        <div class="detail-kv" id="detailKv"></div>
+        <div class="detail-actions" id="detailActions">
+          <button class="act act-ok" data-act="ack">✓ 确认真实</button>
+          <button class="act act-no" data-act="false">✗ 标记误报</button>
+          <button class="act act-order" data-act="order">▤ 一键派单</button>
+          <button class="act act-ghost" data-act="reopen">撤销处置</button>
+        </div>
+        <label class="note-field">处置备注（写入留痕）
+          <input type="text" id="actNote" placeholder="例如：现场核实确为该情况">
+        </label>
+        <div class="handled-banner" id="handledBanner" hidden></div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- ============ 页 3：设备管理 ============ -->
+<main class="page" id="page-devices">
+  <section class="card" id="edgeCard">
+    <div class="card-hd">
+      <div><h3>仿真平台连接（IVS）</h3>
+        <p class="sub" id="edgeDiag">--</p></div>
+      <span class="badge" id="edgeBadge">--</span>
+    </div>
+    <div class="edge-grid">
+      <div class="edge-cell"><div class="l">仿真软件</div><div class="v" id="edgeIvs">--</div></div>
+      <div class="edge-cell"><div class="l">采集器</div><div class="v" id="edgeColl">--</div></div>
+      <div class="edge-cell"><div class="l">总线发现设备</div><div class="v num" id="edgeDevCount">--</div></div>
+      <div class="edge-cell"><div class="l">继电器组</div><div class="v num" id="edgeRelayCount">--</div></div>
+    </div>
+    <div class="discovered" id="edgeDiscovered"></div>
+  </section>
+
+  <section class="card">
+    <div class="card-hd">
+      <div><h3>视频设备</h3><p class="sub">在线状态 · 识别模型 · 帧率</p></div>
+      <div class="view-switch" id="devViewSwitch">
+        <button data-v="card" class="on">卡片</button>
+        <button data-v="list">列表</button>
+      </div>
+    </div>
+    <div id="camCards" class="cam-cards"></div>
+    <table class="dtable" id="camList" hidden>
+      <thead><tr><th>设备</th><th>来源</th><th>分辨率</th><th>FPS</th><th>模型</th><th>推理耗时</th><th>状态</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <div class="card-hd"><div><h3>执行器（继电器）</h3><p class="sub">下发状态 · 回执 · 剩余时长</p></div>
+      <button class="mini-btn" id="relayReset">全部复位</button></div>
+    <div class="relay-grid" id="relayGrid"></div>
+  </section>
+
+  <section class="card">
+    <div class="card-hd">
+      <div><h3>多源联动策略</h3><p class="sub">传感器越限 → 大屏自动放大对应画面（命中时右上角弹提示）</p></div>
+      <div><button class="mini-btn" id="ruleAdd">+ 添加规则</button>
+        <button class="mini-btn primary" id="ruleSave">保存策略</button></div>
+    </div>
+    <table class="dtable" id="ruleTable">
+      <thead><tr><th style="width:150px">传感器</th><th style="width:90px">条件</th>
+        <th style="width:110px">阈值</th><th style="width:170px">联动动作</th><th style="width:80px">启用</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+<script src="/console/app.js"></script>
+</body>
+</html>

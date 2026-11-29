@@ -1,0 +1,5720 @@
+{
+ "cases": {
+  "GET / [normal]": {
+   "ctype": "text/html",
+   "len": 55475,
+   "sha": "da8e78127f38f2224d1f34fe61ff3036e2f25f58e6378789ebed3f5c52395b9d",
+   "status": 200,
+   "text": "<!DOCTYPE html>\n<html lang=\"zh-CN\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n<title>禾眸智鉴 · 一屏总览（单页版）</title>\n<!--\n  禾眸智鉴 · 四段式单页总览\n  设计继承：frontend/src/styles/theme.css（暖土墨色 + 叶绿 #a3c06b，无光晕无玻璃）\n  数据策略：先渲染内置快照 → 再尝试 /api/state 覆盖（后端没起/断网也永远不白屏）\n  依赖：0（不引 Tailwind CDN、不引 ECharts，图表用内联 SVG 手绘）\n-->\n<link rel=\"stylesheet\" href=\"css/app.css\">\n</head>\n<body>\n<div class=\"shell\">\n\n<!-- 侧边栏：经营分析 / 生长监测 / 后台管理；监控三项不设导航，主界面照常展示 -->\n<aside class=\"sidebar\">\n  <div class=\"sb-brand\">\n    <div class=\"brand-mark\">禾</div>\n    <div><b>禾眸智鉴</b><span>多源感知 · 智能决策</span></div>\n  </div>\n  <nav class=\"sb-nav\">\n    <div class=\"sb-group\">经营分析</div>\n    <a class=\"sb-item\" data-view=\"harvest\" title=\"收益评估\"><i><svg viewBox=\"0 0 24 24\"><path d=\"M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10Z\"/><path d=\"M2 21c0-3 1.9-5.4 5.1-6C9.5 14.5 12 13 13 12\"/></svg></i><span>收益评估</span></a>\n    <div class=\"sb-group\">生长监测</div>\n    <a class=\"sb-item\" data-view=\"gdd\" title=\"玉米有效积温 · 生育期判定\"><i><svg viewBox=\"0 0 24 24\"><path d=\"M14 4v10.5a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z\"/></svg></i><span>有效积温</span></a>\n    <a class=\"sb-item\" data-view=\"weather\" title=\"天气与作业窗口\"><i><svg viewBox=\"0 0 24 24\"><path d=\"M17.5 19H9a7 7 0 1 1 6.7-9h1.8a4.5 4.5 0 1 1 0 9Z\"/></svg></i><span>天气与作业</span></a>\n    <div class=\"sb-group\">后台管理</div>\n    <a class=\"sb-item muted\" data-view=\"trace\" title=\"数据留痕\"><i><svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/></svg></i><span>数据留痕</span></a>\n    <a class=\"sb-item muted\" data-view=\"settings\" title=\"系统设置\"><i><svg viewBox=\"0 0 24 24\"><line x1=\"21\" x2=\"14\" y1=\"4\" y2=\"4\"/><line x1=\"10\" x2=\"3\" y1=\"4\" y2=\"4\"/><line x1=\"21\" x2=\"12\" y1=\"12\" y2=\"12\"/><line x1=\"8\" x2=\"3\" y1=\"12\" y2=\"12\"/><line x1=\"21\" x2=\"16\" y1=\"20\" y2=\"20\"/><line x1=\"12\" x2=\"3\" y1=\"20\" y2=\"20\"/><line x1=\"14\" x2=\"14\" y1=\"2\" y2=\"6\"/><line x1=\"8\" x2=\"8\" y1=\"10\" y2=\"14\"/><line x1=\"16\" x2=\"16\" y1=\"18\" y2=\"22\"/></svg></i><span>"
+  },
+  "GET /<path:path> [normal]": {
+   "ctype": "text/html",
+   "len": 55475,
+   "sha": "da8e78127f38f2224d1f34fe61ff3036e2f25f58e6378789ebed3f5c52395b9d",
+   "status": 200,
+   "text": "<!DOCTYPE html>\n<html lang=\"zh-CN\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n<title>禾眸智鉴 · 一屏总览（单页版）</title>\n<!--\n  禾眸智鉴 · 四段式单页总览\n  设计继承：frontend/src/styles/theme.css（暖土墨色 + 叶绿 #a3c06b，无光晕无玻璃）\n  数据策略：先渲染内置快照 → 再尝试 /api/state 覆盖（后端没起/断网也永远不白屏）\n  依赖：0（不引 Tailwind CDN、不引 ECharts，图表用内联 SVG 手绘）\n-->\n<link rel=\"stylesheet\" href=\"css/app.css\">\n</head>\n<body>\n<div class=\"shell\">\n\n<!-- 侧边栏：经营分析 / 生长监测 / 后台管理；监控三项不设导航，主界面照常展示 -->\n<aside class=\"sidebar\">\n  <div class=\"sb-brand\">\n    <div class=\"brand-mark\">禾</div>\n    <div><b>禾眸智鉴</b><span>多源感知 · 智能决策</span></div>\n  </div>\n  <nav class=\"sb-nav\">\n    <div class=\"sb-group\">经营分析</div>\n    <a class=\"sb-item\" data-view=\"harvest\" title=\"收益评估\"><i><svg viewBox=\"0 0 24 24\"><path d=\"M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10Z\"/><path d=\"M2 21c0-3 1.9-5.4 5.1-6C9.5 14.5 12 13 13 12\"/></svg></i><span>收益评估</span></a>\n    <div class=\"sb-group\">生长监测</div>\n    <a class=\"sb-item\" data-view=\"gdd\" title=\"玉米有效积温 · 生育期判定\"><i><svg viewBox=\"0 0 24 24\"><path d=\"M14 4v10.5a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z\"/></svg></i><span>有效积温</span></a>\n    <a class=\"sb-item\" data-view=\"weather\" title=\"天气与作业窗口\"><i><svg viewBox=\"0 0 24 24\"><path d=\"M17.5 19H9a7 7 0 1 1 6.7-9h1.8a4.5 4.5 0 1 1 0 9Z\"/></svg></i><span>天气与作业</span></a>\n    <div class=\"sb-group\">后台管理</div>\n    <a class=\"sb-item muted\" data-view=\"trace\" title=\"数据留痕\"><i><svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/></svg></i><span>数据留痕</span></a>\n    <a class=\"sb-item muted\" data-view=\"settings\" title=\"系统设置\"><i><svg viewBox=\"0 0 24 24\"><line x1=\"21\" x2=\"14\" y1=\"4\" y2=\"4\"/><line x1=\"10\" x2=\"3\" y1=\"4\" y2=\"4\"/><line x1=\"21\" x2=\"12\" y1=\"12\" y2=\"12\"/><line x1=\"8\" x2=\"3\" y1=\"12\" y2=\"12\"/><line x1=\"21\" x2=\"16\" y1=\"20\" y2=\"20\"/><line x1=\"12\" x2=\"3\" y1=\"20\" y2=\"20\"/><line x1=\"14\" x2=\"14\" y1=\"2\" y2=\"6\"/><line x1=\"8\" x2=\"8\" y1=\"10\" y2=\"14\"/><line x1=\"16\" x2=\"16\" y1=\"18\" y2=\"22\"/></svg></i><span>"
+  },
+  "GET /api/__nope__ [404]": {
+   "ctype": "application/json",
+   "json": {
+    "msg": "接口不存在",
+    "ok": false
+   },
+   "status": 404
+  },
+  "GET /api/ai/config [normal]": {
+   "ctype": "application/json",
+   "json": {
+    "ai": {
+     "llm": {
+      "allow_local": false,
+      "api_key": "",
+      "base_url": "https://api.deepseek.com/v1",
+      "has_key": false,
+      "max_tokens": 2048,
+      "model": "deepseek-chat",
+      "ready": false,
+      "temperature": 0.4,
+      "timeout_s": 90
+     }
+    },
+    "ok": true
+   },
+   "status": 200
+  },
+  "GET /api/ai/harvest/estimate [normal]": {
+   "ctype": "application/json",
+   "json": {
+    "estimate": null,
+    "ok": true
+   },
+   "status": 200
+  },
+  "GET /api/ai/logs [normal]": {
+   "ctype": "application/json",
+   "json_sig": [
+    "logs[]:empty",
+    "ok:bool"
+   ],
+   "status": 200
+  },
+  "GET /api/ai/logs/<int:log_id> [normal]": {
+   "ctype": "application/json",
+   "json_sig": [
+    "code:str",
+    "msg:str",
+    "ok:bool"
+   ],
+   "status": 404
+  },
+  "GET /api/ai/market/forecast/baseline [normal]": {
+   "ctype": "application/json",
+   "json": {
+    "baseline": {
+     "forecast_year": 2027,
+     "latest": {
+      "avg_t": 2318,
+      "date": "<DATE>",
+      "note": "全国玉米（饲料原料）均价约 2318 元/吨，稳中偏强"
+     },
+     "source_note": "价格与事件为公开行情报告/当年公开报道整理的全国概况；产量为国家统计局年度公告。均非实时行情，仅供趋势与供需研判参考。",
+     "years": [
+      {
+       "avg_t": 2700,
+       "events": "自然：7-8 月台风\"杜苏芮\"+\"卡努\"北上，东北低洼玉米田受淹，海河流域特大洪水波及华北（河北受灾约 89 万公顷）；人为：畜禽养殖盈利收缩、饲用需求偏弱，进口粮源维持高位。",
+       "high_t": 2884,
+       "low_t": 2507,
+       "missing": false,
+       "output_note": "国家统计局公告：玉米产量 28884 万吨，同比 +4.2%",
+       "output_wan_t": 28884,
+       "trend": "高位回落：年初约 2884 元/吨，年末跌至约 2507 元/吨，全年累计跌约 13%",
+       "year": 2023
+      },
+      {
+       "avg_t": 2300,
+       "events": "自然：7 月黄淮\"旱涝急转\"（6 月干旱→7 月暴雨），河南旱涝灾害约占农作物受灾面积 70%，局部减产但全国整体丰产；人为：生猪去产能、饲料需求疲软，进口玉米及替代谷物高位，深加工开工不足——丰产叠加需求弱，价格承压全年。",
+       "high_t": 2500,
+       "low_t": 2090,
+       "missing": false,
+       "output_note": "国家统计局公告：玉米产量 29492 万吨，同比 +2.1%，再创历史新高",
+       "output_wan_t": 29492,
+       "trend": "全年弱势下行：开局约 2500 元/吨，年末跌至约 2090 元/吨，累计跌约 8.8%，11 月曾至约 1996 元/吨（近四年低点）",
+       "year": 2024
+      },
+      {
+       "avg_t": 2250,
+       "events": "自然：7 月湖北至河南驻马店一带极端高温干旱，北方主汛期汛情偏重、台风生成与登陆个数偏多；人为：玉米及替代谷物进口大幅下降，深加工效益改善、饲用需求企稳，价格筑底回升。",
+       "high_t": 2320,
+       "low_t": 2100,
+       "missing": false,
+       "output_note": "国家统计局公告（<DATE>）：玉米产量 30124 万吨，同比 +2.1%",
+       "output_wan_t": 30124,
+       "trend": "先涨后落、年末企稳回升：一季度回升（2123→2263 元/吨），7 月后回落，8 月产区约 2260 元/吨，11 月中旬全国均价约 2318 元/吨稳中偏强",
+       "year": 2025
+      }
+     ]
+    },
+    "farm": {
+     "area_mu": 1.0,
+     "price_yuan_per_kg": 2.4,
+     "yield_kg_per_mu": 600.0
+    },
+    "ok": true,
+    "region": "河南 周口 川汇",
+    "region_package": {
+     "city": "周口",
+     "districts": [
+      "川汇",
+      "淮阳",
+      "项城",
+      "扶沟",
+      "西华",
+      "商水",
+      "沈丘",
+      "郸城",
+      "太康",
+      "鹿邑"
+     ],
+     "facts": [
+      "地位：河南第一产粮大市，粮食总产连续 7 年稳定在 180 亿斤以上、稳居全省第一；秋粮以玉米为主体（约占 8 成）",
+      "面积与产量：2025 年秋粮 963.53 万亩、总产 381.80 万吨（同比 +4.0%）；2024 年秋粮 966.45 万亩、总产 367.03 万吨（同比 -6.8%，其中玉米比上年减产 5.4%，主要受灾害影响）；2025 年玉米收获面积约 796 万亩",
+      "本地深加工：益海嘉里（周口）生物科技年加工 100 万吨玉米项目 2024 年 9 月投产（果糖等），本地玉米需求显著增加；金丹乳酸（郸城，创业板上市）形成玉米—淀粉—乳酸—聚乳酸全产业链，玉米占其成本 30% 以上、本地采购",
+      "物流：周口港为全国内河主要港口（约占全省港口货物吞吐量 85%），沙颍河航线直达长三角并可出海，粮食外运通道成熟",
+      "单产提升：商水、淮阳、郸城等地建有玉米单产提升示范区（万亩示范方、滴灌设施）",
+      "价格特征：周口为产区，本地收购价贴近本地深加工与贸易商挂牌价，通常略低于全国均价（产区贴水为定性常识，具体以当日当地挂牌为准）"
+     ],
+     "source_note": "周口市 2024/2025 年国民经济和社会发展统计公报与公开报道整理",
+     "title": "周口市域精细化数据（公开资料整理）"
+    },
+    "region_raw": {
+     "city": "川汇",
+     "parent_city": "周口",
+     "province": "河南"
+    },
+    "zhoukou_package": {
+     "city": "周口",
+     "districts": [
+      "川汇",
+      "淮阳",
+      "项城",
+      "扶沟",
+      "西华",
+      "商水",
+      "沈丘",
+      "郸城",
+      "太康",
+      "鹿邑"
+     ],
+     "facts": [
+      "地位：河南第一产粮大市，粮食总产连续 7 年稳定在 180 亿斤以上、稳居全省第一；秋粮以玉米为主体（约占 8 成）",
+      "面积与产量：2025 年秋粮 963.53 万亩、总产 381.80 万吨（同比 +4.0%）；2024 年秋粮 966.45 万亩、总产 367.03 万吨（同比 -6.8%，其中玉米比上年减产 5.4%，主要受灾害影响）；2025 年玉米收获面积约 796 万亩",
+      "本地深加工：益海嘉里（周口）生物科技年加工 100 万吨玉米项目 2024 年 9 月投产（果糖等），本地玉米需求显著增加；金丹乳酸（郸城，创业板上市）形成玉米—淀粉—乳酸—聚乳酸全产业链，玉米占其成本 30% 以上、本地采购",
+      "物流：周口港为全国内河主要港口（约占全省港口货物吞吐量 85%），沙颍河航线直达长三角并可出海，粮食外运通道成熟",
+      "单产提升：商水、淮阳、郸城等地建有玉米单产提升示范区（万亩示范方、滴灌设施）",
+      "价格特征：周口为产区，本地收购价贴近本地深加工与贸易商挂牌价，通常略低于全国均价（产区贴水为定性常识，具体以当日当地挂牌为准）"
+     ],
+     "source_note": "周口市 2024/2025 年国民经济和社会发展统计公报与公开报道整理",
+     "title": "周口市域精细化数据（公开资料整理）"
+    }
+   },
+   "status": 200
+  },
+  "GET /api/ai/market/live [normal]": {
+   "ctype": "application/json",
+   "json_shape": {
+    "fetched_at": "<STR>",
+    "latest": {
+     "change_pct": "<NUM>",
+     "close": "<NUM>",
+     "date": "<STR>",
+     "prev_close": "<NUM>"
+    },
+    "note": "<STR>",
+    "ok": true,
+    "source": "<STR>",
+    "unit": "<STR>",
+    "years": [
+     {
+      "avg_t": "<NUM>",
+      "days": "<NUM>",
+      "high_t": "<NUM>",
+      "low_t": "<NUM>",
+      "year": "<NUM>"
+     },
+     {
+      "avg_t": "<NUM>",
+      "days": "<NUM>",
+      "high_t": "<NUM>",
+      "low_t": "<NUM>",
+      "year": "<NUM>"
+     },
+     {
+      "avg_t": "<NUM>",
+      "days": "<NUM>",
+      "high_t": "<NUM>",
+      "low_t": "<NUM>",
+      "year": "<NUM>"
+     }
+    ]
+   },
+   "status": 200
+  },
+  "GET /api/ai/pending [normal]": {
+   "ctype": "application/json",
+   "json": {
+    "ok": true,
+    "rx": {}
+   },
+   "status": 200
+  },
+  "GET /api/alarms [normal]": {
+   "ctype": "application/json",
+   "json": {
+    "items": [
+     {
+      "detail": "取流中断，视觉识别不可用",
+      "extra": {},
+      "handled": "",
+      "has_snap": false,
+      "id": "e68b823a456b",
+      "level": "critical",
+      "source": "USB 摄像头",
+      "title": "摄像头离线",
+      "ts": "<TS>",
+      "type": "camera",
+      "type_text": "视频设备"
+     },
+     {
+      "detail": "指令与遥测均无法收发，设备控制不可用",
+      "extra": {},
+      "handled": "",
+      "has_snap": false,
+      "id": "26493acb3da5",
+      "level": "critical",
+      "source": "Broker",
+      "title": "MQTT 连接断开",
+      "ts": "<TS>",
+      "type": "mqtt",
+      "type_text": "通信链路"
+     },
+     {
+      "detail": "采纳后会立即下发到仿真平台；不采纳则只留档",
+      "extra": {},
+      "handled": "",
+      "has_snap": false,
+      "id": "78de160f9ebb",
+      "level": "info",
+      "source": "rule",
+      "title": "有一条 AI 建议待你决定",
+      "ts": "<TS>",
+      "type": "ai",
+      "type_text": "AI 待决"
+     }
+    ],
+    "ok": true,
+    "summary": {
+     "critical": 2,
+     "handled": 0,
+     "info": 1,
+     "total": 3,
+     "warn": 0
+    },
+    "ts": "<TS>"
+   },
+   "status": 200
+  },
+  "GET /api/alarms/snap/<aid> [normal]": {
+   "ctype": "application/json",
+   "json": {
+    "code": "NOT_FOUND",
+    "msg": "无抓拍",
+    "ok": false
+   },
+   "status": 404
+  },
+  "GET /api/auth/status [normal]": {
+   "ctype": "application/json",
+   "json": {
+    "auth": {
+     "bound_host": "127.0.0.1",
+     "enabled": false,
+     "has_password": false,
+     "lan_bind": false,
+     "logged_in": true,
+     "required": false,
+     "session_hours": 12.0
+    },
+    "ok": true
+   },
+   "status": 200
+  },
+  "GET /api/autopilot [normal]": {
+   "ctype": "application/json",
+   "json": {
+    "autopilot": {
+     "active": [],
+     "enabled": false,
+     "events": [],
+     "mode": "off",
+     "mode_cn": "关闭",
+     "rules": [
+      {
+       "active": false,
+       "enabled": true,
+       "id": "estop",
+       "level": "estop",
+       "level_cn": "急停",
+       "name": "田头紧急停泵"
+      },
+      {
+       "active": false,
+       "enabled": true,
+       "id": "fire_three_source",
+       "level": "fire",
+       "level_cn": "火灾",
+       "name": "火灾多源交叉确认"
+      },
+      {
+       "active": false,
+       "enabled": true,
+       "id": "perimeter",
+       "level": "flood",
+       "level_cn": "内涝",
+       "name": "周界光栅侵入"
+      },
+      {
+       "active": false,
+       "enabled": true,
+       "id": "flood_drain",
+       "level": "flood",
+       "level_cn": "内涝",
+       "name": "沟渠超标强排"
+      },
+      {
+       "active": false,
+       "enabled": true,
+       "id": "pump_stall",
+       "level": "fault",
+       "level_cn": "故障",
+       "name": "泵卡堵/缺相急停"
+      },
+      {
+       "active": false,
+       "enabled": true,
+       "id": "lodging",
+       "level": "fault",
+       "level_cn": "故障",
+       "name": "倒伏判定（风振+倾角）"
+      },
+      {
+       "active": false,
+       "enabled": true,
+       "id": "ph_interlock",
+       "level": "fault",
+       "level_cn": "故障",
+       "name": "酸碱异常拦截"
+      },
+      {
+       "active": false,
+       "enabled": true,
+       "id": "gate_check",
+       "level": "fault",
+       "level_cn": "故障",
+       "name": "闸门未开却引水校核"
+      },
+      {
+       "active": false,
+       "enabled": true,
+       "id": "fert_dry_run_guard",
+       "level": "fault",
+       "level_cn": "故障",
+       "name": "肥桶将空切断注肥泵（防干烧）"
+      },
+      {
+       "active": false,
+       "enabled": true,
+       "id": "drought_pump",
+       "level": "prod",
+       "level_cn": "生产",
+       "name": "精准抗旱抽水"
+      },
+      {
+       "active": false,
+       "enabled": true,
+       "id": "nh3_topdress",
+       "level": "prod",
+       "level_cn": "生产",
+       "name": "缺氮追肥"
+      },
+      {
+       "active": false,
+       "enabled": true,
+       "id": "night_lamp",
+       "level": "prod",
+       "level_cn": "生产",
+       "name": "天黑自动开杀虫灯"
+      },
+      {
+       "active": false,
+       "enabled": true,
+       "id": "bird_scare",
+       "level": "prod",
+       "level_cn": "生产",
+       "name": "鸟害驱离"
+      },
+      {
+       "active": false,
+       "enabled": true,
+       "id": "storm_warn",
+       "level": "info",
+       "level_cn": "提示",
+       "name": "低气压强对流预警"
+      },
+      {
+       "active": false,
+       "enabled": true,
+       "id": "drought_hold_cold",
+       "level": "info",
+       "level_cn": "提示",
+       "name": "水温过低延迟抽水（蓄温防僵苗）"
+      }
+     ]
+    },
+    "ok": true
+   },
+   "status": 200
+  },
+  "GET /api/dataset [normal]": {
+   "ctype": "application/json",
+   "json": {
+    "dataset": {
+     "auto_save": false,
+     "auto_save_all_boxes": true,
+     "auto_save_bg_ratio": 0.2,
+     "auto_save_class_conf": {},
+     "auto_save_dedup_hamming": 8,
+     "auto_save_empty": false,
+     "auto_save_min_bright": 40.0,
+     "auto_save_min_conf": 0.7,
+     "auto_save_min_sharp": 50.0,
+     "count": 0,
+     "dir_exists": false,
+     "disk_free_gb": "<NUM>",
+     "disk_total_gb": "<NUM>",
+     "save_dir": "data/samples",
+     "save_interval_s": 20
+    },
+    "ok": true
+   },
+   "status": 200
+  },
+  "GET /api/dataset/label/<path:name> [normal]": {
+   "ctype": "application/json",
+   "json": {
+    "boxes": [],
+    "max_conf": null,
+    "meta": {},
+    "name": "nope.jpg",
+    "ok": true
+   },
+   "status": 200
+  },
+  "GET /api/dataset/sample/<path:name> [normal]": {
+   "ctype": "text/html",
+   "len": 207,
+   "sha": "e9639e3c4681ce85f852fbac48e2eeee5ba51296dbfec57c200d59b76237ab80",
+   "status": 404,
+   "text": "<!doctype html>\n<html lang=en>\n<title>404 Not Found</title>\n<h1>Not Found</h1>\n<p>The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.</p>\n"
+  },
+  "GET /api/dataset/samples [normal]": {
+   "ctype": "application/json",
+   "json": {
+    "dir": "data\\samples",
+    "items": [],
+    "ok": true,
+    "total": 0
+   },
+   "status": 200
+  },
+  "GET /api/detection/latest [normal]": {
+   "ctype": "application/json",
+   "json": {
+    "detection": {
+     "class_names": [],
+     "enabled": false,
+     "infer_ms": "<NUM>",
+     "model_error": "",
+     "model_ready": false
+    },
+    "ok": true,
+    "online": false,
+    "simple": false
+   },
+   "status": 200
+  },
+  "GET /api/frame.jpg [normal]": {
+   "ctype": "text/html",
+   "len": 8,
+   "sha": "70123b874e4027909b5a69d030a9b02b057e61c1867d13409b21b520057f467e",
+   "status": 503,
+   "text": "no frame"
+  },
+  "GET /api/health [normal]": {
+   "ctype": "application/json",
+   "json": {
+    "camera": false,
+    "model": false,
+    "mqtt": false,
+    "ok": true,
+    "relays_online": 0,
+    "ts": "<TS>"
+   },
+   "status": 200
+  },
+  "GET /api/history [normal]": {
+   "ctype": "application/json",
+   "json_sig": [
+    "pest[]:empty",
+    "sensor[]:empty"
+   ],
+   "status": 200
+  },
+  "GET /api/linkage [normal]": {
+   "ctype": "application/json",
+   "json": {
+    "ok": true,
+    "rules": []
+   },
+   "status": 200
+  },
+  "GET /api/logs [normal]": {
+   "ctype": "application/json",
+   "json_sig": [
+    "decisions[]:empty",
+    "mqtt[]:empty",
+    "next:int",
+    "ok:bool"
+   ],
+   "status": 200
+  },
+  "GET /api/market/quote [normal]": {
+   "ctype": "application/json",
+   "json": {
+    "configured": false,
+    "msg": "当前是手动粘贴模式：把行情资料贴到下面文本框即可",
+    "ok": false,
+    "provider": "manual"
+   },
+   "status": 200
+  },
+  "GET /api/model/versions [normal]": {
+   "ctype": "application/json",
+   "json": {
+    "dir": "<PATH>",
+    "items": [],
+    "ok": true
+   },
+   "status": 200
+  },
+  "GET /api/platform/devices [normal]": {
+   "ctype": "application/json",
+   "json": {
+    "devices": [
+     {
+      "name": "网关",
+      "role": "边缘网关，MQTT 上云",
+      "type": "网络"
+     },
+     {
+      "name": "电源 5V 2A",
+      "role": "5V 2A",
+      "type": "电源"
+     },
+     {
+      "name": "协调器",
+      "role": "ZigBee/LoRa 组网协调",
+      "type": "网络"
+     },
+     {
+      "name": "六合一农田气象墒情站",
+      "role": "汇聚多路传感器，经协调器上报",
+      "type": "采集器"
+     },
+     {
+      "name": "空气温度模拟器",
+      "role": "量程 0~100 ℃",
+      "type": "传感器"
+     },
+     {
+      "name": "空气湿度模拟器",
+      "role": "量程 0~100 %",
+      "type": "传感器"
+     },
+     {
+      "name": "土壤温度模拟器",
+      "role": "量程 0~100 ℃",
+      "type": "传感器"
+     },
+     {
+      "name": "土壤湿度模拟器",
+      "role": "量程 0~100 %",
+      "type": "传感器"
+     },
+     {
+      "name": "光照度模拟器",
+      "role": "量程 0~10000 流明",
+      "type": "传感器"
+     },
+     {
+      "name": "CO2浓度模拟器",
+      "role": "量程 0~10000 ppm",
+      "type": "传感器"
+     },
+     {
+      "name": "土壤水肥pH传感器",
+      "role": "模拟量传感器",
+      "type": "传感器"
+     },
+     {
+      "name": "pH值模拟器",
+      "role": "量程 0~14 pH",
+      "type": "传感器"
+     },
+     {
+      "name": "土壤速效氮传感器",
+      "role": "模拟量传感器",
+      "type": "传感器"
+     },
+     {
+      "name": "氨氮模拟器",
+      "role": "量程 0~200 ppm",
+      "type": "传感器"
+     },
+     {
+      "name": "机井灌溉水温传感器",
+      "role": "模拟量传感器",
+      "type": "传感器"
+     },
+     {
+      "name": "水温模拟器",
+      "role": "量程 0~100 ℃",
+      "type": "传感器"
+     },
+     {
+      "name": "农田气压前兆传感器",
+      "role": "模拟量传感器",
+      "type": "传感器"
+     },
+     {
+      "name": "大气压力模拟器",
+      "role": "量程 0~110 千帕",
+      "type": "传感器"
+     },
+     {
+      "name": "农田扬尘烟霾传感器",
+      "role": "模拟量传感器",
+      "type": "传感器"
+     },
+     {
+      "name": "PM2.5模拟器",
+      "role": "量程 0~1000 ug/m3",
+      "type": "传感器"
+     },
+     {
+      "name": "玉米株高测距传感器",
+      "role": "模拟量传感器",
+      "type": "传感器"
+     },
+     {
+      "name": "距离模拟器(株高)",
+      "role": "量程 0~30000 毫米",
+      "type": "传感器"
+     },
+     {
+      "name": "茎秆倒伏倾角传感器",
+      "role": "模拟量传感器",
+      "type": "传感器"
+     },
+     {
+      "name": "角度模拟器(倒伏)",
+      "role": "量程 0~360 度",
+      "type": "传感器"
+     },
+     {
+      "name": "茎秆大风风振传感器",
+      "role": "模拟量传感器",
+      "type": "传感器"
+     },
+     {
+      "name": "震动模拟器(风振)",
+      "role": "模拟量传感器",
+      "type": "传感器"
+     },
+     {
+      "name": "沟渠蓄水液位传感器",
+      "role": "模拟量传感器",
+      "type": "传感器"
+     },
+     {
+      "name": "液位模拟器(沟渠)",
+      "role": "量程 0~3000 毫米",
+      "type": "传感器"
+     },
+     {
+      "name": "灌渠闸门开度传感器",
+      "role": "模拟量传感器",
+      "type": "传感器"
+     },
+     {
+      "name": "位移模拟器(闸门)",
+      "role": "量程 0~150 毫米",
+      "type": "传感器"
+     },
+     {
+      "name": "配肥桶余量称重传感器",
+      "role": "模拟量传感器",
+      "type": "传感器"
+     },
+     {
+      "name": "拉压力模拟器(肥桶)",
+      "role": "量程 0~100000 克",
+      "type": "传感器"
+     },
+     {
+      "name": "抽水泵转速工况编码器",
+      "role": "",
+      "type": "设备"
+     },
+     {
+      "name": "旋转模拟器(水泵转速)",
+      "role": "量程 0~6000 转/分钟",
+      "type": "传感器"
+     },
+     {
+      "name": "秸秆明火监测传感器",
+      "role": "模拟量传感器",
+      "type": "传感器"
+     },
+     {
+      "name": "火焰模拟器",
+      "role": "模拟量传感器",
+      "type": "传感器"
+     },
+     {
+      "name": "阴燃烟雾监测传感器",
+      "role": "模拟量传感器",
+      "type": "传感器"
+     },
+     {
+      "name": "烟雾模拟器",
+      "role": "模拟量传感器",
+      "type": "传感器"
+     },
+     {
+      "name": "鸟群啄穗异响传感器",
+      "role": "模拟量传感器",
+      "type": "传感器"
+     },
+     {
+      "name": "声音模拟器(鸟害)",
+      "role": "模拟量传感器",
+      "type": "传感器"
+     },
+     {
+      "name": "玉米田周界红外光栅",
+      "role": "",
+      "type": "设备"
+     },
+     {
+      "name": "田头紧急停泵按钮",
+      "role": "",
+      "type": "设备"
+     },
+     {
+      "name": "泵房安防警示继电器",
+      "role": "5V 供电",
+      "type": "执行器"
+     },
+     {
+      "name": "泵灌植保执行继电器",
+      "role": "5V 供电",
+      "type": "执行器"
+     },
+     {
+      "name": "智能插座-排涝抽水泵",
+      "role": "",
+      "type": "设备"
+     },
+     {
+      "name": "智能插座-水肥注肥泵",
+      "role": "",
+      "type": "设备"
+     },
+     {
+      "name": "电源 12V 1A (5) 警示灯",
+      "role": "12V 1A",
+      "type": "电源"
+     },
+     {
+      "name": "电源 12V 1A (6) 泵房锁",
+      "role": "12V 1A",
+      "type": "电源"
+     },
+     {
+      "name": "电源 12V 1A (1) 深井泵",
+      "role": "12V 1A",
+      "type": "电源"
+     },
+     {
+      "name": "电源 12V 1A (2) 微喷阀",
+      "role": "12V 1A",
+      "type": "电源"
+     },
+     {
+      "name": "电源 12V 1A (3) 杀虫灯",
+      "role": "12V 1A",
+      "type": "电源"
+     },
+     {
+      "name": "电源 12V 1A (4) 蜂鸣器",
+      "role": "12V 1A",
+      "type": "电源"
+     },
+     {
+      "name": "机井泵房电磁锁",
+      "role": "",
+      "type": "设备"
+     },
+     {
+      "name": "高杆灾害警示灯",
+      "role": "12V 供电",
+      "type": "执行器"
+     },
+     {
+      "name": "深井主抽水泵",
+      "role": "12V 供电",
+      "type": "执行器"
+     },
+     {
+      "name": "玉米田微喷灌溉阀",
+      "role": "12V 供电",
+      "type": "执行器"
+     },
+     {
+      "name": "太阳能频振杀虫灯",
+      "role": "12V 供电",
+      "type": "执行器"
+     },
+     {
+      "name": "驱鸟火警蜂鸣器",
+      "role": "12V 供电",
+      "type": "执行器"
+     },
+     {
+      "name": "田间强排抽水泵",
+      "role": "12V 供电",
+      "type": "执行器"
+     },
+     {
+      "name": "水肥一体注肥泵",
+      "role": "12V 供电",
+      "type": "执行器"
+     }
+    ],
+    "error": "",
+    "ok": true,
+    "source": "C:/path/to/v4.0.ivms"
+   },
+   "status": 200
+  },
+  "GET /api/relay [405]": {
+   "ctype": "application/json",
+   "json": {
+    "msg": "接口不存在",
+    "ok": false
+   },
+   "status": 404
+  },
+  "GET /api/security/status [normal]": {
+   "ctype": "application/json",
+   "json": {
+    "auth": {
+     "bootstrap_password": null,
+     "bound_host": "127.0.0.1",
+     "enabled": false,
+     "has_password": false,
+     "lan_bind": false,
+     "password_file": null,
+     "required": false,
+     "session_hours": 12.0
+    },
+    "ok": true,
+    "security": {
+     "dpapi": true,
+     "dpapi_msg": "",
+     "encrypt_secrets": true,
+     "plaintext_paths": [],
+     "unreadable": [],
+     "warn_plaintext": false
+    }
+   },
+   "status": 200
+  },
+  "GET /api/shots/<path:name> [normal]": {
+   "ctype": "text/html",
+   "len": 207,
+   "sha": "e9639e3c4681ce85f852fbac48e2eeee5ba51296dbfec57c200d59b76237ab80",
+   "status": 404,
+   "text": "<!doctype html>\n<html lang=en>\n<title>404 Not Found</title>\n<h1>Not Found</h1>\n<p>The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.</p>\n"
+  },
+  "GET /api/state [normal]": {
+   "ctype": "application/json",
+   "json": {
+    "agronomy": [
+     {
+      "kind": "irrigation",
+      "level": "warn",
+      "payload": {
+       "et": 3.77,
+       "minutes": 243,
+       "mm": 24.3,
+       "soil": 38.0,
+       "soil_48h": 14.2,
+       "soil_source": "measured",
+       "stage": "抽雄期"
+      },
+      "text": "当前墒情 38%（实测，抽雄期下限 65%），未来 48 小时降雨 0.0 mm 偏少，建议灌溉约 24.3 mm，按喷灌 6.0 mm/h 约需开阀 243 分钟；预计 48 小时后墒情 14%。"
+     },
+     {
+      "kind": "fertilizer",
+      "level": "ok",
+      "payload": {
+       "rain_recent": 0.0,
+       "stage": "抽雄期"
+      },
+      "text": "玉米 抽雄期 处于施肥窗口且近期无大雨（24h 降雨 0.0 mm），适合施肥。"
+     },
+     {
+      "kind": "light",
+      "level": "ok",
+      "payload": {
+       "light": 650.0,
+       "night": true
+      },
+      "text": "当前光照 650，属夜间时段（<1200）：杀虫灯可正常诱杀，避免此时喷药。"
+     }
+    ],
+    "ai": {
+     "llm": {
+      "allow_local": false,
+      "api_key": "",
+      "base_url": "https://api.deepseek.com/v1",
+      "has_key": false,
+      "max_tokens": 2048,
+      "model": "deepseek-chat",
+      "ready": false,
+      "temperature": 0.4,
+      "timeout_s": 90
+     }
+    },
+    "auth": {
+     "bound_host": "127.0.0.1",
+     "has_password": false,
+     "lan_bind": false,
+     "required": false,
+     "session_hours": 12.0
+    },
+    "autopilot": {
+     "active": [],
+     "enabled": false,
+     "events": [],
+     "mode": "off",
+     "mode_cn": "关闭",
+     "rules": [
+      {
+       "active": false,
+       "enabled": true,
+       "id": "estop",
+       "level": "estop",
+       "level_cn": "急停",
+       "name": "田头紧急停泵"
+      },
+      {
+       "active": false,
+       "enabled": true,
+       "id": "fire_three_source",
+       "level": "fire",
+       "level_cn": "火灾",
+       "name": "火灾多源交叉确认"
+      },
+      {
+       "active": false,
+       "enabled": true,
+       "id": "perimeter",
+       "level": "flood",
+       "level_cn": "内涝",
+       "name": "周界光栅侵入"
+      },
+      {
+       "active": false,
+       "enabled": true,
+       "id": "flood_drain",
+       "level": "flood",
+       "level_cn": "内涝",
+       "name": "沟渠超标强排"
+      },
+      {
+       "active": false,
+       "enabled": true,
+       "id": "pump_stall",
+       "level": "fault",
+       "level_cn": "故障",
+       "name": "泵卡堵/缺相急停"
+      },
+      {
+       "active": false,
+       "enabled": true,
+       "id": "lodging",
+       "level": "fault",
+       "level_cn": "故障",
+       "name": "倒伏判定（风振+倾角）"
+      },
+      {
+       "active": false,
+       "enabled": true,
+       "id": "ph_interlock",
+       "level": "fault",
+       "level_cn": "故障",
+       "name": "酸碱异常拦截"
+      },
+      {
+       "active": false,
+       "enabled": true,
+       "id": "gate_check",
+       "level": "fault",
+       "level_cn": "故障",
+       "name": "闸门未开却引水校核"
+      },
+      {
+       "active": false,
+       "enabled": true,
+       "id": "fert_dry_run_guard",
+       "level": "fault",
+       "level_cn": "故障",
+       "name": "肥桶将空切断注肥泵（防干烧）"
+      },
+      {
+       "active": false,
+       "enabled": true,
+       "id": "drought_pump",
+       "level": "prod",
+       "level_cn": "生产",
+       "name": "精准抗旱抽水"
+      },
+      {
+       "active": false,
+       "enabled": true,
+       "id": "nh3_topdress",
+       "level": "prod",
+       "level_cn": "生产",
+       "name": "缺氮追肥"
+      },
+      {
+       "active": false,
+       "enabled": true,
+       "id": "night_lamp",
+       "level": "prod",
+       "level_cn": "生产",
+       "name": "天黑自动开杀虫灯"
+      },
+      {
+       "active": false,
+       "enabled": true,
+       "id": "bird_scare",
+       "level": "prod",
+       "level_cn": "生产",
+       "name": "鸟害驱离"
+      },
+      {
+       "active": false,
+       "enabled": true,
+       "id": "storm_warn",
+       "level": "info",
+       "level_cn": "提示",
+       "name": "低气压强对流预警"
+      },
+      {
+       "active": false,
+       "enabled": true,
+       "id": "drought_hold_cold",
+       "level": "info",
+       "level_cn": "提示",
+       "name": "水温过低延迟抽水（蓄温防僵苗）"
+      }
+     ]
+    },
+    "baseline": {
+     "loss_reduce_rate": -0.625,
+     "net_gain_pct": 0.596,
+     "period_days": 30.0,
+     "reduce_rate": 1.0,
+     "sys_cost": 0,
+     "sys_loss": 43.1,
+     "sys_net": -43.1,
+     "sys_sprays": 0,
+     "trad_cost": 80,
+     "trad_loss": 26.5,
+     "trad_net": -106.5,
+     "trad_sprays": 4
+    },
+    "camera": {
+     "detection": {
+      "enabled": false,
+      "infer_ms": "<NUM>",
+      "model_error": "",
+      "model_ready": false
+     },
+     "fps": "<NUM>",
+     "height": 720,
+     "index": 0,
+     "kind": "builtin",
+     "name": "ASUS FHD webcam",
+     "online": false,
+     "paused": false,
+     "paused_reason": "",
+     "person": {
+      "animal_count": 0,
+      "animal_labels": {},
+      "person_conf": 0.0,
+      "person_count": 0,
+      "ready": false,
+      "ts": null
+     },
+     "person_enabled": true,
+     "person_error": "",
+     "running": false,
+     "target_height": 720,
+     "target_width": 1280,
+     "width": 1280
+    },
+    "canvas": {
+     "note": "画布跑的是随机参数工程：每次读到的都是新随机值。开 true 时，自检用网关同源数据比对（网页=画布最近一帧），不再因瞬时抖动误报未同步，也不会自动重启网关。",
+     "random_mode": true
+    },
+    "custody": {
+     "enabled": false,
+     "events": []
+    },
+    "dataset": {
+     "auto_save": false,
+     "auto_save_all_boxes": true,
+     "auto_save_bg_ratio": 0.2,
+     "auto_save_class_conf": {},
+     "auto_save_dedup_hamming": 8,
+     "auto_save_empty": false,
+     "auto_save_min_bright": 40.0,
+     "auto_save_min_conf": 0.7,
+     "auto_save_min_sharp": 50.0,
+     "count": 0,
+     "dir_exists": false,
+     "disk_free_gb": "<NUM>",
+     "disk_total_gb": "<NUM>",
+     "save_dir": "data/samples",
+     "save_interval_s": 20
+    },
+    "decision": {
+     "area_pct": 2.8,
+     "base_loss": 57.6,
+     "best": "lamp",
+     "best_name": "杀虫灯",
+     "best_net": 11.18,
+     "blocked": null,
+     "confidence": "高",
+     "corrected_loss": 66.24,
+     "count": 3.0,
+     "count_high": 3.75,
+     "count_low": 2.25,
+     "crop": "玉米",
+     "humidity_factor": 1.15,
+     "over_threshold": false,
+     "pdi": {
+      "alert": true,
+      "h_part": 0.8,
+      "h_points": 44.0,
+      "level": "高危",
+      "p_part": 6.0,
+      "score": 84.4,
+      "t_part": 0.983,
+      "t_points": 34.4
+     },
+     "plans": [
+      {
+       "action": null,
+       "blocked": null,
+       "cost": 0,
+       "efficacy": 0.0,
+       "escalated": false,
+       "excluded": false,
+       "key": "none",
+       "name": "不防治",
+       "net": 0.0,
+       "net_high": 0.0,
+       "net_low": 0.0,
+       "rain_decay": 1.0,
+       "recommended": false,
+       "recover": 0.0
+      },
+      {
+       "action": "lamp_on",
+       "blocked": null,
+       "cost": 12,
+       "efficacy": 0.35,
+       "escalated": false,
+       "excluded": false,
+       "key": "lamp",
+       "name": "杀虫灯",
+       "net": 11.18,
+       "net_high": 16.98,
+       "net_low": 5.39,
+       "rain_decay": 1.0,
+       "recommended": true,
+       "recover": 23.18
+      },
+      {
+       "action": "spray_on",
+       "blocked": "按分级原则（1级 轻度发生），暂不推荐化学防治",
+       "cost": 20,
+       "efficacy": 0.8,
+       "escalated": false,
+       "excluded": true,
+       "key": "spray",
+       "name": "喷药",
+       "net": 32.99,
+       "net_high": 46.24,
+       "net_low": 19.74,
+       "rain_decay": 1.0,
+       "recommended": false,
+       "recover": 52.99
+      },
+      {
+       "action": "water_on",
+       "blocked": null,
+       "cost": 13,
+       "efficacy": 0.2,
+       "escalated": false,
+       "excluded": false,
+       "key": "water",
+       "name": "喷水",
+       "net": 0.25,
+       "net_high": 3.56,
+       "net_low": -3.06,
+       "rain_decay": 1.0,
+       "recommended": false,
+       "recover": 13.25
+      }
+     ],
+     "predicted_count": 4.55,
+     "predicted_high": 5.69,
+     "rain_next_h": 0.0,
+     "reason": "虫量 3 头/图尚未超阈值，但预测 2 天后将升至 5 头/图，面积占比 2.8%（1级 轻度发生），温湿耦合诱发指数 84.4 分（高危），6 小时内无降雨，湿度 86%（损失修正系数 1.15），「杀虫灯」净收益最高（+11 元/亩，区间 5~17），建议执行杀虫灯。",
+     "severity": {
+      "area_pct": 2.8,
+      "basis": "面积占比",
+      "grade": 1,
+      "label": "1级 轻度发生",
+      "principle": "面积占比 <5%，属轻度发生：优先物理诱杀（杀虫灯/黄板），免喷化学农药。"
+     },
+     "stage": "抽雄期",
+     "threshold": 5.0,
+     "ts": "<TS>",
+     "unit_loss_yuan": 19.2
+    },
+    "edge": {
+     "channels": {},
+     "collector_online": false,
+     "diagnostic": "",
+     "discovered_devices": [],
+     "discovered_relays": [],
+     "ivs_connected": false,
+     "mqtt_connected": false
+    },
+    "effects": {
+     "best": "lamp",
+     "fewer_sprays": 4,
+     "loss_saved_pct": -62.5,
+     "relay_events": 0,
+     "water_m3": 0.0
+    },
+    "env": {
+     "angle": null,
+     "beam": null,
+     "carried": [],
+     "co2": 510.0,
+     "estop": null,
+     "fert_weight": null,
+     "flame": null,
+     "gate_pos": null,
+     "height": null,
+     "humidity": 86.0,
+     "infrared": null,
+     "level": null,
+     "light": 650.0,
+     "missing": [
+      "ph",
+      "nh3",
+      "pressure",
+      "flame",
+      "infrared",
+      "pm25",
+      "smoke",
+      "angle",
+      "vibration",
+      "level",
+      "sound",
+      "beam",
+      "water_temp",
+      "height",
+      "gate_pos",
+      "fert_weight",
+      "pump_rpm",
+      "estop"
+     ],
+     "nh3": null,
+     "ph": null,
+     "pm25": null,
+     "pressure": null,
+     "protocol": null,
+     "pump_rpm": null,
+     "rain": 0.0,
+     "rain_forecast": 0.0,
+     "reason": "本帧缺测: ph,nh3,pressure,flame,infrared,pm25,smoke,angle,vibration,level,sound,beam,water_temp,height,gate_pos,fert_weight,pump_rpm,estop",
+     "smoke": null,
+     "soil_measured": 38.0,
+     "soil_moisture": 38.0,
+     "soil_source": "measured",
+     "soil_temp": 21.0,
+     "sound": null,
+     "source": "scenario",
+     "temp": 25.5,
+     "ts": "<TS>",
+     "valid": true,
+     "vibration": null,
+     "water_temp": null
+    },
+    "env_age_s": "<NUM>",
+    "env_metrics": {
+     "co2": {
+      "label": "CO₂",
+      "max": 900,
+      "min": 300,
+      "opt": [
+       380,
+       700
+      ],
+      "status": "ok",
+      "unit": "ppm",
+      "value": 510.0
+     },
+     "humidity": {
+      "label": "空气湿度",
+      "max": 100,
+      "min": 0,
+      "opt": [
+       50,
+       80
+      ],
+      "status": "warn",
+      "unit": "%",
+      "value": 86.0
+     },
+     "light": {
+      "label": "光照强度",
+      "max": 12000,
+      "min": 0,
+      "opt": [
+       800,
+       10000
+      ],
+      "status": "warn",
+      "unit": "lx",
+      "value": 650.0
+     },
+     "soil_moisture": {
+      "label": "土壤含水",
+      "max": 100,
+      "min": 0,
+      "opt": [
+       65,
+       85
+      ],
+      "status": "warn",
+      "unit": "%",
+      "value": 38.0
+     },
+     "soil_temp": {
+      "label": "土壤温度",
+      "max": 45,
+      "min": 0,
+      "opt": [
+       15,
+       30
+      ],
+      "status": "ok",
+      "unit": "℃",
+      "value": 21.0
+     },
+     "temp": {
+      "label": "空气温度",
+      "max": 45,
+      "min": 0,
+      "opt": [
+       18,
+       32
+      ],
+      "status": "ok",
+      "unit": "℃",
+      "value": 25.5
+     }
+    },
+    "last_ack": null,
+    "linkage_fired": [],
+    "market": {
+     "api_url": "",
+     "configured": false,
+     "crop": "玉米",
+     "has_key": false,
+     "provider": "manual",
+     "timeout_s": 3
+    },
+    "model": {
+     "classes": [],
+     "error": "",
+     "mtime": null,
+     "path": "models/best.pt",
+     "ready": false,
+     "size_mb": null
+    },
+    "mqtt": {
+     "connected": false,
+     "host": "127.0.0.1",
+     "last_ts": null,
+     "msgs": 0,
+     "pkts": 2,
+     "port": 1,
+     "text": "未连接"
+    },
+    "notify": null,
+    "params": {
+     "baseline": {
+      "period_days": 30,
+      "traditional_efficacy": 0.8,
+      "traditional_gap_factor": 0.75,
+      "traditional_spray_interval_days": 7
+     },
+     "pest_threshold": 5.0,
+     "plans": {
+      "lamp": {
+       "efficacy": 0.35,
+       "name": "杀虫灯"
+      },
+      "none": {
+       "efficacy": 0.0,
+       "name": "不防治"
+      },
+      "spray": {
+       "efficacy": 0.8,
+       "name": "喷药"
+      },
+      "water": {
+       "efficacy": 0.2,
+       "name": "喷水"
+      }
+     },
+     "price_yuan_per_kg": 2.4,
+     "rain_window_h": 6,
+     "severity": {
+      "grade_labels": [
+       "0级 健康",
+       "1级 轻度发生",
+       "2级 中度发生",
+       "3级 重度发生"
+      ],
+      "principles": [
+       "未检出/面积占比≈0，无需处置，按 2 小时周期继续监测。",
+       "面积占比 <5%，属轻度发生：优先物理诱杀（杀虫灯/黄板），免喷化学农药。",
+       "面积占比 5~15%，属中度发生：物理手段 + 低毒药剂，严格守安全间隔。",
+       "面积占比 >15%，属重度发生：立即化学防治并加密监测，24 小时内复核。"
+      ],
+      "spray_min_grade": 2,
+      "thresholds": [
+       5,
+       15
+      ]
+     }
+    },
+    "pest": {
+     "area_pct": 2.8,
+     "classes": {
+      "Corn Earworms": 3
+     },
+     "classes_area": {},
+     "count": 3.0,
+     "count_high": 3.75,
+     "count_low": 2.25,
+     "count_raw": 3.0,
+     "source": "scenario",
+     "ts": "<TS>"
+    },
+    "platform": {
+     "devices": [
+      {
+       "name": "网关",
+       "role": "边缘网关，MQTT 上云",
+       "type": "网络"
+      },
+      {
+       "name": "电源 5V 2A",
+       "role": "5V 2A",
+       "type": "电源"
+      },
+      {
+       "name": "协调器",
+       "role": "ZigBee/LoRa 组网协调",
+       "type": "网络"
+      },
+      {
+       "name": "六合一农田气象墒情站",
+       "role": "汇聚多路传感器，经协调器上报",
+       "type": "采集器"
+      },
+      {
+       "name": "空气温度模拟器",
+       "role": "量程 0~100 ℃",
+       "type": "传感器"
+      },
+      {
+       "name": "空气湿度模拟器",
+       "role": "量程 0~100 %",
+       "type": "传感器"
+      },
+      {
+       "name": "土壤温度模拟器",
+       "role": "量程 0~100 ℃",
+       "type": "传感器"
+      },
+      {
+       "name": "土壤湿度模拟器",
+       "role": "量程 0~100 %",
+       "type": "传感器"
+      },
+      {
+       "name": "光照度模拟器",
+       "role": "量程 0~10000 流明",
+       "type": "传感器"
+      },
+      {
+       "name": "CO2浓度模拟器",
+       "role": "量程 0~10000 ppm",
+       "type": "传感器"
+      },
+      {
+       "name": "土壤水肥pH传感器",
+       "role": "模拟量传感器",
+       "type": "传感器"
+      },
+      {
+       "name": "pH值模拟器",
+       "role": "量程 0~14 pH",
+       "type": "传感器"
+      },
+      {
+       "name": "土壤速效氮传感器",
+       "role": "模拟量传感器",
+       "type": "传感器"
+      },
+      {
+       "name": "氨氮模拟器",
+       "role": "量程 0~200 ppm",
+       "type": "传感器"
+      },
+      {
+       "name": "机井灌溉水温传感器",
+       "role": "模拟量传感器",
+       "type": "传感器"
+      },
+      {
+       "name": "水温模拟器",
+       "role": "量程 0~100 ℃",
+       "type": "传感器"
+      },
+      {
+       "name": "农田气压前兆传感器",
+       "role": "模拟量传感器",
+       "type": "传感器"
+      },
+      {
+       "name": "大气压力模拟器",
+       "role": "量程 0~110 千帕",
+       "type": "传感器"
+      },
+      {
+       "name": "农田扬尘烟霾传感器",
+       "role": "模拟量传感器",
+       "type": "传感器"
+      },
+      {
+       "name": "PM2.5模拟器",
+       "role": "量程 0~1000 ug/m3",
+       "type": "传感器"
+      },
+      {
+       "name": "玉米株高测距传感器",
+       "role": "模拟量传感器",
+       "type": "传感器"
+      },
+      {
+       "name": "距离模拟器(株高)",
+       "role": "量程 0~30000 毫米",
+       "type": "传感器"
+      },
+      {
+       "name": "茎秆倒伏倾角传感器",
+       "role": "模拟量传感器",
+       "type": "传感器"
+      },
+      {
+       "name": "角度模拟器(倒伏)",
+       "role": "量程 0~360 度",
+       "type": "传感器"
+      },
+      {
+       "name": "茎秆大风风振传感器",
+       "role": "模拟量传感器",
+       "type": "传感器"
+      },
+      {
+       "name": "震动模拟器(风振)",
+       "role": "模拟量传感器",
+       "type": "传感器"
+      },
+      {
+       "name": "沟渠蓄水液位传感器",
+       "role": "模拟量传感器",
+       "type": "传感器"
+      },
+      {
+       "name": "液位模拟器(沟渠)",
+       "role": "量程 0~3000 毫米",
+       "type": "传感器"
+      },
+      {
+       "name": "灌渠闸门开度传感器",
+       "role": "模拟量传感器",
+       "type": "传感器"
+      },
+      {
+       "name": "位移模拟器(闸门)",
+       "role": "量程 0~150 毫米",
+       "type": "传感器"
+      },
+      {
+       "name": "配肥桶余量称重传感器",
+       "role": "模拟量传感器",
+       "type": "传感器"
+      },
+      {
+       "name": "拉压力模拟器(肥桶)",
+       "role": "量程 0~100000 克",
+       "type": "传感器"
+      },
+      {
+       "name": "抽水泵转速工况编码器",
+       "role": "",
+       "type": "设备"
+      },
+      {
+       "name": "旋转模拟器(水泵转速)",
+       "role": "量程 0~6000 转/分钟",
+       "type": "传感器"
+      },
+      {
+       "name": "秸秆明火监测传感器",
+       "role": "模拟量传感器",
+       "type": "传感器"
+      },
+      {
+       "name": "火焰模拟器",
+       "role": "模拟量传感器",
+       "type": "传感器"
+      },
+      {
+       "name": "阴燃烟雾监测传感器",
+       "role": "模拟量传感器",
+       "type": "传感器"
+      },
+      {
+       "name": "烟雾模拟器",
+       "role": "模拟量传感器",
+       "type": "传感器"
+      },
+      {
+       "name": "鸟群啄穗异响传感器",
+       "role": "模拟量传感器",
+       "type": "传感器"
+      },
+      {
+       "name": "声音模拟器(鸟害)",
+       "role": "模拟量传感器",
+       "type": "传感器"
+      },
+      {
+       "name": "玉米田周界红外光栅",
+       "role": "",
+       "type": "设备"
+      },
+      {
+       "name": "田头紧急停泵按钮",
+       "role": "",
+       "type": "设备"
+      },
+      {
+       "name": "泵房安防警示继电器",
+       "role": "5V 供电",
+       "type": "执行器"
+      },
+      {
+       "name": "泵灌植保执行继电器",
+       "role": "5V 供电",
+       "type": "执行器"
+      },
+      {
+       "name": "智能插座-排涝抽水泵",
+       "role": "",
+       "type": "设备"
+      },
+      {
+       "name": "智能插座-水肥注肥泵",
+       "role": "",
+       "type": "设备"
+      },
+      {
+       "name": "电源 12V 1A (5) 警示灯",
+       "role": "12V 1A",
+       "type": "电源"
+      },
+      {
+       "name": "电源 12V 1A (6) 泵房锁",
+       "role": "12V 1A",
+       "type": "电源"
+      },
+      {
+       "name": "电源 12V 1A (1) 深井泵",
+       "role": "12V 1A",
+       "type": "电源"
+      },
+      {
+       "name": "电源 12V 1A (2) 微喷阀",
+       "role": "12V 1A",
+       "type": "电源"
+      },
+      {
+       "name": "电源 12V 1A (3) 杀虫灯",
+       "role": "12V 1A",
+       "type": "电源"
+      },
+      {
+       "name": "电源 12V 1A (4) 蜂鸣器",
+       "role": "12V 1A",
+       "type": "电源"
+      },
+      {
+       "name": "机井泵房电磁锁",
+       "role": "",
+       "type": "设备"
+      },
+      {
+       "name": "高杆灾害警示灯",
+       "role": "12V 供电",
+       "type": "执行器"
+      },
+      {
+       "name": "深井主抽水泵",
+       "role": "12V 供电",
+       "type": "执行器"
+      },
+      {
+       "name": "玉米田微喷灌溉阀",
+       "role": "12V 供电",
+       "type": "执行器"
+      },
+      {
+       "name": "太阳能频振杀虫灯",
+       "role": "12V 供电",
+       "type": "执行器"
+      },
+      {
+       "name": "驱鸟火警蜂鸣器",
+       "role": "12V 供电",
+       "type": "执行器"
+      },
+      {
+       "name": "田间强排抽水泵",
+       "role": "12V 供电",
+       "type": "执行器"
+      },
+      {
+       "name": "水肥一体注肥泵",
+       "role": "12V 供电",
+       "type": "执行器"
+      }
+     ],
+     "devices_source": {
+      "count": 60,
+      "error": "",
+      "mtime": "<TS>",
+      "ok": true,
+      "raw_count": 60,
+      "source_file": "v4.0.ivms"
+     },
+     "interlock": {
+      "enabled": true,
+      "night_light_max": 1200.0,
+      "soil_moisture_max": 80.0
+     },
+     "name": "KPC 智慧农业实验台（v4.0.ivms · 0x2019 / 0x201A + 双插座）",
+     "online": 0,
+     "relays": [
+      {
+       "ack_msg": null,
+       "ack_ok": null,
+       "ack_ts": null,
+       "device": "深井主抽水泵",
+       "duration_s": null,
+       "flow_mm_per_h": 6.0,
+       "id": 1,
+       "last_msg": null,
+       "name": "深井主抽水泵（0x2019 ch1）",
+       "on": false,
+       "pending": false,
+       "plan": "water",
+       "record_count": 0,
+       "record_ts": null,
+       "remaining_s": null,
+       "since": null,
+       "token": 1,
+       "wired": true
+      },
+      {
+       "ack_msg": null,
+       "ack_ok": null,
+       "ack_ts": null,
+       "device": null,
+       "duration_s": null,
+       "flow_mm_per_h": null,
+       "id": 2,
+       "last_msg": null,
+       "name": "农药喷灌（v4.0 未接线）",
+       "on": false,
+       "pending": false,
+       "plan": null,
+       "record_count": 0,
+       "record_ts": null,
+       "remaining_s": null,
+       "since": null,
+       "token": 1,
+       "wired": false
+      },
+      {
+       "ack_msg": null,
+       "ack_ok": null,
+       "ack_ts": null,
+       "device": null,
+       "duration_s": null,
+       "flow_mm_per_h": null,
+       "id": 3,
+       "last_msg": null,
+       "name": "杀虫灯（旧器件，未接线）",
+       "on": false,
+       "pending": false,
+       "plan": null,
+       "record_count": 0,
+       "record_ts": null,
+       "remaining_s": null,
+       "since": null,
+       "token": 1,
+       "wired": false
+      },
+      {
+       "ack_msg": null,
+       "ack_ok": null,
+       "ack_ts": null,
+       "device": null,
+       "duration_s": null,
+       "flow_mm_per_h": null,
+       "id": 4,
+       "last_msg": null,
+       "name": "照明灯（旧器件，未接线）",
+       "on": false,
+       "pending": false,
+       "plan": null,
+       "record_count": 0,
+       "record_ts": null,
+       "remaining_s": null,
+       "since": null,
+       "token": 1,
+       "wired": false
+      },
+      {
+       "ack_msg": null,
+       "ack_ok": null,
+       "ack_ts": null,
+       "device": null,
+       "duration_s": null,
+       "flow_mm_per_h": null,
+       "id": 5,
+       "last_msg": null,
+       "name": "备用 05",
+       "on": false,
+       "pending": false,
+       "plan": null,
+       "record_count": 0,
+       "record_ts": null,
+       "remaining_s": null,
+       "since": null,
+       "token": null,
+       "wired": false
+      },
+      {
+       "ack_msg": null,
+       "ack_ok": null,
+       "ack_ts": null,
+       "device": null,
+       "duration_s": null,
+       "flow_mm_per_h": null,
+       "id": 6,
+       "last_msg": null,
+       "name": "备用 06",
+       "on": false,
+       "pending": false,
+       "plan": null,
+       "record_count": 0,
+       "record_ts": null,
+       "remaining_s": null,
+       "since": null,
+       "token": null,
+       "wired": false
+      },
+      {
+       "ack_msg": null,
+       "ack_ok": null,
+       "ack_ts": null,
+       "device": null,
+       "duration_s": null,
+       "flow_mm_per_h": null,
+       "id": 7,
+       "last_msg": null,
+       "name": "备用 07",
+       "on": false,
+       "pending": false,
+       "plan": null,
+       "record_count": 0,
+       "record_ts": null,
+       "remaining_s": null,
+       "since": null,
+       "token": null,
+       "wired": false
+      },
+      {
+       "ack_msg": null,
+       "ack_ok": null,
+       "ack_ts": null,
+       "device": null,
+       "duration_s": null,
+       "flow_mm_per_h": null,
+       "id": 8,
+       "last_msg": null,
+       "name": "备用 08",
+       "on": false,
+       "pending": false,
+       "plan": null,
+       "record_count": 0,
+       "record_ts": null,
+       "remaining_s": null,
+       "since": null,
+       "token": null,
+       "wired": false
+      },
+      {
+       "ack_msg": null,
+       "ack_ok": null,
+       "ack_ts": null,
+       "device": "玉米喷灌",
+       "duration_s": null,
+       "flow_mm_per_h": null,
+       "id": 9,
+       "last_msg": null,
+       "name": "玉米喷灌（核心继电器 ch2）",
+       "on": false,
+       "pending": false,
+       "plan": null,
+       "record_count": 0,
+       "record_ts": null,
+       "remaining_s": null,
+       "since": null,
+       "token": 1,
+       "wired": true
+      },
+      {
+       "ack_msg": null,
+       "ack_ok": null,
+       "ack_ts": null,
+       "device": "太阳能杀虫灯",
+       "duration_s": null,
+       "flow_mm_per_h": null,
+       "id": 10,
+       "last_msg": null,
+       "name": "太阳能杀虫灯（核心继电器 ch3）",
+       "on": false,
+       "pending": false,
+       "plan": "lamp2",
+       "record_count": 0,
+       "record_ts": null,
+       "remaining_s": null,
+       "since": null,
+       "token": 1,
+       "wired": true
+      },
+      {
+       "ack_msg": null,
+       "ack_ok": null,
+       "ack_ts": null,
+       "device": "次声波驱鸟火警蜂鸣器",
+       "duration_s": null,
+       "flow_mm_per_h": null,
+       "id": 11,
+       "last_msg": null,
+       "name": "次声波驱鸟火警蜂鸣器（核心继电器 ch4）",
+       "on": false,
+       "pending": false,
+       "plan": null,
+       "record_count": 0,
+       "record_ts": null,
+       "remaining_s": null,
+       "since": null,
+       "token": 1,
+       "wired": true
+      },
+      {
+       "ack_msg": null,
+       "ack_ok": null,
+       "ack_ts": null,
+       "device": "高杆灾害警示灯",
+       "duration_s": null,
+       "flow_mm_per_h": null,
+       "id": 12,
+       "last_msg": null,
+       "name": "高杆灾害警示灯（高杆继电器 ch1）",
+       "on": false,
+       "pending": false,
+       "plan": null,
+       "record_count": 0,
+       "record_ts": null,
+       "remaining_s": null,
+       "since": null,
+       "token": 1,
+       "wired": true
+      },
+      {
+       "ack_msg": null,
+       "ack_ok": null,
+       "ack_ts": null,
+       "device": "机井首部电磁锁",
+       "duration_s": null,
+       "flow_mm_per_h": null,
+       "id": 13,
+       "last_msg": null,
+       "name": "机井首部电磁锁（高杆继电器 ch2）",
+       "on": false,
+       "pending": false,
+       "plan": null,
+       "record_count": 0,
+       "record_ts": null,
+       "remaining_s": null,
+       "since": null,
+       "token": 1,
+       "wired": true
+      },
+      {
+       "ack_msg": null,
+       "ack_ok": null,
+       "ack_ts": null,
+       "device": "排涝强排泵口",
+       "duration_s": null,
+       "flow_mm_per_h": null,
+       "id": 14,
+       "last_msg": null,
+       "name": "排涝强排泵口（智能插座 802E）",
+       "on": false,
+       "pending": false,
+       "plan": null,
+       "record_count": 0,
+       "record_ts": null,
+       "remaining_s": null,
+       "since": null,
+       "token": 1,
+       "wired": true
+      },
+      {
+       "ack_msg": null,
+       "ack_ok": null,
+       "ack_ts": null,
+       "device": "水肥滴灌喷头",
+       "duration_s": null,
+       "flow_mm_per_h": null,
+       "id": 15,
+       "last_msg": null,
+       "name": "水肥滴灌喷头（智能插座 802F）",
+       "on": false,
+       "pending": false,
+       "plan": null,
+       "record_count": 0,
+       "record_ts": null,
+       "remaining_s": null,
+       "since": null,
+       "token": 1,
+       "wired": true
+      }
+     ]
+    },
+    "plot": {
+     "area_mu": 1.0,
+     "crop": "玉米",
+     "crops": {
+      "小麦": [
+       "苗期",
+       "返青期",
+       "拔节期",
+       "抽穗扬花期",
+       "灌浆期",
+       "成熟期"
+      ],
+      "玉米": [
+       "幼苗期",
+       "拔节期",
+       "抽雄期",
+       "灌浆期",
+       "成熟期"
+      ]
+     },
+     "growth_stage": "抽雄期",
+     "name": "试验田 A1",
+     "soil_range": [
+      65,
+      85
+     ]
+    },
+    "protocol": null,
+    "safety": {
+     "last_spray": null,
+     "min_interval_h": 48,
+     "spray_count": 0,
+     "spray_max": 3
+    },
+    "security": {
+     "dpapi": true,
+     "dpapi_msg": "",
+     "encrypt_secrets": true,
+     "plaintext_paths": [],
+     "unreadable": [],
+     "warn_plaintext": false
+    },
+    "sense_ok": true,
+    "sense_why": "",
+    "simulator": {
+     "running": false
+    },
+    "stale_limit_s": 120.0,
+    "train": {
+     "best_pt": null,
+     "data_yaml": null,
+     "epoch": 0,
+     "epochs": 0,
+     "imgsz": null,
+     "msg": "尚未开始训练",
+     "status": "idle"
+    },
+    "triage": {
+     "counts": {
+      "disease": 0,
+      "other": 0,
+      "pest": 3,
+      "total": 3.0
+     },
+     "disease": {
+      "area_pct": 0.0,
+      "classes": {},
+      "count": 0,
+      "grade": 0,
+      "label": "0级 健康"
+     },
+     "other": {
+      "area_pct": 0.0,
+      "classes": {},
+      "count": 0
+     },
+     "overall": {
+      "grade": 1,
+      "label": "1级 轻度发生"
+     },
+     "pest": {
+      "area_pct": 0.0,
+      "classes": {
+       "Corn Earworms": 3
+      },
+      "count": 3,
+      "grade": 1,
+      "label": "1级 轻度发生"
+     },
+     "routes": [
+      "虫害通道 1级 轻度发生：优先物理诱杀（杀虫灯/黄板），免化学农药"
+     ]
+    },
+    "ts": "<TS>",
+    "vision": {
+     "conf": 0.7,
+     "imgsz": 960,
+     "iou": 0.45
+    },
+    "vision_hold_s": 179,
+    "weather": {
+     "city": "川汇",
+     "enabled": true,
+     "msg": "还没取到天气数据：请检查网络后刷新",
+     "ok": false,
+     "updated_at": "<TS>"
+    }
+   },
+   "status": 200
+  },
+  "GET /api/timeline [normal]": {
+   "ctype": "application/json",
+   "json_sig": [
+    "items[].detail:str",
+    "items[].group:str",
+    "items[].meta.best:str",
+    "items[].meta.confidence:str",
+    "items[].meta.net:float",
+    "items[].ok:bool",
+    "items[].stage:str",
+    "items[].status:str",
+    "items[].title:str",
+    "items[].ts:str",
+    "ok:bool"
+   ],
+   "status": 200
+  },
+  "GET /api/weather [normal]": {
+   "ctype": "application/json",
+   "json_shape": {
+    "age_s": "<NUM>",
+    "city": "<STR>",
+    "city_code": "<STR>",
+    "daily_rain_estimated": true,
+    "days": [
+     {
+      "date": "<STR>",
+      "high": "<NUM>",
+      "low": "<NUM>",
+      "rain_est": false,
+      "rain_mm": "<NUM>",
+      "type": "<STR>",
+      "week": "<STR>",
+      "wind": "<STR>"
+     },
+     {
+      "date": "<STR>",
+      "high": "<NUM>",
+      "low": "<NUM>",
+      "rain_est": false,
+      "rain_mm": "<NUM>",
+      "type": "<STR>",
+      "week": "<STR>",
+      "wind": "<STR>"
+     },
+     {
+      "date": "<STR>",
+      "high": "<NUM>",
+      "low": "<NUM>",
+      "rain_est": false,
+      "rain_mm": "<NUM>",
+      "type": "<STR>",
+      "week": "<STR>",
+      "wind": "<STR>"
+     },
+     {
+      "date": "<STR>",
+      "high": "<NUM>",
+      "low": "<NUM>",
+      "rain_est": true,
+      "rain_mm": "<NUM>",
+      "type": "<STR>",
+      "week": "<STR>",
+      "wind": "<STR>"
+     },
+     {
+      "date": "<STR>",
+      "high": "<NUM>",
+      "low": "<NUM>",
+      "rain_est": true,
+      "rain_mm": "<NUM>",
+      "type": "<STR>",
+      "week": "<STR>",
+      "wind": "<STR>"
+     },
+     {
+      "date": "<STR>",
+      "high": "<NUM>",
+      "low": "<NUM>",
+      "rain_est": true,
+      "rain_mm": "<NUM>",
+      "type": "<STR>",
+      "week": "<STR>",
+      "wind": "<STR>"
+     },
+     {
+      "date": "<STR>",
+      "high": "<NUM>",
+      "low": "<NUM>",
+      "rain_est": true,
+      "rain_mm": "<NUM>",
+      "type": "<STR>",
+      "week": "<STR>",
+      "wind": "<STR>"
+     }
+    ],
+    "fetched_at": "<STR>",
+    "fetched_ts": "<NUM>",
+    "msg": "<STR>",
+    "notes": [
+     "<STR>"
+    ],
+    "now": {
+     "aqi": "<NUM>",
+     "humidity": "<NUM>",
+     "obs_time": "<STR>",
+     "rain": "<NUM>",
+     "rain_24h": "<NUM>",
+     "temp": "<NUM>",
+     "weather": "<STR>",
+     "wind": "<STR>"
+    },
+    "ok": true,
+    "parent_city": "<STR>",
+    "province": "<STR>",
+    "rain_24h": "<NUM>",
+    "rain_48h": "<NUM>",
+    "rain_6h": "<NUM>",
+    "rain_72h": "<NUM>",
+    "rain_estimated": false,
+    "rain_location": "<STR>",
+    "sources": {
+     "daily": "<STR>",
+     "now": "<STR>",
+     "rain": "<STR>"
+    },
+    "stale": false
+   },
+   "status": 200
+  },
+  "GET /api/weather/cities [normal]": {
+   "ctype": "application/json",
+   "json_shape": {
+    "current": {
+     "city": "<STR>",
+     "city_code": "<STR>",
+     "enabled": true,
+     "parent_city": "<STR>",
+     "pinyin": "<STR>",
+     "province": "<STR>"
+    },
+    "groups": [
+     {
+      "group": "<STR>",
+      "items": [
+       {
+        "code": "<STR>",
+        "districts": [
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         }
+        ],
+        "name": "<STR>",
+        "pinyin": "<STR>",
+        "province": "<STR>"
+       },
+       {
+        "code": "<STR>",
+        "districts": [
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         }
+        ],
+        "name": "<STR>",
+        "pinyin": "<STR>",
+        "province": "<STR>"
+       },
+       {
+        "code": "<STR>",
+        "districts": [
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         }
+        ],
+        "name": "<STR>",
+        "pinyin": "<STR>",
+        "province": "<STR>"
+       },
+       {
+        "code": "<STR>",
+        "districts": [
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         }
+        ],
+        "name": "<STR>",
+        "pinyin": "<STR>",
+        "province": "<STR>"
+       },
+       {
+        "code": "<STR>",
+        "districts": [
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         }
+        ],
+        "name": "<STR>",
+        "pinyin": "<STR>",
+        "province": "<STR>"
+       },
+       {
+        "code": "<STR>",
+        "districts": [
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         }
+        ],
+        "name": "<STR>",
+        "pinyin": "<STR>",
+        "province": "<STR>"
+       },
+       {
+        "code": "<STR>",
+        "districts": [
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         }
+        ],
+        "name": "<STR>",
+        "pinyin": "<STR>",
+        "province": "<STR>"
+       },
+       {
+        "code": "<STR>",
+        "districts": [
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         }
+        ],
+        "name": "<STR>",
+        "pinyin": "<STR>",
+        "province": "<STR>"
+       },
+       {
+        "code": "<STR>",
+        "districts": [
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         }
+        ],
+        "name": "<STR>",
+        "pinyin": "<STR>",
+        "province": "<STR>"
+       },
+       {
+        "code": "<STR>",
+        "districts": [
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         }
+        ],
+        "name": "<STR>",
+        "pinyin": "<STR>",
+        "province": "<STR>"
+       },
+       {
+        "code": "<STR>",
+        "districts": [
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         }
+        ],
+        "name": "<STR>",
+        "pinyin": "<STR>",
+        "province": "<STR>"
+       },
+       {
+        "code": "<STR>",
+        "districts": [
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         }
+        ],
+        "name": "<STR>",
+        "pinyin": "<STR>",
+        "province": "<STR>"
+       },
+       {
+        "code": "<STR>",
+        "districts": [
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         }
+        ],
+        "name": "<STR>",
+        "pinyin": "<STR>",
+        "province": "<STR>"
+       },
+       {
+        "code": "<STR>",
+        "districts": [
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         }
+        ],
+        "name": "<STR>",
+        "pinyin": "<STR>",
+        "province": "<STR>"
+       },
+       {
+        "code": "<STR>",
+        "districts": [
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         }
+        ],
+        "name": "<STR>",
+        "pinyin": "<STR>",
+        "province": "<STR>"
+       },
+       {
+        "code": "<STR>",
+        "districts": [
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         }
+        ],
+        "name": "<STR>",
+        "pinyin": "<STR>",
+        "province": "<STR>"
+       },
+       {
+        "code": "<STR>",
+        "districts": [
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         },
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         }
+        ],
+        "name": "<STR>",
+        "pinyin": "<STR>",
+        "province": "<STR>"
+       },
+       {
+        "code": "<STR>",
+        "districts": [
+         {
+          "code": "<STR>",
+          "name": "<STR>"
+         }
+        ],
+        "name": "<STR>",
+        "pinyin": "<STR>",
+        "province": "<STR>"
+       }
+      ]
+     },
+     {
+      "group": "<STR>",
+      "items": [
+       {
+        "code": "<STR>",
+        "name": "<STR>",
+        "pinyin": "<STR>",
+        "province": "<STR>"
+       },
+       {
+        "code": "<STR>",
+        "name": "<STR>",
+        "pinyin": "<STR>",
+        "province": "<STR>"
+       },
+       {
+        "code": "<STR>",
+        "name": "<STR>",
+        "pinyin": "<STR>",
+        "province": "<STR>"
+       },
+       {
+        "code": "<STR>",
+        "name": "<STR>",
+        "pinyin": "<STR>",
+        "province": "<STR>"
+       },
+       {
+        "code": "<STR>",
+        "name": "<STR>",
+        "pinyin": "<STR>",
+        "province": "<STR>"
+       },
+       {
+        "code": "<STR>",
+        "name": "<STR>",
+        "pinyin": "<STR>",
+        "province": "<STR>"
+       },
+       {
+        "code": "<STR>",
+        "name": "<STR>",
+        "pinyin": "<STR>",
+        "province": "<STR>"
+       },
+       {
+        "code": "<STR>",
+        "name": "<STR>",
+        "pinyin": "<STR>",
+        "province": "<STR>"
+       },
+       {
+        "code": "<STR>",
+        "name": "<STR>",
+        "pinyin": "<STR>",
+        "province": "<STR>"
+       },
+       {
+        "code": "<STR>",
+        "name": "<STR>",
+        "pinyin": "<STR>",
+        "province": "<STR>"
+       },
+       {
+        "code": "<STR>",
+        "name": "<STR>",
+        "pinyin": "<STR>",
+        "province": "<STR>"
+       },
+       {
+        "code": "<STR>",
+        "name": "<STR>",
+        "pinyin": "<STR>",
+        "province": "<STR>"
+       },
+       {
+        "code": "<STR>",
+        "name": "<STR>",
+        "pinyin": "<STR>",
+        "province": "<STR>"
+       },
+       {
+        "code": "<STR>",
+        "name": "<STR>",
+        "pinyin": "<STR>",
+        "province": "<STR>"
+       },
+       {
+        "code": "<STR>",
+        "name": "<STR>",
+        "pinyin": "<STR>",
+        "province": "<STR>"
+       },
+       {
+        "code": "<STR>",
+        "name": "<STR>",
+        "pinyin": "<STR>",
+        "province": "<STR>"
+       },
+       {
+        "code": "<STR>",
+        "name": "<STR>",
+        "pinyin": "<STR>",
+        "province": "<STR>"
+       },
+       {
+        "code": "<STR>",
+        "name": "<STR>",
+        "pinyin": "<STR>",
+        "province": "<STR>"
+       },
+       {
+        "code": "<STR>",
+        "name": "<STR>",
+        "pinyin": "<STR>",
+        "province": "<STR>"
+       },
+       {
+        "code": "<STR>",
+        "name": "<STR>",
+        "pinyin": "<STR>",
+        "province": "<STR>"
+       },
+       {
+        "code": "<STR>",
+        "name": "<STR>",
+        "pinyin": "<STR>",
+        "province": "<STR>"
+       },
+       {
+        "code": "<STR>",
+        "name": "<STR>",
+        "pinyin": "<STR>",
+        "province": "<STR>"
+       },
+       {
+        "code": "<STR>",
+        "name": "<STR>",
+        "pinyin": "<STR>",
+        "province": "<STR>"
+       },
+       {
+        "code": "<STR>",
+        "name": "<STR>",
+        "pinyin": "<STR>",
+        "province": "<STR>"
+       },
+       {
+        "code": "<STR>",
+        "name": "<STR>",
+        "pinyin": "<STR>",
+        "province": "<STR>"
+       },
+       {
+        "code": "<STR>",
+        "name": "<STR>",
+        "pinyin": "<STR>",
+        "province": "<STR>"
+       },
+       {
+        "code": "<STR>",
+        "name": "<STR>",
+        "pinyin": "<STR>",
+        "province": "<STR>"
+       },
+       {
+        "code": "<STR>",
+        "name": "<STR>",
+        "pinyin": "<STR>",
+        "province": "<STR>"
+       },
+       {
+        "code": "<STR>",
+        "name": "<STR>",
+        "pinyin": "<STR>",
+        "province": "<STR>"
+       },
+       {
+        "code": "<STR>",
+        "name": "<STR>",
+        "pinyin": "<STR>",
+        "province": "<STR>"
+       }
+      ]
+     }
+    ],
+    "ok": true
+   },
+   "status": 200
+  },
+  "GET /app [normal]": {
+   "ctype": "application/json",
+   "json": {
+    "msg": "未找到前端构建产物（先在前端目录 npm run build）",
+    "ok": false
+   },
+   "status": 404
+  },
+  "GET /app/<path:path> [normal]": {
+   "ctype": "application/json",
+   "json": {
+    "msg": "未找到前端构建产物（先在前端目录 npm run build）",
+    "ok": false
+   },
+   "status": 404
+  },
+  "GET /console [normal]": {
+   "ctype": "text/html",
+   "len": 9424,
+   "sha": "674ccfd65b34f99e6712b5d0f350e4defe2ccf2b2a010cb9eaeb66308b1ef646",
+   "status": 200,
+   "text": "<!doctype html>\r\n<html lang=\"zh-CN\">\r\n<head>\r\n<meta charset=\"utf-8\">\r\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\r\n<title>禾眸智鉴 · 监控大屏</title>\r\n<link rel=\"stylesheet\" href=\"/console/console.css\">\r\n</head>\r\n<body>\r\n\r\n<!-- ============ 顶栏 ============ -->\r\n<header class=\"topbar\">\r\n  <div class=\"brand\">\r\n    <div class=\"mark\">禾</div>\r\n    <div>\r\n      <b>禾眸智鉴</b>\r\n      <span>多源感知 · 智能决策大屏</span>\r\n    </div>\r\n  </div>\r\n\r\n  <nav class=\"nav\">\r\n    <button class=\"nav-it on\" data-page=\"overview\">实时监控</button>\r\n    <button class=\"nav-it\" data-page=\"alarms\">告警中心<span class=\"nav-badge\" id=\"alarmBadge\" hidden>0</span></button>\r\n    <button class=\"nav-it\" data-page=\"devices\">设备管理</button>\r\n  </nav>\r\n\r\n  <div class=\"top-status\">\r\n    <span class=\"chip\" id=\"chipMqtt\"><i class=\"dot\"></i>MQTT</span>\r\n    <span class=\"chip\" id=\"chipCam\"><i class=\"dot\"></i>摄像头</span>\r\n    <span class=\"chip\" id=\"chipData\"><i class=\"dot\"></i>数据 <b id=\"dataAge\">--</b></span>\r\n    <span class=\"clock mono\" id=\"clock\">--:--:--</span>\r\n    <a class=\"chip link\" href=\"/总览-单页版.html\" title=\"返回一屏总览\">一屏总览 ↗</a>\r\n  </div>\r\n</header>\r\n\r\n<!-- ============ 页 1：监控大屏 ============ -->\r\n<main class=\"page on\" id=\"page-overview\">\r\n\r\n  <!-- KPI 带 -->\r\n  <section class=\"kpi-row\">\r\n    <div class=\"kpi\" id=\"kpiDev\">\r\n      <div class=\"k-ic ic-blue\">▣</div>\r\n      <div><div class=\"k-label\">接入设备</div><div class=\"k-value num\" id=\"kDevTotal\">--</div>\r\n        <div class=\"k-sub\" id=\"kDevSub\">摄像头 ×1 · 执行器 -- 路</div></div>\r\n      <canvas class=\"spark\" width=\"120\" height=\"34\"></canvas>\r\n    </div>\r\n    <div class=\"kpi\" id=\"kpiOnline\">\r\n      <div class=\"k-ic ic-green\">◉</div>\r\n      <div><div class=\"k-label\">在线设备</div><div class=\"k-value num ok\" id=\"kDevOnline\">--</div>\r\n        <div class=\"k-sub\" id=\"kDevOnlineSub\">--</div></div>\r\n      <canvas class=\"spark\" width=\"120\" height=\"34\"></canvas>\r\n    </div>\r\n    <div class=\"kpi\" id=\"kpiAlarm\">\r\n      <div class=\"k-ic ic-red\">!</div>\r\n      <div><div class=\"k-label\""
+  },
+  "GET /console/<path:path> [normal]": {
+   "ctype": "text/html",
+   "len": 9424,
+   "sha": "674ccfd65b34f99e6712b5d0f350e4defe2ccf2b2a010cb9eaeb66308b1ef646",
+   "status": 200,
+   "text": "<!doctype html>\r\n<html lang=\"zh-CN\">\r\n<head>\r\n<meta charset=\"utf-8\">\r\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\r\n<title>禾眸智鉴 · 监控大屏</title>\r\n<link rel=\"stylesheet\" href=\"/console/console.css\">\r\n</head>\r\n<body>\r\n\r\n<!-- ============ 顶栏 ============ -->\r\n<header class=\"topbar\">\r\n  <div class=\"brand\">\r\n    <div class=\"mark\">禾</div>\r\n    <div>\r\n      <b>禾眸智鉴</b>\r\n      <span>多源感知 · 智能决策大屏</span>\r\n    </div>\r\n  </div>\r\n\r\n  <nav class=\"nav\">\r\n    <button class=\"nav-it on\" data-page=\"overview\">实时监控</button>\r\n    <button class=\"nav-it\" data-page=\"alarms\">告警中心<span class=\"nav-badge\" id=\"alarmBadge\" hidden>0</span></button>\r\n    <button class=\"nav-it\" data-page=\"devices\">设备管理</button>\r\n  </nav>\r\n\r\n  <div class=\"top-status\">\r\n    <span class=\"chip\" id=\"chipMqtt\"><i class=\"dot\"></i>MQTT</span>\r\n    <span class=\"chip\" id=\"chipCam\"><i class=\"dot\"></i>摄像头</span>\r\n    <span class=\"chip\" id=\"chipData\"><i class=\"dot\"></i>数据 <b id=\"dataAge\">--</b></span>\r\n    <span class=\"clock mono\" id=\"clock\">--:--:--</span>\r\n    <a class=\"chip link\" href=\"/总览-单页版.html\" title=\"返回一屏总览\">一屏总览 ↗</a>\r\n  </div>\r\n</header>\r\n\r\n<!-- ============ 页 1：监控大屏 ============ -->\r\n<main class=\"page on\" id=\"page-overview\">\r\n\r\n  <!-- KPI 带 -->\r\n  <section class=\"kpi-row\">\r\n    <div class=\"kpi\" id=\"kpiDev\">\r\n      <div class=\"k-ic ic-blue\">▣</div>\r\n      <div><div class=\"k-label\">接入设备</div><div class=\"k-value num\" id=\"kDevTotal\">--</div>\r\n        <div class=\"k-sub\" id=\"kDevSub\">摄像头 ×1 · 执行器 -- 路</div></div>\r\n      <canvas class=\"spark\" width=\"120\" height=\"34\"></canvas>\r\n    </div>\r\n    <div class=\"kpi\" id=\"kpiOnline\">\r\n      <div class=\"k-ic ic-green\">◉</div>\r\n      <div><div class=\"k-label\">在线设备</div><div class=\"k-value num ok\" id=\"kDevOnline\">--</div>\r\n        <div class=\"k-sub\" id=\"kDevOnlineSub\">--</div></div>\r\n      <canvas class=\"spark\" width=\"120\" height=\"34\"></canvas>\r\n    </div>\r\n    <div class=\"kpi\" id=\"kpiAlarm\">\r\n      <div class=\"k-ic ic-red\">!</div>\r\n      <div><div class=\"k-label\""
+  },
+  "GET /legacy [normal]": {
+   "ctype": "text/html",
+   "len": 55475,
+   "sha": "da8e78127f38f2224d1f34fe61ff3036e2f25f58e6378789ebed3f5c52395b9d",
+   "status": 200,
+   "text": "<!DOCTYPE html>\n<html lang=\"zh-CN\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n<title>禾眸智鉴 · 一屏总览（单页版）</title>\n<!--\n  禾眸智鉴 · 四段式单页总览\n  设计继承：frontend/src/styles/theme.css（暖土墨色 + 叶绿 #a3c06b，无光晕无玻璃）\n  数据策略：先渲染内置快照 → 再尝试 /api/state 覆盖（后端没起/断网也永远不白屏）\n  依赖：0（不引 Tailwind CDN、不引 ECharts，图表用内联 SVG 手绘）\n-->\n<link rel=\"stylesheet\" href=\"css/app.css\">\n</head>\n<body>\n<div class=\"shell\">\n\n<!-- 侧边栏：经营分析 / 生长监测 / 后台管理；监控三项不设导航，主界面照常展示 -->\n<aside class=\"sidebar\">\n  <div class=\"sb-brand\">\n    <div class=\"brand-mark\">禾</div>\n    <div><b>禾眸智鉴</b><span>多源感知 · 智能决策</span></div>\n  </div>\n  <nav class=\"sb-nav\">\n    <div class=\"sb-group\">经营分析</div>\n    <a class=\"sb-item\" data-view=\"harvest\" title=\"收益评估\"><i><svg viewBox=\"0 0 24 24\"><path d=\"M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10Z\"/><path d=\"M2 21c0-3 1.9-5.4 5.1-6C9.5 14.5 12 13 13 12\"/></svg></i><span>收益评估</span></a>\n    <div class=\"sb-group\">生长监测</div>\n    <a class=\"sb-item\" data-view=\"gdd\" title=\"玉米有效积温 · 生育期判定\"><i><svg viewBox=\"0 0 24 24\"><path d=\"M14 4v10.5a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z\"/></svg></i><span>有效积温</span></a>\n    <a class=\"sb-item\" data-view=\"weather\" title=\"天气与作业窗口\"><i><svg viewBox=\"0 0 24 24\"><path d=\"M17.5 19H9a7 7 0 1 1 6.7-9h1.8a4.5 4.5 0 1 1 0 9Z\"/></svg></i><span>天气与作业</span></a>\n    <div class=\"sb-group\">后台管理</div>\n    <a class=\"sb-item muted\" data-view=\"trace\" title=\"数据留痕\"><i><svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/></svg></i><span>数据留痕</span></a>\n    <a class=\"sb-item muted\" data-view=\"settings\" title=\"系统设置\"><i><svg viewBox=\"0 0 24 24\"><line x1=\"21\" x2=\"14\" y1=\"4\" y2=\"4\"/><line x1=\"10\" x2=\"3\" y1=\"4\" y2=\"4\"/><line x1=\"21\" x2=\"12\" y1=\"12\" y2=\"12\"/><line x1=\"8\" x2=\"3\" y1=\"12\" y2=\"12\"/><line x1=\"21\" x2=\"16\" y1=\"20\" y2=\"20\"/><line x1=\"12\" x2=\"3\" y1=\"20\" y2=\"20\"/><line x1=\"14\" x2=\"14\" y1=\"2\" y2=\"6\"/><line x1=\"8\" x2=\"8\" y1=\"10\" y2=\"14\"/><line x1=\"16\" x2=\"16\" y1=\"18\" y2=\"22\"/></svg></i><span>"
+  },
+  "GET /login [normal]": {
+   "ctype": "text/html",
+   "len": 6866,
+   "sha": "b3ce0758ef3cb725a43fc1d52bbc752c2108e885375d8016a8d896b1912cb638",
+   "status": 200,
+   "text": "<!DOCTYPE html>\r\n<html lang=\"zh-CN\">\r\n<head>\r\n<meta charset=\"utf-8\" />\r\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\r\n<title>禾眸智鉴 · 操作员登录</title>\r\n<style>\r\n  :root {\r\n    --serif: \"Songti SC\", \"SimSun\", Georgia, serif;\r\n    --sans: \"PingFang SC\", \"Microsoft YaHei\", \"Segoe UI\", Helvetica, sans-serif;\r\n    --mono: \"JetBrains Mono\", Consolas, \"Courier New\", monospace;\r\n    --bg: #121410;\r\n    --line: rgba(255, 255, 255, 0.10);\r\n    --fg: #f4f4f5;\r\n    --fg-2: #a1a1aa;\r\n    --fg-3: #71717a;\r\n    --cy: #a3c06b;\r\n    --ok: #8fb95e;\r\n    --bad: #e07a5f;\r\n  }\r\n  * { box-sizing: border-box; }\r\n  html, body { height: 100%; margin: 0; }\r\n  body {\r\n    display: flex;\r\n    align-items: center;\r\n    justify-content: center;\r\n    padding: 24px;\r\n    background: var(--bg);\r\n    color: var(--fg);\r\n    font-family: var(--sans);\r\n    font-size: 14px;\r\n    line-height: 1.7;\r\n  }\r\n  .login-card {\r\n    width: 100%;\r\n    max-width: 380px;\r\n    padding: 32px 28px 24px;\r\n    border: 1px solid var(--line);\r\n    border-radius: 16px;\r\n    background: #181b14;\r\n    box-shadow: 0 18px 44px -34px rgba(0, 0, 0, 0.9);\r\n  }\r\n  .brand {\r\n    display: flex;\r\n    align-items: baseline;\r\n    gap: 10px;\r\n    margin-bottom: 4px;\r\n  }\r\n  .brand h1 {\r\n    margin: 0;\r\n    font-family: var(--serif);\r\n    font-size: 22px;\r\n    font-weight: 600;\r\n    letter-spacing: 0.02em;\r\n  }\r\n  .brand span {\r\n    font-family: var(--mono);\r\n    font-size: 11px;\r\n    color: var(--fg-3);\r\n    letter-spacing: 0.02em;\r\n  }\r\n  .sub {\r\n    margin: 0 0 24px;\r\n    font-size: 12.5px;\r\n    color: var(--fg-2);\r\n  }\r\n  label {\r\n    display: block;\r\n    margin-bottom: 8px;\r\n    font-size: 12px;\r\n    color: var(--fg-3);\r\n    letter-spacing: 0.04em;\r\n  }\r\n  input[type=\"password\"] {\r\n    width: 100%;\r\n    padding: 11px 12px;\r\n    border: 1px solid var(--line);\r\n    border-radius: 8px;\r\n    background: rgba(255, 255, 255, 0.035);\r\n    color: var(--fg);\r\n    font-family: var(--sans);\r\n    font-size: 15px;\r\n    letter"
+  },
+  "POST /api/advice/push [badjson]": {
+   "ctype": "application/json",
+   "json": {
+    "msg": "暂无建议",
+    "ok": false
+   },
+   "status": 400
+  },
+  "POST /api/advice/push [normal]": {
+   "ctype": "application/json",
+   "json": {
+    "msg": "暂无建议",
+    "ok": false
+   },
+   "status": 400
+  },
+  "POST /api/ai/analyze [badjson]": {
+   "ctype": "application/json",
+   "json": {
+    "msg": "请输入提示词",
+    "ok": false
+   },
+   "status": 400
+  },
+  "POST /api/ai/analyze [normal]": {
+   "ctype": "application/json",
+   "json": {
+    "msg": "请输入提示词",
+    "ok": false
+   },
+   "status": 400
+  },
+  "POST /api/ai/config [badjson]": {
+   "ctype": "application/json",
+   "json": {
+    "ai": {
+     "llm": {
+      "allow_local": false,
+      "api_key": "",
+      "base_url": "https://api.deepseek.com/v1",
+      "has_key": false,
+      "max_tokens": 2048,
+      "model": "deepseek-chat",
+      "ready": false,
+      "temperature": 0.4,
+      "timeout_s": 90
+     }
+    },
+    "msg": "大模型配置已保存（接口地址或 API Key 不全，尚未就绪）",
+    "ok": true
+   },
+   "status": 200
+  },
+  "POST /api/ai/config [normal]": {
+   "ctype": "application/json",
+   "json": {
+    "ai": {
+     "llm": {
+      "allow_local": false,
+      "api_key": "",
+      "base_url": "https://api.deepseek.com/v1",
+      "has_key": false,
+      "max_tokens": 2048,
+      "model": "deepseek-chat",
+      "ready": false,
+      "temperature": 0.4,
+      "timeout_s": 90
+     }
+    },
+    "msg": "大模型配置已保存（接口地址或 API Key 不全，尚未就绪）",
+    "ok": true
+   },
+   "status": 200
+  },
+  "POST /api/ai/decide [badjson]": {
+   "ctype": "application/json",
+   "json": {
+    "code": "BAD_DECISION",
+    "msg": "decision 只能是 adopt（采纳）或 reject（不采纳）",
+    "ok": false
+   },
+   "status": 400
+  },
+  "POST /api/ai/decide [normal]": {
+   "ctype": "application/json",
+   "json": {
+    "code": "BAD_DECISION",
+    "msg": "decision 只能是 adopt（采纳）或 reject（不采纳）",
+    "ok": false
+   },
+   "status": 400
+  },
+  "POST /api/ai/execute [badjson]": {
+   "ctype": "application/json",
+   "json": {
+    "msg": "没有可下发的处方",
+    "ok": false
+   },
+   "status": 400
+  },
+  "POST /api/ai/execute [normal]": {
+   "ctype": "application/json",
+   "json": {
+    "msg": "没有可下发的处方",
+    "ok": false
+   },
+   "status": 400
+  },
+  "POST /api/ai/harvest/estimate [badjson]": {
+   "ctype": "application/json",
+   "json": {
+    "msg": "大模型接口未就绪：请在「AI 智能分析 → 大模型设置」确认接口地址与 API Key",
+    "ok": false
+   },
+   "status": 400
+  },
+  "POST /api/ai/harvest/estimate [normal]": {
+   "ctype": "application/json",
+   "json": {
+    "msg": "大模型接口未就绪：请在「AI 智能分析 → 大模型设置」确认接口地址与 API Key",
+    "ok": false
+   },
+   "status": 400
+  },
+  "POST /api/ai/market [badjson]": {
+   "ctype": "application/json",
+   "json": {
+    "api_note": "",
+    "msg": "未配置大模型接口：请在「AI 智能分析 → 大模型设置」填写接口地址与 API Key",
+    "ok": false
+   },
+   "status": 502
+  },
+  "POST /api/ai/market [normal]": {
+   "ctype": "application/json",
+   "json": {
+    "api_note": "",
+    "msg": "未配置大模型接口：请在「AI 智能分析 → 大模型设置」填写接口地址与 API Key",
+    "ok": false
+   },
+   "status": 502
+  },
+  "POST /api/ai/market/forecast [badjson]": {
+   "ctype": "application/json",
+   "json": {
+    "msg": "大模型接口未就绪：请在「AI 智能分析 → 大模型设置」确认接口地址与 API Key（当前 DeepSeek 配置不完整）",
+    "ok": false
+   },
+   "status": 400
+  },
+  "POST /api/ai/market/forecast [normal]": {
+   "ctype": "application/json",
+   "json": {
+    "msg": "大模型接口未就绪：请在「AI 智能分析 → 大模型设置」确认接口地址与 API Key（当前 DeepSeek 配置不完整）",
+    "ok": false
+   },
+   "status": 400
+  },
+  "POST /api/ai/market/forecast/push [badjson]": {
+   "ctype": "application/json",
+   "json": {
+    "msg": "还没有生成过价格预测，请先生成一条",
+    "ok": false
+   },
+   "status": 400
+  },
+  "POST /api/ai/market/forecast/push [normal]": {
+   "ctype": "application/json",
+   "json": {
+    "msg": "还没有生成过价格预测，请先生成一条",
+    "ok": false
+   },
+   "status": 400
+  },
+  "POST /api/ai/pest-advice [badjson]": {
+   "ctype": "application/json",
+   "json": {
+    "agronomy": [
+     "清除田边虫源，减少越冬基数"
+    ],
+    "alias": "",
+    "area_pct": null,
+    "chemical": [
+     "先物理防治，确认达防治指标后再用药"
+    ],
+    "cls": "",
+    "conf": null,
+    "count": null,
+    "damage": "该类别暂无本地知识库条目，请结合田间症状复核。",
+    "elapsed_s": 0,
+    "immediate": [
+     "人工复核识别结果，确认虫种与虫口密度"
+    ],
+    "level": "",
+    "model": "local-kb",
+    "name_cn": "未知虫害",
+    "ok": true,
+    "safety": [
+     "按农药标签用量与安全间隔期使用"
+    ],
+    "source": "kb"
+   },
+   "status": 200
+  },
+  "POST /api/ai/pest-advice [normal]": {
+   "ctype": "application/json",
+   "json": {
+    "agronomy": [
+     "清除田边虫源，减少越冬基数"
+    ],
+    "alias": "",
+    "area_pct": null,
+    "chemical": [
+     "先物理防治，确认达防治指标后再用药"
+    ],
+    "cls": "",
+    "conf": null,
+    "count": null,
+    "damage": "该类别暂无本地知识库条目，请结合田间症状复核。",
+    "elapsed_s": 0,
+    "immediate": [
+     "人工复核识别结果，确认虫种与虫口密度"
+    ],
+    "level": "",
+    "model": "local-kb",
+    "name_cn": "未知虫害",
+    "ok": true,
+    "safety": [
+     "按农药标签用量与安全间隔期使用"
+    ],
+    "source": "kb"
+   },
+   "status": 200
+  },
+  "POST /api/ai/prescription [badjson]": {
+   "ctype": "application/json",
+   "json": {
+    "actions": [],
+    "degraded": true,
+    "elapsed_s": 0,
+    "json_ok": true,
+    "llm": {
+     "actions": [],
+     "notes": [],
+     "report": {
+      "attention": "常规管理",
+      "guidance": "按分级结论执行，并保持 2 小时周期监测。",
+      "headline": {
+       "crop": "玉米",
+       "stage": "抽雄期"
+      },
+      "metrics": [
+       {
+        "label": "PDI",
+        "value": "-- 分(--)"
+       },
+       {
+        "label": "墒情",
+        "value": "--%(缺测·适宜)"
+       },
+       {
+        "label": "空气湿度",
+        "value": "--%"
+       },
+       {
+        "label": "气温",
+        "value": "--℃"
+       },
+       {
+        "label": "视觉分级",
+        "value": "-- 级(--)"
+       },
+       {
+        "label": "虫量",
+        "value": "0 头/图"
+       }
+      ],
+      "sections": [
+       {
+        "tag": "精准补水",
+        "text": "土壤墒情 --%（缺测），作物适宜区间 65~85%。当前无需补水，按生育期常规管理。",
+        "title": "墒情与水肥研判"
+       },
+       {
+        "tag": "",
+        "text": "当前 玉米 · 抽雄期，PDI -- 分（--）。环境不利于病虫害流行，维持常规监测即可。",
+        "title": "微气象×生育期耦合"
+       },
+       {
+        "tag": "",
+        "text": "虫量 0 头/图、病斑面积占比 --%，判为 --。按 IPM 原则分级处置。",
+        "title": "病虫害定量分流结论"
+       }
+      ]
+     },
+     "source": "rule",
+     "summary": "规则引擎：暂不处置（分级 --）",
+     "ts": "<TS>"
+    },
+    "model": "rule-engine",
+    "msg": "大模型不可用，已降级为规则引擎处方（可直接采纳）：未配置大模型接口：请在「AI 智能分析 → 大模型设置」填写接口地址与 API Key",
+    "ok": true,
+    "prompt": "你是玉米/小麦植保与农艺决策助手。请基于以下多源感知数据，输出 JSON 处方，字段：diagnosis{grade,principle}, risk{pdi,level}, actions[{seq,target,duration_s,reason}], notes[]。要求：① 分级 ≤1 优先物理诱杀，不推荐化学农药；② 土壤湿度 >75% 禁止灌溉；③ 未来 6 小时有雨不喷药；④ 每条指令必须可由人工确认。\n数据：作物=玉米，生育期=抽雄期，空气温度=None℃，空气湿度=None%，土壤温度=None℃，土壤湿度=None%（缺测），光照=None，CO2=None ppm，虫量=0.0 头/图，面积占比=None%，PDI=None（None），预测 2 天后虫量=None，最优方案=None。\n\n【规则引擎已算出的处方（供交叉校验）】\n{\n  \"crop\": \"玉米\",\n  \"stage\": \"抽雄期\",\n  \"diagnosis\": {\n    \"count\": 0.0,\n    \"area_pct\": null,\n    \"grade\": null,\n    \"label\": null,\n    \"principle\": null,\n    \"reason\": null\n  },\n  \"risk\": {\n    \"pdi\": null,\n    \"level\": null,\n    \"humidity_factor\": null,\n    \"rain_next_h\": null\n  },\n  \"actions\": [],\n  \"notes\": [],\n  \"generated_by\": \"rule-engine（可替换为大模型接口）\",\n  \"ts\": \"<TS>\"\n}\n\n请输出一个 JSON 对象，包含 report（诊断报告）与 actions（可执行动作）两部分：\n\"report\":{\"attention\":\"关注预防|常规管理|紧急处置 三选一\",\"headline\":{\"crop\":\"作物名\",\"stage\":\"生育期\"},\"metrics\":[{\"label\":\"PDI\",\"value\":\"31 分(低风险平稳)\"}……],\"sections\":[{\"title\":\"墒情与水肥研判\",\"tag\":\"精准补水\",\"text\":\"……\"},{\"title\":\"微气象×生育期耦合\",\"tag\":\"\",\"text\":\"……\"},{\"title\":\"病虫害定量分流结论\",\"tag\":\"\",\"text\":\"……\"}],\"guidance\":\"田间管理指导：一句话\"}\n\"actions\":[{\"seq\":1,\"plan\":\"lamp|spray|water|none\",\"target\":\"..\",\"duration_s\":0,\"reason\":\"..\"}],\"notes\":[\"..\"],\"summary\":\"一句话结论\"}\n硬性要求：① metrics 5~6 条（PDI/墒情/空气湿度/气温/视觉分级等），数值一律取自上面数据，绝不编造；② sections 3~4 节，每节 text 60~120 字，专业、可执行、结合生育期；③ plan 只能取 lamp/spray/water/none，duration_s 为秒（可 null）。",
+    "raw": "",
+    "rule": {
+     "prescription": {
+      "actions": [],
+      "crop": "玉米",
+      "diagnosis": {
+       "area_pct": null,
+       "count": 0.0,
+       "grade": null,
+       "label": null,
+       "principle": null,
+       "reason": null
+      },
+      "generated_by": "rule-engine（可替换为大模型接口）",
+      "notes": [],
+      "risk": {
+       "humidity_factor": null,
+       "level": null,
+       "pdi": null,
+       "rain_next_h": null
+      },
+      "stage": "抽雄期",
+      "ts": "<TS>"
+     },
+     "prompt": "你是玉米/小麦植保与农艺决策助手。请基于以下多源感知数据，输出 JSON 处方，字段：diagnosis{grade,principle}, risk{pdi,level}, actions[{seq,target,duration_s,reason}], notes[]。要求：① 分级 ≤1 优先物理诱杀，不推荐化学农药；② 土壤湿度 >75% 禁止灌溉；③ 未来 6 小时有雨不喷药；④ 每条指令必须可由人工确认。\n数据：作物=玉米，生育期=抽雄期，空气温度=None℃，空气湿度=None%，土壤温度=None℃，土壤湿度=None%（缺测），光照=None，CO2=None ppm，虫量=0.0 头/图，面积占比=None%，PDI=None（None），预测 2 天后虫量=None，最优方案=None。"
+    },
+    "source": "rule"
+   },
+   "status": 200
+  },
+  "POST /api/ai/prescription [normal]": {
+   "ctype": "application/json",
+   "json": {
+    "actions": [],
+    "degraded": true,
+    "elapsed_s": 0,
+    "json_ok": true,
+    "llm": {
+     "actions": [],
+     "notes": [],
+     "report": {
+      "attention": "常规管理",
+      "guidance": "按分级结论执行，并保持 2 小时周期监测。",
+      "headline": {
+       "crop": "玉米",
+       "stage": "抽雄期"
+      },
+      "metrics": [
+       {
+        "label": "PDI",
+        "value": "-- 分(--)"
+       },
+       {
+        "label": "墒情",
+        "value": "--%(缺测·适宜)"
+       },
+       {
+        "label": "空气湿度",
+        "value": "--%"
+       },
+       {
+        "label": "气温",
+        "value": "--℃"
+       },
+       {
+        "label": "视觉分级",
+        "value": "-- 级(--)"
+       },
+       {
+        "label": "虫量",
+        "value": "0 头/图"
+       }
+      ],
+      "sections": [
+       {
+        "tag": "精准补水",
+        "text": "土壤墒情 --%（缺测），作物适宜区间 65~85%。当前无需补水，按生育期常规管理。",
+        "title": "墒情与水肥研判"
+       },
+       {
+        "tag": "",
+        "text": "当前 玉米 · 抽雄期，PDI -- 分（--）。环境不利于病虫害流行，维持常规监测即可。",
+        "title": "微气象×生育期耦合"
+       },
+       {
+        "tag": "",
+        "text": "虫量 0 头/图、病斑面积占比 --%，判为 --。按 IPM 原则分级处置。",
+        "title": "病虫害定量分流结论"
+       }
+      ]
+     },
+     "source": "rule",
+     "summary": "规则引擎：暂不处置（分级 --）",
+     "ts": "<TS>"
+    },
+    "model": "rule-engine",
+    "msg": "大模型不可用，已降级为规则引擎处方（可直接采纳）：未配置大模型接口：请在「AI 智能分析 → 大模型设置」填写接口地址与 API Key",
+    "ok": true,
+    "prompt": "你是玉米/小麦植保与农艺决策助手。请基于以下多源感知数据，输出 JSON 处方，字段：diagnosis{grade,principle}, risk{pdi,level}, actions[{seq,target,duration_s,reason}], notes[]。要求：① 分级 ≤1 优先物理诱杀，不推荐化学农药；② 土壤湿度 >75% 禁止灌溉；③ 未来 6 小时有雨不喷药；④ 每条指令必须可由人工确认。\n数据：作物=玉米，生育期=抽雄期，空气温度=None℃，空气湿度=None%，土壤温度=None℃，土壤湿度=None%（缺测），光照=None，CO2=None ppm，虫量=0.0 头/图，面积占比=None%，PDI=None（None），预测 2 天后虫量=None，最优方案=None。\n\n【规则引擎已算出的处方（供交叉校验）】\n{\n  \"crop\": \"玉米\",\n  \"stage\": \"抽雄期\",\n  \"diagnosis\": {\n    \"count\": 0.0,\n    \"area_pct\": null,\n    \"grade\": null,\n    \"label\": null,\n    \"principle\": null,\n    \"reason\": null\n  },\n  \"risk\": {\n    \"pdi\": null,\n    \"level\": null,\n    \"humidity_factor\": null,\n    \"rain_next_h\": null\n  },\n  \"actions\": [],\n  \"notes\": [],\n  \"generated_by\": \"rule-engine（可替换为大模型接口）\",\n  \"ts\": \"<TS>\"\n}\n\n请输出一个 JSON 对象，包含 report（诊断报告）与 actions（可执行动作）两部分：\n\"report\":{\"attention\":\"关注预防|常规管理|紧急处置 三选一\",\"headline\":{\"crop\":\"作物名\",\"stage\":\"生育期\"},\"metrics\":[{\"label\":\"PDI\",\"value\":\"31 分(低风险平稳)\"}……],\"sections\":[{\"title\":\"墒情与水肥研判\",\"tag\":\"精准补水\",\"text\":\"……\"},{\"title\":\"微气象×生育期耦合\",\"tag\":\"\",\"text\":\"……\"},{\"title\":\"病虫害定量分流结论\",\"tag\":\"\",\"text\":\"……\"}],\"guidance\":\"田间管理指导：一句话\"}\n\"actions\":[{\"seq\":1,\"plan\":\"lamp|spray|water|none\",\"target\":\"..\",\"duration_s\":0,\"reason\":\"..\"}],\"notes\":[\"..\"],\"summary\":\"一句话结论\"}\n硬性要求：① metrics 5~6 条（PDI/墒情/空气湿度/气温/视觉分级等），数值一律取自上面数据，绝不编造；② sections 3~4 节，每节 text 60~120 字，专业、可执行、结合生育期；③ plan 只能取 lamp/spray/water/none，duration_s 为秒（可 null）。",
+    "raw": "",
+    "rule": {
+     "prescription": {
+      "actions": [],
+      "crop": "玉米",
+      "diagnosis": {
+       "area_pct": null,
+       "count": 0.0,
+       "grade": null,
+       "label": null,
+       "principle": null,
+       "reason": null
+      },
+      "generated_by": "rule-engine（可替换为大模型接口）",
+      "notes": [],
+      "risk": {
+       "humidity_factor": null,
+       "level": null,
+       "pdi": null,
+       "rain_next_h": null
+      },
+      "stage": "抽雄期",
+      "ts": "<TS>"
+     },
+     "prompt": "你是玉米/小麦植保与农艺决策助手。请基于以下多源感知数据，输出 JSON 处方，字段：diagnosis{grade,principle}, risk{pdi,level}, actions[{seq,target,duration_s,reason}], notes[]。要求：① 分级 ≤1 优先物理诱杀，不推荐化学农药；② 土壤湿度 >75% 禁止灌溉；③ 未来 6 小时有雨不喷药；④ 每条指令必须可由人工确认。\n数据：作物=玉米，生育期=抽雄期，空气温度=None℃，空气湿度=None%，土壤温度=None℃，土壤湿度=None%（缺测），光照=None，CO2=None ppm，虫量=0.0 头/图，面积占比=None%，PDI=None（None），预测 2 天后虫量=None，最优方案=None。"
+    },
+    "source": "rule"
+   },
+   "status": 200
+  },
+  "POST /api/ai/test [badjson]": {
+   "ctype": "application/json",
+   "json": {
+    "msg": "未配置大模型接口：请在「AI 智能分析 → 大模型设置」填写接口地址与 API Key",
+    "ok": false
+   },
+   "status": 200
+  },
+  "POST /api/ai/test [normal]": {
+   "ctype": "application/json",
+   "json": {
+    "msg": "未配置大模型接口：请在「AI 智能分析 → 大模型设置」填写接口地址与 API Key",
+    "ok": false
+   },
+   "status": 200
+  },
+  "POST /api/alarms/ack [badjson]": {
+   "ctype": "application/json",
+   "json": {
+    "code": "BAD_PARAM",
+    "msg": "需要 id 与 action（ack/false/order/reopen）",
+    "ok": false
+   },
+   "status": 400
+  },
+  "POST /api/alarms/ack [normal]": {
+   "ctype": "application/json",
+   "json": {
+    "code": "BAD_PARAM",
+    "msg": "需要 id 与 action（ack/false/order/reopen）",
+    "ok": false
+   },
+   "status": 400
+  },
+  "POST /api/auth/login [badjson]": {
+   "ctype": "application/json",
+   "json": {
+    "msg": "服务端未设置口令，请重启后台以自动生成",
+    "ok": false
+   },
+   "status": 401
+  },
+  "POST /api/auth/login [normal]": {
+   "ctype": "application/json",
+   "json": {
+    "msg": "服务端未设置口令，请重启后台以自动生成",
+    "ok": false
+   },
+   "status": 401
+  },
+  "POST /api/auth/logout [badjson]": {
+   "ctype": "application/json",
+   "json": {
+    "msg": "已退出登录",
+    "ok": true
+   },
+   "status": 200
+  },
+  "POST /api/auth/logout [normal]": {
+   "ctype": "application/json",
+   "json": {
+    "msg": "已退出登录",
+    "ok": true
+   },
+   "status": 200
+  },
+  "POST /api/auth/password [badjson]": {
+   "ctype": "application/json",
+   "json": {
+    "msg": "口令至少 4 位",
+    "ok": false
+   },
+   "status": 400
+  },
+  "POST /api/auth/password [normal]": {
+   "ctype": "application/json",
+   "json": {
+    "msg": "口令至少 4 位",
+    "ok": false
+   },
+   "status": 400
+  },
+  "POST /api/autopilot [badjson]": {
+   "ctype": "application/json",
+   "json": {
+    "autopilot": {
+     "active": [],
+     "enabled": false,
+     "events": [],
+     "mode": "off",
+     "mode_cn": "关闭",
+     "rules": [
+      {
+       "active": false,
+       "enabled": true,
+       "id": "estop",
+       "level": "estop",
+       "level_cn": "急停",
+       "name": "田头紧急停泵"
+      },
+      {
+       "active": false,
+       "enabled": true,
+       "id": "fire_three_source",
+       "level": "fire",
+       "level_cn": "火灾",
+       "name": "火灾多源交叉确认"
+      },
+      {
+       "active": false,
+       "enabled": true,
+       "id": "perimeter",
+       "level": "flood",
+       "level_cn": "内涝",
+       "name": "周界光栅侵入"
+      },
+      {
+       "active": false,
+       "enabled": true,
+       "id": "flood_drain",
+       "level": "flood",
+       "level_cn": "内涝",
+       "name": "沟渠超标强排"
+      },
+      {
+       "active": false,
+       "enabled": true,
+       "id": "pump_stall",
+       "level": "fault",
+       "level_cn": "故障",
+       "name": "泵卡堵/缺相急停"
+      },
+      {
+       "active": false,
+       "enabled": true,
+       "id": "lodging",
+       "level": "fault",
+       "level_cn": "故障",
+       "name": "倒伏判定（风振+倾角）"
+      },
+      {
+       "active": false,
+       "enabled": true,
+       "id": "ph_interlock",
+       "level": "fault",
+       "level_cn": "故障",
+       "name": "酸碱异常拦截"
+      },
+      {
+       "active": false,
+       "enabled": true,
+       "id": "gate_check",
+       "level": "fault",
+       "level_cn": "故障",
+       "name": "闸门未开却引水校核"
+      },
+      {
+       "active": false,
+       "enabled": true,
+       "id": "fert_dry_run_guard",
+       "level": "fault",
+       "level_cn": "故障",
+       "name": "肥桶将空切断注肥泵（防干烧）"
+      },
+      {
+       "active": false,
+       "enabled": true,
+       "id": "drought_pump",
+       "level": "prod",
+       "level_cn": "生产",
+       "name": "精准抗旱抽水"
+      },
+      {
+       "active": false,
+       "enabled": true,
+       "id": "nh3_topdress",
+       "level": "prod",
+       "level_cn": "生产",
+       "name": "缺氮追肥"
+      },
+      {
+       "active": false,
+       "enabled": true,
+       "id": "night_lamp",
+       "level": "prod",
+       "level_cn": "生产",
+       "name": "天黑自动开杀虫灯"
+      },
+      {
+       "active": false,
+       "enabled": true,
+       "id": "bird_scare",
+       "level": "prod",
+       "level_cn": "生产",
+       "name": "鸟害驱离"
+      },
+      {
+       "active": false,
+       "enabled": true,
+       "id": "storm_warn",
+       "level": "info",
+       "level_cn": "提示",
+       "name": "低气压强对流预警"
+      },
+      {
+       "active": false,
+       "enabled": true,
+       "id": "drought_hold_cold",
+       "level": "info",
+       "level_cn": "提示",
+       "name": "水温过低延迟抽水（蓄温防僵苗）"
+      }
+     ]
+    },
+    "ok": true
+   },
+   "status": 200
+  },
+  "POST /api/autopilot [normal]": {
+   "ctype": "application/json",
+   "json": {
+    "autopilot": {
+     "active": [],
+     "enabled": false,
+     "events": [],
+     "mode": "off",
+     "mode_cn": "关闭",
+     "rules": [
+      {
+       "active": false,
+       "enabled": true,
+       "id": "estop",
+       "level": "estop",
+       "level_cn": "急停",
+       "name": "田头紧急停泵"
+      },
+      {
+       "active": false,
+       "enabled": true,
+       "id": "fire_three_source",
+       "level": "fire",
+       "level_cn": "火灾",
+       "name": "火灾多源交叉确认"
+      },
+      {
+       "active": false,
+       "enabled": true,
+       "id": "perimeter",
+       "level": "flood",
+       "level_cn": "内涝",
+       "name": "周界光栅侵入"
+      },
+      {
+       "active": false,
+       "enabled": true,
+       "id": "flood_drain",
+       "level": "flood",
+       "level_cn": "内涝",
+       "name": "沟渠超标强排"
+      },
+      {
+       "active": false,
+       "enabled": true,
+       "id": "pump_stall",
+       "level": "fault",
+       "level_cn": "故障",
+       "name": "泵卡堵/缺相急停"
+      },
+      {
+       "active": false,
+       "enabled": true,
+       "id": "lodging",
+       "level": "fault",
+       "level_cn": "故障",
+       "name": "倒伏判定（风振+倾角）"
+      },
+      {
+       "active": false,
+       "enabled": true,
+       "id": "ph_interlock",
+       "level": "fault",
+       "level_cn": "故障",
+       "name": "酸碱异常拦截"
+      },
+      {
+       "active": false,
+       "enabled": true,
+       "id": "gate_check",
+       "level": "fault",
+       "level_cn": "故障",
+       "name": "闸门未开却引水校核"
+      },
+      {
+       "active": false,
+       "enabled": true,
+       "id": "fert_dry_run_guard",
+       "level": "fault",
+       "level_cn": "故障",
+       "name": "肥桶将空切断注肥泵（防干烧）"
+      },
+      {
+       "active": false,
+       "enabled": true,
+       "id": "drought_pump",
+       "level": "prod",
+       "level_cn": "生产",
+       "name": "精准抗旱抽水"
+      },
+      {
+       "active": false,
+       "enabled": true,
+       "id": "nh3_topdress",
+       "level": "prod",
+       "level_cn": "生产",
+       "name": "缺氮追肥"
+      },
+      {
+       "active": false,
+       "enabled": true,
+       "id": "night_lamp",
+       "level": "prod",
+       "level_cn": "生产",
+       "name": "天黑自动开杀虫灯"
+      },
+      {
+       "active": false,
+       "enabled": true,
+       "id": "bird_scare",
+       "level": "prod",
+       "level_cn": "生产",
+       "name": "鸟害驱离"
+      },
+      {
+       "active": false,
+       "enabled": true,
+       "id": "storm_warn",
+       "level": "info",
+       "level_cn": "提示",
+       "name": "低气压强对流预警"
+      },
+      {
+       "active": false,
+       "enabled": true,
+       "id": "drought_hold_cold",
+       "level": "info",
+       "level_cn": "提示",
+       "name": "水温过低延迟抽水（蓄温防僵苗）"
+      }
+     ]
+    },
+    "msg": "已切换为「关闭」",
+    "ok": true
+   },
+   "status": 200
+  },
+  "POST /api/capture [badjson]": {
+   "ctype": "application/json",
+   "json": {
+    "msg": "摄像头无画面（先点「开启摄像头」）",
+    "ok": false
+   },
+   "status": 400
+  },
+  "POST /api/capture [normal]": {
+   "ctype": "application/json",
+   "json": {
+    "msg": "摄像头无画面（先点「开启摄像头」）",
+    "ok": false
+   },
+   "status": 400
+  },
+  "POST /api/confirm [badjson]": {
+   "ctype": "application/json",
+   "json": {
+    "msg": "未知方案: None",
+    "ok": false,
+    "payload": null
+   },
+   "status": 400
+  },
+  "POST /api/confirm [normal]": {
+   "ctype": "application/json",
+   "json": {
+    "msg": "感知数据异常：未知原因",
+    "ok": false,
+    "payload": null
+   },
+   "status": 409
+  },
+  "POST /api/custody [badjson]": {
+   "ctype": "application/json",
+   "json": {
+    "enabled": false,
+    "mode": "off",
+    "msg": "已切换为「关闭」",
+    "ok": true
+   },
+   "status": 200
+  },
+  "POST /api/custody [normal]": {
+   "ctype": "application/json",
+   "json": {
+    "enabled": false,
+    "mode": "off",
+    "msg": "已切换为「关闭」",
+    "ok": true
+   },
+   "status": 200
+  },
+  "POST /api/dataset [badjson]": {
+   "ctype": "application/json",
+   "json": {
+    "msg": "缺少参数：留样设置至少给一项",
+    "ok": false
+   },
+   "status": 400
+  },
+  "POST /api/dataset [normal]": {
+   "ctype": "application/json",
+   "json": {
+    "msg": "缺少参数：留样设置至少给一项",
+    "ok": false
+   },
+   "status": 400
+  },
+  "POST /api/dataset/delete [badjson]": {
+   "ctype": "application/json",
+   "json": {
+    "msg": "缺少要删除的文件列表",
+    "ok": false
+   },
+   "status": 400
+  },
+  "POST /api/dataset/delete [normal]": {
+   "ctype": "application/json",
+   "json": {
+    "msg": "缺少要删除的文件列表",
+    "ok": false
+   },
+   "status": 400
+  },
+  "POST /api/demo/reset [badjson]": {
+   "ctype": "application/json",
+   "json": {
+    "msg": "决策/用药计数/累计用水已清零",
+    "ok": true
+   },
+   "status": 200
+  },
+  "POST /api/demo/reset [normal]": {
+   "ctype": "application/json",
+   "json": {
+    "msg": "决策/用药计数/累计用水已清零",
+    "ok": true
+   },
+   "status": 200
+  },
+  "POST /api/detection [badjson]": {
+   "ctype": "application/json",
+   "json": {
+    "code": "BAD_PARAM",
+    "msg": "缺少参数：enabled（true 开启 / false 关闭）",
+    "ok": false
+   },
+   "status": 400
+  },
+  "POST /api/detection [normal]": {
+   "ctype": "application/json",
+   "json": {
+    "code": "BAD_PARAM",
+    "msg": "缺少参数：enabled（true 开启 / false 关闭）",
+    "ok": false
+   },
+   "status": 400
+  },
+  "POST /api/device/state [badjson]": {
+   "ctype": "application/json",
+   "json": {
+    "msg": "MQTT 未连接，指令未发出",
+    "ok": false,
+    "payload": {
+     "camera": {
+      "detection": false,
+      "online": false,
+      "paused": false
+     },
+     "devices": [
+      {
+       "ack": null,
+       "ack_ts": null,
+       "device": "深井主抽水泵",
+       "name": "深井主抽水泵（0x2019 ch1）",
+       "on": false,
+       "relay": 1,
+       "remaining_s": null,
+       "token": 0,
+       "wired": true
+      },
+      {
+       "ack": null,
+       "ack_ts": null,
+       "device": null,
+       "name": "农药喷灌（v4.0 未接线）",
+       "on": false,
+       "relay": 2,
+       "remaining_s": null,
+       "token": 0,
+       "wired": false
+      },
+      {
+       "ack": null,
+       "ack_ts": null,
+       "device": null,
+       "name": "杀虫灯（旧器件，未接线）",
+       "on": false,
+       "relay": 3,
+       "remaining_s": null,
+       "token": 0,
+       "wired": false
+      },
+      {
+       "ack": null,
+       "ack_ts": null,
+       "device": null,
+       "name": "照明灯（旧器件，未接线）",
+       "on": false,
+       "relay": 4,
+       "remaining_s": null,
+       "token": 0,
+       "wired": false
+      },
+      {
+       "ack": null,
+       "ack_ts": null,
+       "device": null,
+       "name": "备用 05",
+       "on": false,
+       "relay": 5,
+       "remaining_s": null,
+       "token": 0,
+       "wired": false
+      },
+      {
+       "ack": null,
+       "ack_ts": null,
+       "device": null,
+       "name": "备用 06",
+       "on": false,
+       "relay": 6,
+       "remaining_s": null,
+       "token": 0,
+       "wired": false
+      },
+      {
+       "ack": null,
+       "ack_ts": null,
+       "device": null,
+       "name": "备用 07",
+       "on": false,
+       "relay": 7,
+       "remaining_s": null,
+       "token": 0,
+       "wired": false
+      },
+      {
+       "ack": null,
+       "ack_ts": null,
+       "device": null,
+       "name": "备用 08",
+       "on": false,
+       "relay": 8,
+       "remaining_s": null,
+       "token": 0,
+       "wired": false
+      },
+      {
+       "ack": null,
+       "ack_ts": null,
+       "device": "玉米喷灌",
+       "name": "玉米喷灌（核心继电器 ch2）",
+       "on": false,
+       "relay": 9,
+       "remaining_s": null,
+       "token": 0,
+       "wired": true
+      },
+      {
+       "ack": null,
+       "ack_ts": null,
+       "device": "太阳能杀虫灯",
+       "name": "太阳能杀虫灯（核心继电器 ch3）",
+       "on": false,
+       "relay": 10,
+       "remaining_s": null,
+       "token": 0,
+       "wired": true
+      },
+      {
+       "ack": null,
+       "ack_ts": null,
+       "device": "次声波驱鸟火警蜂鸣器",
+       "name": "次声波驱鸟火警蜂鸣器（核心继电器 ch4）",
+       "on": false,
+       "relay": 11,
+       "remaining_s": null,
+       "token": 0,
+       "wired": true
+      },
+      {
+       "ack": null,
+       "ack_ts": null,
+       "device": "高杆灾害警示灯",
+       "name": "高杆灾害警示灯（高杆继电器 ch1）",
+       "on": false,
+       "relay": 12,
+       "remaining_s": null,
+       "token": 0,
+       "wired": true
+      },
+      {
+       "ack": null,
+       "ack_ts": null,
+       "device": "机井首部电磁锁",
+       "name": "机井首部电磁锁（高杆继电器 ch2）",
+       "on": false,
+       "relay": 13,
+       "remaining_s": null,
+       "token": 0,
+       "wired": true
+      },
+      {
+       "ack": null,
+       "ack_ts": null,
+       "device": "排涝强排泵口",
+       "name": "排涝强排泵口（智能插座 802E）",
+       "on": false,
+       "relay": 14,
+       "remaining_s": null,
+       "token": 0,
+       "wired": true
+      },
+      {
+       "ack": null,
+       "ack_ts": null,
+       "device": "水肥滴灌喷头",
+       "name": "水肥滴灌喷头（智能插座 802F）",
+       "on": false,
+       "relay": 15,
+       "remaining_s": null,
+       "token": 0,
+       "wired": true
+      }
+     ],
+     "msg_id": "state-<MS>",
+     "origin": "hemou-backend",
+     "timestamp": "<TS>",
+     "trigger": "manual"
+    }
+   },
+   "status": 409
+  },
+  "POST /api/device/state [normal]": {
+   "ctype": "application/json",
+   "json": {
+    "msg": "MQTT 未连接，指令未发出",
+    "ok": false,
+    "payload": {
+     "camera": {
+      "detection": false,
+      "online": false,
+      "paused": false
+     },
+     "devices": [
+      {
+       "ack": null,
+       "ack_ts": null,
+       "device": "深井主抽水泵",
+       "name": "深井主抽水泵（0x2019 ch1）",
+       "on": false,
+       "relay": 1,
+       "remaining_s": null,
+       "token": 0,
+       "wired": true
+      },
+      {
+       "ack": null,
+       "ack_ts": null,
+       "device": null,
+       "name": "农药喷灌（v4.0 未接线）",
+       "on": false,
+       "relay": 2,
+       "remaining_s": null,
+       "token": 0,
+       "wired": false
+      },
+      {
+       "ack": null,
+       "ack_ts": null,
+       "device": null,
+       "name": "杀虫灯（旧器件，未接线）",
+       "on": false,
+       "relay": 3,
+       "remaining_s": null,
+       "token": 0,
+       "wired": false
+      },
+      {
+       "ack": null,
+       "ack_ts": null,
+       "device": null,
+       "name": "照明灯（旧器件，未接线）",
+       "on": false,
+       "relay": 4,
+       "remaining_s": null,
+       "token": 0,
+       "wired": false
+      },
+      {
+       "ack": null,
+       "ack_ts": null,
+       "device": null,
+       "name": "备用 05",
+       "on": false,
+       "relay": 5,
+       "remaining_s": null,
+       "token": 0,
+       "wired": false
+      },
+      {
+       "ack": null,
+       "ack_ts": null,
+       "device": null,
+       "name": "备用 06",
+       "on": false,
+       "relay": 6,
+       "remaining_s": null,
+       "token": 0,
+       "wired": false
+      },
+      {
+       "ack": null,
+       "ack_ts": null,
+       "device": null,
+       "name": "备用 07",
+       "on": false,
+       "relay": 7,
+       "remaining_s": null,
+       "token": 0,
+       "wired": false
+      },
+      {
+       "ack": null,
+       "ack_ts": null,
+       "device": null,
+       "name": "备用 08",
+       "on": false,
+       "relay": 8,
+       "remaining_s": null,
+       "token": 0,
+       "wired": false
+      },
+      {
+       "ack": null,
+       "ack_ts": null,
+       "device": "玉米喷灌",
+       "name": "玉米喷灌（核心继电器 ch2）",
+       "on": false,
+       "relay": 9,
+       "remaining_s": null,
+       "token": 0,
+       "wired": true
+      },
+      {
+       "ack": null,
+       "ack_ts": null,
+       "device": "太阳能杀虫灯",
+       "name": "太阳能杀虫灯（核心继电器 ch3）",
+       "on": false,
+       "relay": 10,
+       "remaining_s": null,
+       "token": 0,
+       "wired": true
+      },
+      {
+       "ack": null,
+       "ack_ts": null,
+       "device": "次声波驱鸟火警蜂鸣器",
+       "name": "次声波驱鸟火警蜂鸣器（核心继电器 ch4）",
+       "on": false,
+       "relay": 11,
+       "remaining_s": null,
+       "token": 0,
+       "wired": true
+      },
+      {
+       "ack": null,
+       "ack_ts": null,
+       "device": "高杆灾害警示灯",
+       "name": "高杆灾害警示灯（高杆继电器 ch1）",
+       "on": false,
+       "relay": 12,
+       "remaining_s": null,
+       "token": 0,
+       "wired": true
+      },
+      {
+       "ack": null,
+       "ack_ts": null,
+       "device": "机井首部电磁锁",
+       "name": "机井首部电磁锁（高杆继电器 ch2）",
+       "on": false,
+       "relay": 13,
+       "remaining_s": null,
+       "token": 0,
+       "wired": true
+      },
+      {
+       "ack": null,
+       "ack_ts": null,
+       "device": "排涝强排泵口",
+       "name": "排涝强排泵口（智能插座 802E）",
+       "on": false,
+       "relay": 14,
+       "remaining_s": null,
+       "token": 0,
+       "wired": true
+      },
+      {
+       "ack": null,
+       "ack_ts": null,
+       "device": "水肥滴灌喷头",
+       "name": "水肥滴灌喷头（智能插座 802F）",
+       "on": false,
+       "relay": 15,
+       "remaining_s": null,
+       "token": 0,
+       "wired": true
+      }
+     ],
+     "msg_id": "state-<MS>",
+     "origin": "hemou-backend",
+     "timestamp": "<TS>",
+     "trigger": "manual"
+    }
+   },
+   "status": 409
+  },
+  "POST /api/env/override [badjson]": {
+   "ctype": "application/json",
+   "json": {
+    "msg": "没有可用的覆盖值",
+    "ok": true,
+    "overrides": {}
+   },
+   "status": 200
+  },
+  "POST /api/env/override [normal]": {
+   "ctype": "application/json",
+   "json": {
+    "msg": "没有可用的覆盖值",
+    "ok": true,
+    "overrides": {}
+   },
+   "status": 200
+  },
+  "POST /api/interlock [badjson]": {
+   "ctype": "application/json",
+   "json": {
+    "interlock": {
+     "enabled": true,
+     "night_light_max": 1200.0,
+     "soil_moisture_max": 80.0
+    },
+    "msg": "联锁阈值已更新",
+    "ok": true
+   },
+   "status": 200
+  },
+  "POST /api/interlock [normal]": {
+   "ctype": "application/json",
+   "json": {
+    "interlock": {
+     "enabled": true,
+     "night_light_max": 1200.0,
+     "soil_moisture_max": 80.0
+    },
+    "msg": "联锁阈值已更新",
+    "ok": true
+   },
+   "status": 200
+  },
+  "POST /api/linkage [badjson]": {
+   "ctype": "application/json",
+   "json": {
+    "code": "BAD_PARAM",
+    "msg": "rules 必须是数组",
+    "ok": false
+   },
+   "status": 400
+  },
+  "POST /api/linkage [normal]": {
+   "ctype": "application/json",
+   "json": {
+    "code": "BAD_PARAM",
+    "msg": "rules 必须是数组",
+    "ok": false
+   },
+   "status": 400
+  },
+  "POST /api/market/config [badjson]": {
+   "ctype": "application/json",
+   "json": {
+    "market": {
+     "api_url": "",
+     "configured": false,
+     "crop": "玉米",
+     "has_key": false,
+     "provider": "manual",
+     "timeout_s": 3
+    },
+    "msg": "行情数据源已保存",
+    "ok": true
+   },
+   "status": 200
+  },
+  "POST /api/market/config [normal]": {
+   "ctype": "application/json",
+   "json": {
+    "market": {
+     "api_url": "",
+     "configured": false,
+     "crop": "玉米",
+     "has_key": false,
+     "provider": "manual",
+     "timeout_s": 3
+    },
+    "msg": "行情数据源已保存",
+    "ok": true
+   },
+   "status": 200
+  },
+  "POST /api/market/test [badjson]": {
+   "ctype": "application/json",
+   "json": {
+    "configured": false,
+    "msg": "当前是手动粘贴模式：把行情资料贴到下面文本框即可",
+    "ok": false,
+    "provider": "manual"
+   },
+   "status": 200
+  },
+  "POST /api/market/test [normal]": {
+   "ctype": "application/json",
+   "json": {
+    "configured": false,
+    "msg": "当前是手动粘贴模式：把行情资料贴到下面文本框即可",
+    "ok": false,
+    "provider": "manual"
+   },
+   "status": 200
+  },
+  "POST /api/model/apply [badjson]": {
+   "ctype": "application/json",
+   "json": {
+    "msg": "权重文件不存在：--（提示：权重默认在 models/ 目录下，可直接填文件名如 best.pt，或填 models/best.pt）",
+    "ok": false
+   },
+   "status": 400
+  },
+  "POST /api/model/apply [normal]": {
+   "ctype": "application/json",
+   "json": {
+    "msg": "权重文件不存在：--（提示：权重默认在 models/ 目录下，可直接填文件名如 best.pt，或填 models/best.pt）",
+    "ok": false
+   },
+   "status": 400
+  },
+  "POST /api/model/rollback [badjson]": {
+   "ctype": "application/json",
+   "json": {
+    "msg": "没有可回滚的模型备份（best.pt.bak_*）",
+    "ok": false
+   },
+   "status": 400
+  },
+  "POST /api/model/rollback [normal]": {
+   "ctype": "application/json",
+   "json": {
+    "msg": "没有可回滚的模型备份（best.pt.bak_*）",
+    "ok": false
+   },
+   "status": 400
+  },
+  "POST /api/plot [badjson]": {
+   "ctype": "application/json",
+   "json": {
+    "msg": "已切换为 玉米 抽雄期",
+    "ok": true,
+    "plot": {
+     "crop": "玉米",
+     "growth_stage": "抽雄期"
+    }
+   },
+   "status": 200
+  },
+  "POST /api/plot [normal]": {
+   "ctype": "application/json",
+   "json": {
+    "msg": "已切换为 玉米 抽雄期",
+    "ok": true,
+    "plot": {
+     "crop": "玉米",
+     "growth_stage": "抽雄期"
+    }
+   },
+   "status": 200
+  },
+  "POST /api/prescription [badjson]": {
+   "ctype": "application/json",
+   "json": {
+    "ok": true,
+    "prescription": {
+     "actions": [],
+     "crop": "玉米",
+     "diagnosis": {
+      "area_pct": null,
+      "count": 0.0,
+      "grade": 0,
+      "label": "0级 健康",
+      "principle": "未检出/面积占比≈0，无需处置，按 2 小时周期继续监测。",
+      "reason": "当前虫量约 0 头/图（区间 0~0），0级 健康，未超过经济阈值 5 或无方案净收益为正，最高方案「杀虫灯」净收益 -12 元，建议继续观察并加密监测。"
+     },
+     "generated_by": "rule-engine（可替换为大模型接口）",
+     "notes": [
+      "土壤湿度数据缺失，暂不生成浇水建议，请检查传感器。",
+      "玉米 抽雄期 处于施肥窗口且近期无大雨（24h 降雨 0.0 mm），适合施肥。"
+     ],
+     "risk": {
+      "humidity_factor": 1.0,
+      "level": "安全",
+      "pdi": 0.0,
+      "rain_next_h": 0.0
+     },
+     "stage": "抽雄期",
+     "ts": "<TS>"
+    },
+    "prompt": "你是玉米/小麦植保与农艺决策助手。请基于以下多源感知数据，输出 JSON 处方，字段：diagnosis{grade,principle}, risk{pdi,level}, actions[{seq,target,duration_s,reason}], notes[]。要求：① 分级 ≤1 优先物理诱杀，不推荐化学农药；② 土壤湿度 >75% 禁止灌溉；③ 未来 6 小时有雨不喷药；④ 每条指令必须可由人工确认。\n数据：作物=玉米，生育期=抽雄期，空气温度=None℃，空气湿度=None%，土壤温度=None℃，土壤湿度=None%（缺测），光照=None，CO2=None ppm，虫量=0.0 头/图，面积占比=None%，PDI=0.0（安全），预测 2 天后虫量=0.0，最优方案=不防治。"
+   },
+   "status": 200
+  },
+  "POST /api/prescription [normal]": {
+   "ctype": "application/json",
+   "json": {
+    "ok": true,
+    "prescription": {
+     "actions": [],
+     "crop": "玉米",
+     "diagnosis": {
+      "area_pct": null,
+      "count": 0.0,
+      "grade": 0,
+      "label": "0级 健康",
+      "principle": "未检出/面积占比≈0，无需处置，按 2 小时周期继续监测。",
+      "reason": "当前虫量约 0 头/图（区间 0~0），0级 健康，未超过经济阈值 5 或无方案净收益为正，最高方案「杀虫灯」净收益 -12 元，建议继续观察并加密监测。"
+     },
+     "generated_by": "rule-engine（可替换为大模型接口）",
+     "notes": [
+      "土壤湿度数据缺失，暂不生成浇水建议，请检查传感器。",
+      "玉米 抽雄期 处于施肥窗口且近期无大雨（24h 降雨 0.0 mm），适合施肥。"
+     ],
+     "risk": {
+      "humidity_factor": 1.0,
+      "level": "安全",
+      "pdi": 0.0,
+      "rain_next_h": 0.0
+     },
+     "stage": "抽雄期",
+     "ts": "<TS>"
+    },
+    "prompt": "你是玉米/小麦植保与农艺决策助手。请基于以下多源感知数据，输出 JSON 处方，字段：diagnosis{grade,principle}, risk{pdi,level}, actions[{seq,target,duration_s,reason}], notes[]。要求：① 分级 ≤1 优先物理诱杀，不推荐化学农药；② 土壤湿度 >75% 禁止灌溉；③ 未来 6 小时有雨不喷药；④ 每条指令必须可由人工确认。\n数据：作物=玉米，生育期=抽雄期，空气温度=None℃，空气湿度=None%，土壤温度=None℃，土壤湿度=None%（缺测），光照=None，CO2=None ppm，虫量=0.0 头/图，面积占比=None%，PDI=0.0（安全），预测 2 天后虫量=0.0，最优方案=不防治。"
+   },
+   "status": 200
+  },
+  "POST /api/prescription/adopt [badjson]": {
+   "ctype": "application/json",
+   "json": {
+    "ok": false,
+    "results": []
+   },
+   "status": 200
+  },
+  "POST /api/prescription/adopt [normal]": {
+   "ctype": "application/json",
+   "json": {
+    "ok": false,
+    "results": []
+   },
+   "status": 200
+  },
+  "POST /api/relay [badjson]": {
+   "ctype": "application/json",
+   "json": {
+    "msg": "MQTT 未连接，指令未发出",
+    "ok": false,
+    "payload": {
+     "cmd": "relay_off",
+     "confirmed_by": "manual",
+     "device": "深井主抽水泵",
+     "msg_id": "relay-1-<MS>",
+     "operator": "hemou-backend",
+     "origin": "hemou-backend",
+     "reason": "人工手动操作",
+     "relay": 1,
+     "relay_name": "深井主抽水泵（0x2019 ch1）",
+     "source": "manual",
+     "state": 0,
+     "timestamp": "<TS>",
+     "token": 0,
+     "wired": true
+    }
+   },
+   "status": 409
+  },
+  "POST /api/relay [normal]": {
+   "ctype": "application/json",
+   "json": {
+    "msg": "MQTT 未连接，指令未发出",
+    "ok": false,
+    "payload": {
+     "cmd": "relay_off",
+     "confirmed_by": "manual",
+     "device": "深井主抽水泵",
+     "msg_id": "relay-1-<MS>",
+     "operator": "hemou-backend",
+     "origin": "hemou-backend",
+     "reason": "人工手动操作",
+     "relay": 1,
+     "relay_name": "深井主抽水泵（0x2019 ch1）",
+     "source": "manual",
+     "state": 0,
+     "timestamp": "<TS>",
+     "token": 0,
+     "wired": true
+    }
+   },
+   "status": 409
+  },
+  "POST /api/relay/reset [badjson]": {
+   "ctype": "application/json",
+   "json": {
+    "msg": "当前没有处于运行状态的继电器，已清空记录计数",
+    "ok": true
+   },
+   "status": 200
+  },
+  "POST /api/relay/reset [normal]": {
+   "ctype": "application/json",
+   "json": {
+    "msg": "当前没有处于运行状态的继电器，已清空记录计数",
+    "ok": true
+   },
+   "status": 200
+  },
+  "POST /api/scenario [badjson]": {
+   "ctype": "application/json",
+   "json": {
+    "msg": "已载入 剧本A：抽雄期高湿 + 轻度虫害（视觉暂停覆盖 180 秒）",
+    "ok": true,
+    "scenario": {
+     "desc": "剧本A：抽雄期高湿 + 轻度虫害",
+     "hold_s": 180,
+     "name": "A"
+    }
+   },
+   "status": 200
+  },
+  "POST /api/scenario [normal]": {
+   "ctype": "application/json",
+   "json": {
+    "msg": "已载入 剧本A：抽雄期高湿 + 轻度虫害（视觉暂停覆盖 180 秒）",
+    "ok": true,
+    "scenario": {
+     "desc": "剧本A：抽雄期高湿 + 轻度虫害",
+     "hold_s": 180,
+     "name": "A"
+    }
+   },
+   "status": 200
+  },
+  "POST /api/security/encrypt [badjson]": {
+   "ctype": "application/json",
+   "json": {
+    "msg": "已用 Windows DPAPI 加密密钥（只有当前 Windows 用户能解密）",
+    "ok": true,
+    "security": {
+     "dpapi": true,
+     "dpapi_msg": "",
+     "encrypt_secrets": true,
+     "plaintext_paths": [],
+     "unreadable": [],
+     "warn_plaintext": false
+    }
+   },
+   "status": 200
+  },
+  "POST /api/security/encrypt [normal]": {
+   "ctype": "application/json",
+   "json": {
+    "msg": "已用 Windows DPAPI 加密密钥（只有当前 Windows 用户能解密）",
+    "ok": true,
+    "security": {
+     "dpapi": true,
+     "dpapi_msg": "",
+     "encrypt_secrets": true,
+     "plaintext_paths": [],
+     "unreadable": [],
+     "warn_plaintext": false
+    }
+   },
+   "status": 200
+  },
+  "POST /api/simulate [badjson]": {
+   "ctype": "application/json",
+   "json": {
+    "decision": {
+     "area_pct": 2.8,
+     "base_loss": 57.6,
+     "best": "lamp",
+     "best_name": "杀虫灯",
+     "best_net": 11.18,
+     "blocked": null,
+     "confidence": "高",
+     "corrected_loss": 66.24,
+     "count": 3.0,
+     "count_high": 3.75,
+     "count_low": 2.25,
+     "crop": "玉米",
+     "humidity_factor": 1.15,
+     "over_threshold": false,
+     "pdi": {
+      "alert": true,
+      "h_part": 0.8,
+      "h_points": 44.0,
+      "level": "高危",
+      "p_part": 6.0,
+      "score": 84.4,
+      "t_part": 0.983,
+      "t_points": 34.4
+     },
+     "plans": [
+      {
+       "action": null,
+       "blocked": null,
+       "cost": 0,
+       "efficacy": 0.0,
+       "escalated": false,
+       "excluded": false,
+       "key": "none",
+       "name": "不防治",
+       "net": 0.0,
+       "net_high": 0.0,
+       "net_low": 0.0,
+       "rain_decay": 1.0,
+       "recommended": false,
+       "recover": 0.0
+      },
+      {
+       "action": "lamp_on",
+       "blocked": null,
+       "cost": 12,
+       "efficacy": 0.35,
+       "escalated": false,
+       "excluded": false,
+       "key": "lamp",
+       "name": "杀虫灯",
+       "net": 11.18,
+       "net_high": 16.98,
+       "net_low": 5.39,
+       "rain_decay": 1.0,
+       "recommended": true,
+       "recover": 23.18
+      },
+      {
+       "action": "spray_on",
+       "blocked": "按分级原则（1级 轻度发生），暂不推荐化学防治",
+       "cost": 20,
+       "efficacy": 0.8,
+       "escalated": false,
+       "excluded": true,
+       "key": "spray",
+       "name": "喷药",
+       "net": 32.99,
+       "net_high": 46.24,
+       "net_low": 19.74,
+       "rain_decay": 1.0,
+       "recommended": false,
+       "recover": 52.99
+      },
+      {
+       "action": "water_on",
+       "blocked": null,
+       "cost": 13,
+       "efficacy": 0.2,
+       "escalated": false,
+       "excluded": false,
+       "key": "water",
+       "name": "喷水",
+       "net": 0.25,
+       "net_high": 3.56,
+       "net_low": -3.06,
+       "rain_decay": 1.0,
+       "recommended": false,
+       "recover": 13.25
+      }
+     ],
+     "predicted_count": 4.55,
+     "predicted_high": 5.69,
+     "rain_next_h": 0.0,
+     "reason": "虫量 3 头/图尚未超阈值，但预测 2 天后将升至 5 头/图，面积占比 2.8%（1级 轻度发生），温湿耦合诱发指数 84.4 分（高危），6 小时内无降雨，湿度 86%（损失修正系数 1.15），「杀虫灯」净收益最高（+11 元/亩，区间 5~17），建议执行杀虫灯。",
+     "severity": {
+      "area_pct": 2.8,
+      "basis": "面积占比",
+      "grade": 1,
+      "label": "1级 轻度发生",
+      "principle": "面积占比 <5%，属轻度发生：优先物理诱杀（杀虫灯/黄板），免喷化学农药。"
+     },
+     "stage": "抽雄期",
+     "threshold": 5.0,
+     "ts": null,
+     "unit_loss_yuan": 19.2
+    },
+    "ok": true
+   },
+   "status": 200
+  },
+  "POST /api/simulate [normal]": {
+   "ctype": "application/json",
+   "json": {
+    "decision": {
+     "area_pct": 2.8,
+     "base_loss": 57.6,
+     "best": "lamp",
+     "best_name": "杀虫灯",
+     "best_net": 11.18,
+     "blocked": null,
+     "confidence": "高",
+     "corrected_loss": 66.24,
+     "count": 3.0,
+     "count_high": 3.75,
+     "count_low": 2.25,
+     "crop": "玉米",
+     "humidity_factor": 1.15,
+     "over_threshold": false,
+     "pdi": {
+      "alert": true,
+      "h_part": 0.8,
+      "h_points": 44.0,
+      "level": "高危",
+      "p_part": 6.0,
+      "score": 84.4,
+      "t_part": 0.983,
+      "t_points": 34.4
+     },
+     "plans": [
+      {
+       "action": null,
+       "blocked": null,
+       "cost": 0,
+       "efficacy": 0.0,
+       "escalated": false,
+       "excluded": false,
+       "key": "none",
+       "name": "不防治",
+       "net": 0.0,
+       "net_high": 0.0,
+       "net_low": 0.0,
+       "rain_decay": 1.0,
+       "recommended": false,
+       "recover": 0.0
+      },
+      {
+       "action": "lamp_on",
+       "blocked": null,
+       "cost": 12,
+       "efficacy": 0.35,
+       "escalated": false,
+       "excluded": false,
+       "key": "lamp",
+       "name": "杀虫灯",
+       "net": 11.18,
+       "net_high": 16.98,
+       "net_low": 5.39,
+       "rain_decay": 1.0,
+       "recommended": true,
+       "recover": 23.18
+      },
+      {
+       "action": "spray_on",
+       "blocked": "按分级原则（1级 轻度发生），暂不推荐化学防治",
+       "cost": 20,
+       "efficacy": 0.8,
+       "escalated": false,
+       "excluded": true,
+       "key": "spray",
+       "name": "喷药",
+       "net": 32.99,
+       "net_high": 46.24,
+       "net_low": 19.74,
+       "rain_decay": 1.0,
+       "recommended": false,
+       "recover": 52.99
+      },
+      {
+       "action": "water_on",
+       "blocked": null,
+       "cost": 13,
+       "efficacy": 0.2,
+       "escalated": false,
+       "excluded": false,
+       "key": "water",
+       "name": "喷水",
+       "net": 0.25,
+       "net_high": 3.56,
+       "net_low": -3.06,
+       "rain_decay": 1.0,
+       "recommended": false,
+       "recover": 13.25
+      }
+     ],
+     "predicted_count": 4.55,
+     "predicted_high": 5.69,
+     "rain_next_h": 0.0,
+     "reason": "虫量 3 头/图尚未超阈值，但预测 2 天后将升至 5 头/图，面积占比 2.8%（1级 轻度发生），温湿耦合诱发指数 84.4 分（高危），6 小时内无降雨，湿度 86%（损失修正系数 1.15），「杀虫灯」净收益最高（+11 元/亩，区间 5~17），建议执行杀虫灯。",
+     "severity": {
+      "area_pct": 2.8,
+      "basis": "面积占比",
+      "grade": 1,
+      "label": "1级 轻度发生",
+      "principle": "面积占比 <5%，属轻度发生：优先物理诱杀（杀虫灯/黄板），免喷化学农药。"
+     },
+     "stage": "抽雄期",
+     "threshold": 5.0,
+     "ts": null,
+     "unit_loss_yuan": 19.2
+    },
+    "ok": true
+   },
+   "status": 200
+  },
+  "POST /api/simulator [badjson]": {
+   "ctype": "application/json",
+   "json": {
+    "msg": "缺少参数：enabled（true 启动 / false 停止）",
+    "ok": false
+   },
+   "status": 400
+  },
+  "POST /api/simulator [normal]": {
+   "ctype": "application/json",
+   "json": {
+    "msg": "演示数据已停止",
+    "ok": true
+   },
+   "status": 200
+  },
+  "POST /api/snapshot [badjson]": {
+   "ctype": "application/json",
+   "json": {
+    "msg": "摄像头无画面",
+    "ok": false
+   },
+   "status": 400
+  },
+  "POST /api/snapshot [normal]": {
+   "ctype": "application/json",
+   "json": {
+    "msg": "摄像头无画面",
+    "ok": false
+   },
+   "status": 400
+  },
+  "POST /api/vision/config [badjson]": {
+   "ctype": "application/json",
+   "json": {
+    "msg": "没有可保存的检测参数",
+    "ok": false
+   },
+   "status": 400
+  },
+  "POST /api/vision/config [normal]": {
+   "ctype": "application/json",
+   "json": {
+    "msg": "没有可保存的检测参数",
+    "ok": false
+   },
+   "status": 400
+  },
+  "POST /api/vision/resume [badjson]": {
+   "ctype": "application/json",
+   "json": {
+    "msg": "已恢复：摄像头识别结果重新接管虫量与面积占比",
+    "ok": true
+   },
+   "status": 200
+  },
+  "POST /api/vision/resume [normal]": {
+   "ctype": "application/json",
+   "json": {
+    "msg": "已恢复：摄像头识别结果重新接管虫量与面积占比",
+    "ok": true
+   },
+   "status": 200
+  },
+  "POST /api/weather/advice [badjson]": {
+   "ctype": "application/json",
+   "json_shape": {
+    "msg": "<STR>",
+    "ok": false
+   },
+   "status": 400
+  },
+  "POST /api/weather/advice [normal]": {
+   "ctype": "application/json",
+   "json_shape": {
+    "msg": "<STR>",
+    "ok": false
+   },
+   "status": 400
+  },
+  "POST /api/weather/location [badjson]": {
+   "ctype": "application/json",
+   "json_shape": {
+    "location": {
+     "city": "<STR>",
+     "city_code": "<STR>",
+     "enabled": true,
+     "parent_city": "<STR>",
+     "pinyin": "<STR>",
+     "province": "<STR>"
+    },
+    "msg": "<STR>",
+    "ok": false
+   },
+   "status": 400
+  },
+  "POST /api/weather/location [normal]": {
+   "ctype": "application/json",
+   "json_shape": {
+    "location": {
+     "city": "<STR>",
+     "city_code": "<STR>",
+     "enabled": true,
+     "parent_city": "<STR>",
+     "pinyin": "<STR>",
+     "province": "<STR>"
+    },
+    "msg": "<STR>",
+    "ok": false
+   },
+   "status": 400
+  },
+  "POST /api/weather/refresh [badjson]": {
+   "ctype": "application/json",
+   "json_shape": {
+    "msg": "<STR>",
+    "ok": true,
+    "weather": {
+     "age_s": "<NUM>",
+     "city": "<STR>",
+     "city_code": "<STR>",
+     "daily_rain_estimated": true,
+     "days": [
+      {
+       "date": "<STR>",
+       "high": "<NUM>",
+       "low": "<NUM>",
+       "rain_est": false,
+       "rain_mm": "<NUM>",
+       "type": "<STR>",
+       "week": "<STR>",
+       "wind": "<STR>"
+      },
+      {
+       "date": "<STR>",
+       "high": "<NUM>",
+       "low": "<NUM>",
+       "rain_est": false,
+       "rain_mm": "<NUM>",
+       "type": "<STR>",
+       "week": "<STR>",
+       "wind": "<STR>"
+      },
+      {
+       "date": "<STR>",
+       "high": "<NUM>",
+       "low": "<NUM>",
+       "rain_est": false,
+       "rain_mm": "<NUM>",
+       "type": "<STR>",
+       "week": "<STR>",
+       "wind": "<STR>"
+      },
+      {
+       "date": "<STR>",
+       "high": "<NUM>",
+       "low": "<NUM>",
+       "rain_est": true,
+       "rain_mm": "<NUM>",
+       "type": "<STR>",
+       "week": "<STR>",
+       "wind": "<STR>"
+      },
+      {
+       "date": "<STR>",
+       "high": "<NUM>",
+       "low": "<NUM>",
+       "rain_est": true,
+       "rain_mm": "<NUM>",
+       "type": "<STR>",
+       "week": "<STR>",
+       "wind": "<STR>"
+      },
+      {
+       "date": "<STR>",
+       "high": "<NUM>",
+       "low": "<NUM>",
+       "rain_est": true,
+       "rain_mm": "<NUM>",
+       "type": "<STR>",
+       "week": "<STR>",
+       "wind": "<STR>"
+      },
+      {
+       "date": "<STR>",
+       "high": "<NUM>",
+       "low": "<NUM>",
+       "rain_est": true,
+       "rain_mm": "<NUM>",
+       "type": "<STR>",
+       "week": "<STR>",
+       "wind": "<STR>"
+      }
+     ],
+     "fetched_at": "<STR>",
+     "fetched_ts": "<NUM>",
+     "msg": "<STR>",
+     "notes": [
+      "<STR>"
+     ],
+     "now": {
+      "aqi": "<NUM>",
+      "humidity": "<NUM>",
+      "obs_time": "<STR>",
+      "rain": "<NUM>",
+      "rain_24h": "<NUM>",
+      "temp": "<NUM>",
+      "weather": "<STR>",
+      "wind": "<STR>"
+     },
+     "ok": true,
+     "parent_city": "<STR>",
+     "province": "<STR>",
+     "rain_24h": "<NUM>",
+     "rain_48h": "<NUM>",
+     "rain_6h": "<NUM>",
+     "rain_72h": "<NUM>",
+     "rain_estimated": false,
+     "rain_location": "<STR>",
+     "sources": {
+      "daily": "<STR>",
+      "now": "<STR>",
+      "rain": "<STR>"
+     },
+     "stale": false
+    }
+   },
+   "status": 200
+  },
+  "POST /api/weather/refresh [normal]": {
+   "ctype": "application/json",
+   "json_shape": {
+    "msg": "<STR>",
+    "ok": true,
+    "weather": {
+     "age_s": "<NUM>",
+     "city": "<STR>",
+     "city_code": "<STR>",
+     "daily_rain_estimated": true,
+     "days": [
+      {
+       "date": "<STR>",
+       "high": "<NUM>",
+       "low": "<NUM>",
+       "rain_est": false,
+       "rain_mm": "<NUM>",
+       "type": "<STR>",
+       "week": "<STR>",
+       "wind": "<STR>"
+      },
+      {
+       "date": "<STR>",
+       "high": "<NUM>",
+       "low": "<NUM>",
+       "rain_est": false,
+       "rain_mm": "<NUM>",
+       "type": "<STR>",
+       "week": "<STR>",
+       "wind": "<STR>"
+      },
+      {
+       "date": "<STR>",
+       "high": "<NUM>",
+       "low": "<NUM>",
+       "rain_est": false,
+       "rain_mm": "<NUM>",
+       "type": "<STR>",
+       "week": "<STR>",
+       "wind": "<STR>"
+      },
+      {
+       "date": "<STR>",
+       "high": "<NUM>",
+       "low": "<NUM>",
+       "rain_est": true,
+       "rain_mm": "<NUM>",
+       "type": "<STR>",
+       "week": "<STR>",
+       "wind": "<STR>"
+      },
+      {
+       "date": "<STR>",
+       "high": "<NUM>",
+       "low": "<NUM>",
+       "rain_est": true,
+       "rain_mm": "<NUM>",
+       "type": "<STR>",
+       "week": "<STR>",
+       "wind": "<STR>"
+      },
+      {
+       "date": "<STR>",
+       "high": "<NUM>",
+       "low": "<NUM>",
+       "rain_est": true,
+       "rain_mm": "<NUM>",
+       "type": "<STR>",
+       "week": "<STR>",
+       "wind": "<STR>"
+      },
+      {
+       "date": "<STR>",
+       "high": "<NUM>",
+       "low": "<NUM>",
+       "rain_est": true,
+       "rain_mm": "<NUM>",
+       "type": "<STR>",
+       "week": "<STR>",
+       "wind": "<STR>"
+      }
+     ],
+     "fetched_at": "<STR>",
+     "fetched_ts": "<NUM>",
+     "msg": "<STR>",
+     "notes": [
+      "<STR>"
+     ],
+     "now": {
+      "aqi": "<NUM>",
+      "humidity": "<NUM>",
+      "obs_time": "<STR>",
+      "rain": "<NUM>",
+      "rain_24h": "<NUM>",
+      "temp": "<NUM>",
+      "weather": "<STR>",
+      "wind": "<STR>"
+     },
+     "ok": true,
+     "parent_city": "<STR>",
+     "province": "<STR>",
+     "rain_24h": "<NUM>",
+     "rain_48h": "<NUM>",
+     "rain_6h": "<NUM>",
+     "rain_72h": "<NUM>",
+     "rain_estimated": false,
+     "rain_location": "<STR>",
+     "sources": {
+      "daily": "<STR>",
+      "now": "<STR>",
+      "rain": "<STR>"
+     },
+     "stale": false
+    }
+   },
+   "status": 200
+  }
+ },
+ "meta": {
+  "case_count": 134,
+  "note": "NONCE=c67vzJjBsS 前端拆分后重录基线",
+  "skipped": {
+   "GET /api/camera/scan": "会 open 真实摄像头设备，DSHOW 抢句柄会杀进程",
+   "GET /api/gateway/auto_match": "同上",
+   "GET /api/link/ensure": "会 subprocess 启动 hemou_link.py 真实进程",
+   "GET /api/stream": "SSE 无限流，test_client 会挂住（标注 partial）",
+   "GET /api/sync/check": "会 TCP 连真实 IVS 192.168.56.1:4000",
+   "GET /api/train": "训练状态依赖真实训练目录",
+   "GET /video": "MJPEG 无限流，同上（标注 partial）",
+   "POST /api/camera": "会切换/打开真实摄像头设备",
+   "POST /api/camera/quality": "会改分辨率并重开设备",
+   "POST /api/camera/scan": "同上",
+   "POST /api/camera/switch": "会 stop+扫描+start 真实设备（交接说明 9.6-② 崩过）",
+   "POST /api/sync/reconnect": "同上，并会回写网关配置",
+   "POST /api/train": "会起训练线程加载 110MB 权重",
+   "POST /api/train/cancel": "同上"
+  }
+ }
+}

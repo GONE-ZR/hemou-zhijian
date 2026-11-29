@@ -1,0 +1,1275 @@
+{
+  "server": {
+    "host": "127.0.0.1",
+    "port": 5001,
+    "web_dist": "",
+    "ui": "legacy",
+    "open_browser": false,
+    "title": "禾眸智鉴 · 多源感知智能决策后台",
+    "auth": {
+      "enabled": false,
+      "password_hash": "",
+      "session_hours": 12,
+      "secret": ""
+    }
+  },
+  "mqtt": {
+    "host": "127.0.0.1",
+    "port": 1883,
+    "username": "",
+    "password": "",
+    "client_id": "hemou-backend-001",
+    "keepalive": 30,
+    "tls": {
+      "enabled": false,
+      "ca_cert": ""
+    },
+    "topics": {
+      "env": "testtopic/farm/sensor/env",
+      "pest": "testtopic/farm/vision/pest",
+      "cmd": "testtopic/farm/cmd/device",
+      "state": "testtopic/farm/device/state",
+      "ack": "testtopic/farm/device/ack",
+      "notify": "testtopic/farm/notify/water_fertilizer"
+    }
+  },
+  "camera": {
+    "index": 0,
+    "width": 1280,
+    "height": 720,
+    "fps": 30,
+    "jpeg_quality": 78,
+    "auto_start": true
+  },
+  "vision": {
+    "enabled": true,
+    "model_path": "models/best.pt",
+    "conf": 0.7,
+    "iou": 0.45,
+    "imgsz": 960,
+    "infer_every_n_frames": 4,
+    "frames_for_count": 5,
+    "publish_interval_s": 5,
+    "count_to_density": 1.0,
+    "area_pct_of_frame": true,
+    "categories": {
+      "pest": [
+        "earworm",
+        "borer",
+        "armyworm",
+        "aphid",
+        "cutworm",
+        "beetle",
+        "worm",
+        "bug",
+        "fly",
+        "虫",
+        "蛾",
+        "螟",
+        "蚜",
+        "蝗",
+        "甲",
+        "虱"
+      ],
+      "disease": [
+        "rust",
+        "blight",
+        "spot",
+        "smut",
+        "rot",
+        "mildew",
+        "lesion",
+        "wilt",
+        "sheath",
+        "病",
+        "锈",
+        "斑",
+        "霉",
+        "腐",
+        "枯"
+      ]
+    }
+  },
+  "plot": {
+    "name": "试验田 A1",
+    "crop": "玉米",
+    "growth_stage": "休耕期",
+    "area_mu": 1.0,
+    "crops": {
+      "玉米": {
+        "stages": [
+          "幼苗期",
+          "拔节期",
+          "抽雄期",
+          "灌浆期",
+          "成熟期"
+        ],
+        "soil_moisture": {
+          "幼苗期": [
+            55,
+            75
+          ],
+          "拔节期": [
+            60,
+            80
+          ],
+          "抽雄期": [
+            65,
+            85
+          ],
+          "灌浆期": [
+            65,
+            85
+          ],
+          "成熟期": [
+            50,
+            70
+          ]
+        },
+        "fertilizer_stages": [
+          "拔节期",
+          "抽雄期"
+        ],
+        "pest_threshold": 5.0
+      },
+      "小麦": {
+        "stages": [
+          "苗期",
+          "返青期",
+          "拔节期",
+          "抽穗扬花期",
+          "灌浆期",
+          "成熟期"
+        ],
+        "soil_moisture": {
+          "苗期": [
+            55,
+            75
+          ],
+          "返青期": [
+            60,
+            80
+          ],
+          "拔节期": [
+            60,
+            80
+          ],
+          "抽穗扬花期": [
+            65,
+            85
+          ],
+          "灌浆期": [
+            60,
+            80
+          ],
+          "成熟期": [
+            50,
+            70
+          ]
+        },
+        "fertilizer_stages": [
+          "返青期",
+          "拔节期"
+        ],
+        "pest_threshold": 4.0
+      }
+    }
+  },
+  "params": {
+    "price_yuan_per_kg": 2.4,
+    "yield_kg_per_mu": 600,
+    "pest_loss_kg_per_unit": 8.0,
+    "pest_threshold": 5.0,
+    "interval_spread": 0.25,
+    "rain_window_h": 6,
+    "humidity_steps": [
+      [
+        60,
+        1.0
+      ],
+      [
+        75,
+        1.15
+      ],
+      [
+        88,
+        1.3
+      ]
+    ],
+    "plans": {
+      "none": {
+        "name": "不防治",
+        "efficacy": 0.0,
+        "material": 0,
+        "energy": 0,
+        "labor": 0,
+        "action": null
+      },
+      "lamp": {
+        "name": "杀虫灯",
+        "efficacy": 0.35,
+        "material": 3,
+        "energy": 1,
+        "labor": 8,
+        "action": "lamp_on"
+      },
+      "spray": {
+        "name": "喷药",
+        "efficacy": 0.8,
+        "material": 10,
+        "energy": 0,
+        "labor": 10,
+        "action": "spray_on"
+      },
+      "water": {
+        "name": "喷水",
+        "efficacy": 0.2,
+        "material": 0,
+        "energy": 5,
+        "labor": 8,
+        "action": "water_on"
+      }
+    },
+    "rain_decay": {
+      "spray": 0.45,
+      "lamp": 1.0,
+      "water": 1.0
+    },
+    "wet_soil_penalty": {
+      "soil_moisture_over": 80,
+      "factor": 0.4
+    },
+    "growth": {
+      "days_ahead": 2,
+      "base_rate_per_day": 0.18,
+      "temp_opt": [
+        22,
+        30
+      ],
+      "temp_cold_factor": 0.5,
+      "temp_hot_factor": 1.15,
+      "temp_hot_over": 34,
+      "humidity_gain": 0.4
+    },
+    "pdi": {
+      "humidity_low": 50,
+      "humidity_span": 45,
+      "temp_peak": 27,
+      "temp_sigma": 8,
+      "w_humidity": 0.55,
+      "w_temp": 0.35,
+      "pest_weight": 10,
+      "fog_humidity": 85,
+      "fog_bonus": 4,
+      "levels": [
+        [
+          50,
+          "安全"
+        ],
+        [
+          75,
+          "预警"
+        ],
+        [
+          1000,
+          "高危"
+        ]
+      ]
+    },
+    "severity": {
+      "grade_labels": [
+        "0级 健康",
+        "1级 轻度发生",
+        "2级 中度发生",
+        "3级 重度发生"
+      ],
+      "thresholds": [
+        5,
+        15
+      ],
+      "spray_min_grade": 2,
+      "principles": [
+        "未检出/面积占比≈0，无需处置，按 2 小时周期继续监测。",
+        "面积占比 <5%，属轻度发生：优先物理诱杀（杀虫灯/黄板），免喷化学农药。",
+        "面积占比 5~15%，属中度发生：物理手段 + 低毒药剂，严格守安全间隔。",
+        "面积占比 >15%，属重度发生：立即化学防治并加密监测，24 小时内复核。"
+      ]
+    },
+    "baseline": {
+      "traditional_spray_interval_days": 7,
+      "traditional_efficacy": 0.8,
+      "traditional_gap_factor": 0.75,
+      "period_days": 30
+    }
+  },
+  "safety": {
+    "spray_max_per_cycle": 3,
+    "spray_min_interval_h": 48,
+    "block_on_invalid_data": true,
+    "rain_block_spray_next_h": 6
+  },
+  "platform": {
+    "name": "KPC 智慧农业实验台（v4.0.ivms · 0x2019 / 0x201A + 双插座）",
+    "source_file": "",
+    "ivms_dir": "",
+    "devices": [
+      {
+        "name": "电源 5V 2A",
+        "type": "电源",
+        "role": "给网关供电"
+      },
+      {
+        "name": "电源 12V 1A",
+        "type": "电源",
+        "role": "给继电器与执行器供电 ×4"
+      },
+      {
+        "name": "空气温度模拟器",
+        "type": "传感器",
+        "role": "空气温度（0~100℃）"
+      },
+      {
+        "name": "空气湿度模拟器",
+        "type": "传感器",
+        "role": "空气湿度（0~100%）"
+      },
+      {
+        "name": "土壤温度模拟器",
+        "type": "传感器",
+        "role": "土壤温度（0~100℃）"
+      },
+      {
+        "name": "土壤湿度模拟器",
+        "type": "传感器",
+        "role": "土壤湿度（0~100%）"
+      },
+      {
+        "name": "光照度模拟器",
+        "type": "传感器",
+        "role": "光照度（0~10000 流明）"
+      },
+      {
+        "name": "CO2浓度模拟器",
+        "type": "传感器",
+        "role": "CO2 浓度（0~10000 ppm）"
+      },
+      {
+        "name": "智能农业数据采集器",
+        "type": "采集器",
+        "role": "汇聚多路传感器，经协调器上报"
+      },
+      {
+        "name": "协调器",
+        "type": "网络",
+        "role": "ZigBee/LoRa 组网协调"
+      },
+      {
+        "name": "网关",
+        "type": "网络",
+        "role": "边缘网关，MQTT 上云"
+      },
+      {
+        "name": "继电器",
+        "type": "执行器",
+        "role": "四路继电器（节点 2003）ch1~ch4 独立通断"
+      },
+      {
+        "name": "土壤喷灌",
+        "type": "执行器",
+        "role": "继电器通道1 · 12V 供水灌溉"
+      },
+      {
+        "name": "农药喷灌",
+        "type": "执行器",
+        "role": "继电器通道2 · 12V 供药喷施"
+      },
+      {
+        "name": "杀虫灯",
+        "type": "执行器",
+        "role": "继电器通道3 · 物理诱杀"
+      },
+      {
+        "name": "照明灯",
+        "type": "执行器",
+        "role": "继电器通道4 · 田间补光"
+      }
+    ],
+    "relays": [
+      {
+        "id": 1,
+        "name": "深井主抽水泵（0x2019 ch1）",
+        "device": "深井主抽水泵",
+        "token": 1,
+        "plan": "water",
+        "cmd_on": "relay_on",
+        "cmd_off": "relay_off",
+        "auto_off_s": 120,
+        "flow_mm_per_h": 6.0,
+        "interlock": "soil_moisture_max",
+        "wired": true
+      },
+      {
+        "id": 2,
+        "name": "农药喷灌（v4.0 未接线）",
+        "device": null,
+        "token": 1,
+        "plan": null,
+        "wired": false,
+        "cmd_on": "spray_on",
+        "cmd_off": "spray_off",
+        "interlock": null
+      },
+      {
+        "id": 3,
+        "name": "杀虫灯（旧器件，未接线）",
+        "device": null,
+        "token": 1,
+        "plan": null,
+        "wired": false,
+        "cmd_on": "lamp_on",
+        "cmd_off": "lamp_off",
+        "auto_off_s": 600,
+        "interlock": null
+      },
+      {
+        "id": 4,
+        "name": "照明灯（旧器件，未接线）",
+        "device": null,
+        "token": 1,
+        "wired": false,
+        "auto_off_s": 600,
+        "cmd_on": "light_on",
+        "cmd_off": "light_off",
+        "plan": null,
+        "interlock": null
+      },
+      {
+        "id": 5,
+        "name": "备用 05",
+        "device": null,
+        "token": null,
+        "wired": false
+      },
+      {
+        "id": 6,
+        "name": "备用 06",
+        "device": null,
+        "token": null,
+        "wired": false
+      },
+      {
+        "id": 7,
+        "name": "备用 07",
+        "device": null,
+        "token": null,
+        "wired": false
+      },
+      {
+        "id": 8,
+        "name": "备用 08",
+        "device": null,
+        "token": null,
+        "wired": false
+      },
+      {
+        "id": 9,
+        "name": "玉米喷灌（核心继电器 ch2）",
+        "device": "玉米喷灌",
+        "token": 1,
+        "wired": true,
+        "interlock": "soil_moisture_max"
+      },
+      {
+        "id": 10,
+        "name": "太阳能杀虫灯（核心继电器 ch3）",
+        "device": "太阳能杀虫灯",
+        "token": 1,
+        "plan": "lamp2",
+        "wired": true
+      },
+      {
+        "id": 11,
+        "name": "次声波驱鸟火警蜂鸣器（核心继电器 ch4）",
+        "device": "次声波驱鸟火警蜂鸣器",
+        "token": 1,
+        "wired": true
+      },
+      {
+        "id": 12,
+        "name": "高杆灾害警示灯（高杆继电器 ch1）",
+        "device": "高杆灾害警示灯",
+        "token": 1,
+        "wired": true
+      },
+      {
+        "id": 13,
+        "name": "机井首部电磁锁（高杆继电器 ch2）",
+        "device": "机井首部电磁锁",
+        "token": 1,
+        "wired": true
+      },
+      {
+        "id": 14,
+        "name": "排涝强排泵口（智能插座 802E）",
+        "device": "排涝强排泵口",
+        "token": 1,
+        "wired": true
+      },
+      {
+        "id": 15,
+        "name": "水肥滴灌喷头（智能插座 802F）",
+        "device": "水肥滴灌喷头",
+        "token": 1,
+        "wired": true
+      }
+    ],
+    "interlock": {
+      "soil_moisture_max": 74.0,
+      "night_light_max": 1200.0,
+      "enabled": true
+    }
+  },
+  "agronomy": {
+    "field_capacity_mm": 40,
+    "et_mm_per_day": 4.5,
+    "leakage_mm_per_day": 1.0,
+    "rain_recent_h": 24,
+    "rain_forecast_h": 48,
+    "irrigation_trigger_rain_mm": 5,
+    "fertilizer_hold_rain_mm": 10,
+    "initial_soil_estimate": 62,
+    "et_temp_ref": 20,
+    "et_temp_gain": 0.03,
+    "et_light_half": 20000,
+    "night_light_max": 1200
+  },
+  "simulator": {
+    "auto_fallback": true,
+    "enabled": true,
+    "interval_s": 3,
+    "base_temp": 26,
+    "base_humidity": 70,
+    "base_soil": 58,
+    "base_soil_temp": 22,
+    "base_co2": 520
+  },
+  "dataset": {
+    "auto_save": true,
+    "auto_save_empty": true,
+    "auto_save_bg_ratio": 0.2,
+    "save_dir": "data/samples",
+    "save_interval_s": 20,
+    "auto_save_min_conf": 0.7,
+    "auto_save_all_boxes": true,
+    "auto_save_min_sharp": 50.0,
+    "auto_save_min_bright": 40.0,
+    "auto_save_dedup_hamming": 8,
+    "auto_save_class_conf": {}
+  },
+  "llm": {
+    "enabled": false,
+    "base_url": "https://api.deepseek.com/v1",
+    "api_key": "",
+    "model": "deepseek-chat",
+    "temperature": 0.4,
+    "timeout_s": 90,
+    "max_tokens": 2048,
+    "allow_local": false
+  },
+  "storage": {
+    "sqlite_path": "data/hemou.db",
+    "snapshot_dir": "data/shots",
+    "keep_mqtt_rows": 5000,
+    "keep_sensor_rows": 20000
+  },
+  "security": {
+    "encrypt_secrets": true,
+    "warn_plaintext": true
+  },
+  "stream": {
+    "min_interval_s": 0.15
+  },
+  "market": {
+    "provider": "manual",
+    "api_url": "",
+    "api_key": "",
+    "crop": "玉米",
+    "timeout_s": 3
+  },
+  "link": {
+    "telemetry_stale_s": 300
+  },
+  "canvas": {
+    "random_mode": true,
+    "note": "画布跑的是随机参数工程：每次读到的都是新随机值。开 true 时，自检用网关同源数据比对（网页=画布最近一帧），不再因瞬时抖动误报未同步，也不会自动重启网关。"
+  },
+  "weather": {
+    "enabled": true,
+    "city": "川汇",
+    "city_code": "101181411",
+    "pinyin": "Zhoukou",
+    "province": "河南",
+    "parent_city": "周口",
+    "days": 7,
+    "cache_min": 30,
+    "timeout_s": 12,
+    "use_wttr": true,
+    "feed_rain_forecast": true
+  },
+  "autopilot": {
+    "rules": [
+      {
+        "id": "drought_pump",
+        "name": "精准抗旱抽水",
+        "level": "prod",
+        "priority": 40,
+        "when": {
+          "all": [
+            {
+              "field": "soil_moisture",
+              "lt": 38
+            },
+            {
+              "field": "water_temp",
+              "gte": 10
+            }
+          ]
+        },
+        "exit_when": {
+          "any": [
+            {
+              "field": "soil_moisture",
+              "gte": 60
+            }
+          ]
+        },
+        "then": [
+          {
+            "device": "深井主抽水泵",
+            "action": "on"
+          },
+          {
+            "device": "微喷",
+            "action": "on"
+          }
+        ],
+        "exit_then": [
+          {
+            "device": "深井主抽水泵",
+            "action": "off"
+          },
+          {
+            "device": "微喷",
+            "action": "off"
+          }
+        ],
+        "verify": {
+          "field": "pump_rpm",
+          "op": "gt",
+          "value": 50,
+          "after_s": 3.0
+        },
+        "on_verify_fail": [
+          {
+            "device": "深井主抽水泵",
+            "action": "off"
+          }
+        ],
+        "min_hold_s": 30,
+        "cooldown_s": 60
+      },
+      {
+        "id": "drought_hold_cold",
+        "name": "水温过低延迟抽水（蓄温防僵苗）",
+        "level": "info",
+        "priority": 10,
+        "when": {
+          "all": [
+            {
+              "field": "soil_moisture",
+              "lt": 38
+            },
+            {
+              "field": "water_temp",
+              "lt": 10
+            }
+          ]
+        },
+        "exit_when": {
+          "any": [
+            {
+              "field": "water_temp",
+              "gte": 10
+            },
+            {
+              "field": "soil_moisture",
+              "gte": 60
+            }
+          ]
+        },
+        "then": [
+          {
+            "action": "note",
+            "text": "土湿偏低但水温过低，延迟抽水蓄温防僵苗"
+          }
+        ],
+        "cooldown_s": 300
+      },
+      {
+        "id": "nh3_topdress",
+        "name": "缺氮追肥",
+        "level": "prod",
+        "priority": 40,
+        "when": {
+          "all": [
+            {
+              "field": "nh3",
+              "lt": 32
+            },
+            {
+              "field": "fert_weight",
+              "gte": 800
+            }
+          ]
+        },
+        "exit_when": {
+          "any": [
+            {
+              "field": "nh3",
+              "gte": 45
+            }
+          ]
+        },
+        "then": [
+          {
+            "device": "注肥",
+            "action": "on"
+          }
+        ],
+        "exit_then": [
+          {
+            "device": "注肥",
+            "action": "off"
+          }
+        ],
+        "verify": {
+          "field": "pump_rpm",
+          "op": "gt",
+          "value": 50,
+          "after_s": 3.0
+        },
+        "on_verify_fail": [
+          {
+            "device": "注肥",
+            "action": "off"
+          }
+        ],
+        "min_hold_s": 20,
+        "cooldown_s": 60
+      },
+      {
+        "id": "fert_dry_run_guard",
+        "name": "肥桶将空切断注肥泵（防干烧）",
+        "level": "fault",
+        "priority": 50,
+        "when": {
+          "all": [
+            {
+              "field": "fert_weight",
+              "lte": 500
+            }
+          ]
+        },
+        "exit_when": {
+          "any": [
+            {
+              "field": "fert_weight",
+              "gte": 800
+            }
+          ]
+        },
+        "then": [
+          {
+            "device": "注肥",
+            "action": "off"
+          }
+        ],
+        "note_always": true,
+        "cooldown_s": 120
+      },
+      {
+        "id": "ph_interlock",
+        "name": "酸碱异常拦截",
+        "level": "fault",
+        "priority": 55,
+        "when": {
+          "any": [
+            {
+              "field": "ph",
+              "lt": 5.5
+            },
+            {
+              "field": "ph",
+              "gt": 8.5
+            }
+          ]
+        },
+        "exit_when": {
+          "all": [
+            {
+              "field": "ph",
+              "gte": 5.5
+            },
+            {
+              "field": "ph",
+              "lte": 8.5
+            }
+          ]
+        },
+        "then": [
+          {
+            "device": "深井主抽水泵",
+            "action": "off"
+          },
+          {
+            "device": "注肥",
+            "action": "off"
+          },
+          {
+            "device": "高杆",
+            "action": "on"
+          }
+        ],
+        "exit_then": [
+          {
+            "device": "高杆",
+            "action": "off"
+          }
+        ],
+        "cooldown_s": 30
+      },
+      {
+        "id": "pump_stall",
+        "name": "泵卡堵/缺相急停",
+        "level": "fault",
+        "priority": 60,
+        "when": {
+          "all": [
+            {
+              "field": "pump_rpm",
+              "lte": 5
+            }
+          ]
+        },
+        "exit_when": {
+          "any": [
+            {
+              "field": "pump_rpm",
+              "gte": 50
+            }
+          ]
+        },
+        "then": [
+          {
+            "device": "深井主抽水泵",
+            "action": "off"
+          },
+          {
+            "device": "注肥",
+            "action": "off"
+          },
+          {
+            "device": "高杆",
+            "action": "on"
+          }
+        ],
+        "delay_s": 3,
+        "cooldown_s": 60
+      },
+      {
+        "id": "storm_warn",
+        "name": "低气压强对流预警",
+        "level": "info",
+        "priority": 15,
+        "when": {
+          "all": [
+            {
+              "field": "pressure",
+              "lt": 98.5
+            }
+          ]
+        },
+        "exit_when": {
+          "any": [
+            {
+              "field": "pressure",
+              "gte": 99.5
+            }
+          ]
+        },
+        "then": [
+          {
+            "action": "note",
+            "text": "气压 98.5kPa 以下，注意强对流天气"
+          }
+        ],
+        "cooldown_s": 600
+      },
+      {
+        "id": "flood_drain",
+        "name": "沟渠超标强排",
+        "level": "flood",
+        "priority": 60,
+        "when": {
+          "all": [
+            {
+              "field": "level",
+              "gte": 850
+            }
+          ]
+        },
+        "exit_when": {
+          "any": [
+            {
+              "field": "level",
+              "lte": 500
+            }
+          ]
+        },
+        "then": [
+          {
+            "device": "深井主抽水泵",
+            "action": "off"
+          },
+          {
+            "device": "微喷",
+            "action": "off"
+          },
+          {
+            "device": "强排",
+            "action": "on"
+          },
+          {
+            "device": "高杆",
+            "action": "on"
+          }
+        ],
+        "exit_then": [
+          {
+            "device": "强排",
+            "action": "off"
+          },
+          {
+            "device": "高杆",
+            "action": "off"
+          }
+        ],
+        "min_hold_s": 60,
+        "cooldown_s": 30
+      },
+      {
+        "id": "gate_check",
+        "name": "闸门未开却引水校核",
+        "level": "fault",
+        "priority": 52,
+        "when": {
+          "all": [
+            {
+              "field": "gate_pos",
+              "lte": 5
+            },
+            {
+              "field": "soil_moisture",
+              "lt": 38
+            }
+          ]
+        },
+        "exit_when": {
+          "any": [
+            {
+              "field": "gate_pos",
+              "gte": 50
+            }
+          ]
+        },
+        "then": [
+          {
+            "device": "深井主抽水泵",
+            "action": "off"
+          },
+          {
+            "action": "note",
+            "text": "闸门开度 0mm，无法引水，已停泵"
+          }
+        ],
+        "delay_s": 5,
+        "cooldown_s": 120
+      },
+      {
+        "id": "lodging",
+        "name": "倒伏判定（风振+倾角）",
+        "level": "fault",
+        "priority": 58,
+        "when": {
+          "all": [
+            {
+              "field": "angle",
+              "gte": 30
+            },
+            {
+              "field": "vibration",
+              "gte": 1
+            }
+          ]
+        },
+        "exit_when": {
+          "any": [
+            {
+              "field": "angle",
+              "lt": 15
+            }
+          ]
+        },
+        "then": [
+          {
+            "device": "高杆",
+            "action": "on"
+          },
+          {
+            "action": "note",
+            "text": "倾角≥30° 且有风振，判定真倒伏"
+          }
+        ],
+        "exit_then": [
+          {
+            "device": "高杆",
+            "action": "off"
+          }
+        ],
+        "delay_s": 3,
+        "cooldown_s": 120
+      },
+      {
+        "id": "fire_three_source",
+        "name": "火灾多源交叉确认",
+        "level": "fire",
+        "priority": 80,
+        "when": {
+          "any": [
+            {
+              "field": "flame",
+              "gte": 1
+            },
+            {
+              "field": "smoke",
+              "gte": 1
+            },
+            {
+              "field": "pm25",
+              "gte": 260
+            }
+          ]
+        },
+        "exit_when": {
+          "all": [
+            {
+              "field": "flame",
+              "lt": 1
+            },
+            {
+              "field": "smoke",
+              "lt": 1
+            },
+            {
+              "field": "pm25",
+              "lt": 150
+            }
+          ]
+        },
+        "then": [
+          {
+            "device": "蜂鸣",
+            "action": "on"
+          },
+          {
+            "device": "高杆",
+            "action": "on"
+          },
+          {
+            "device": "微喷",
+            "action": "on"
+          },
+          {
+            "device": "深井主抽水泵",
+            "action": "off"
+          },
+          {
+            "device": "注肥",
+            "action": "off"
+          }
+        ],
+        "exit_then": [
+          {
+            "device": "蜂鸣",
+            "action": "off"
+          }
+        ],
+        "cooldown_s": 20
+      },
+      {
+        "id": "night_lamp",
+        "name": "天黑自动开杀虫灯",
+        "level": "prod",
+        "priority": 30,
+        "when": {
+          "all": [
+            {
+              "field": "light",
+              "lt": 40
+            }
+          ]
+        },
+        "exit_when": {
+          "any": [
+            {
+              "field": "light",
+              "gte": 200
+            }
+          ]
+        },
+        "then": [
+          {
+            "device": "杀虫灯",
+            "action": "on"
+          }
+        ],
+        "exit_then": [
+          {
+            "device": "杀虫灯",
+            "action": "off"
+          }
+        ],
+        "cooldown_s": 300
+      },
+      {
+        "id": "bird_scare",
+        "name": "鸟害驱离",
+        "level": "prod",
+        "priority": 30,
+        "when": {
+          "all": [
+            {
+              "field": "sound",
+              "gte": 1
+            }
+          ]
+        },
+        "exit_when": {
+          "any": [
+            {
+              "field": "sound",
+              "lt": 1
+            }
+          ]
+        },
+        "then": [
+          {
+            "device": "蜂鸣",
+            "action": "on"
+          }
+        ],
+        "exit_then": [
+          {
+            "device": "蜂鸣",
+            "action": "off"
+          }
+        ],
+        "cooldown_s": 60
+      },
+      {
+        "id": "perimeter",
+        "name": "周界光栅侵入",
+        "level": "flood",
+        "priority": 65,
+        "when": {
+          "any": [
+            {
+              "field": "beam",
+              "gte": 1
+            }
+          ]
+        },
+        "exit_when": {
+          "all": [
+            {
+              "field": "beam",
+              "lt": 1
+            }
+          ]
+        },
+        "then": [
+          {
+            "device": "蜂鸣",
+            "action": "on"
+          },
+          {
+            "device": "电磁锁",
+            "action": "on"
+          }
+        ],
+        "exit_then": [
+          {
+            "device": "电磁锁",
+            "action": "off"
+          }
+        ],
+        "cooldown_s": 30
+      },
+      {
+        "id": "estop",
+        "name": "田头紧急停泵",
+        "level": "estop",
+        "priority": 100,
+        "when": {
+          "any": [
+            {
+              "field": "estop",
+              "gte": 1
+            }
+          ]
+        },
+        "exit_when": {
+          "all": [
+            {
+              "field": "estop",
+              "lt": 1
+            }
+          ]
+        },
+        "then": [
+          {
+            "device": "深井主抽水泵",
+            "action": "off"
+          },
+          {
+            "device": "注肥",
+            "action": "off"
+          },
+          {
+            "device": "强排",
+            "action": "off"
+          },
+          {
+            "device": "微喷",
+            "action": "off"
+          },
+          {
+            "device": "蜂鸣",
+            "action": "on"
+          }
+        ],
+        "cooldown_s": 5
+      }
+    ]
+  }
+}

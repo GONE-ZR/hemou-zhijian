@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>禾眸智鉴 · 操作员登录</title>
+<style>
+  :root {
+    --serif: "Songti SC", "SimSun", Georgia, serif;
+    --sans: "PingFang SC", "Microsoft YaHei", "Segoe UI", Helvetica, sans-serif;
+    --mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+    --bg: #121410;
+    --line: rgba(255, 255, 255, 0.10);
+    --fg: #f4f4f5;
+    --fg-2: #a1a1aa;
+    --fg-3: #71717a;
+    --cy: #a3c06b;
+    --ok: #8fb95e;
+    --bad: #e07a5f;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.7;
+  }
+  .login-card {
+    width: 100%;
+    max-width: 380px;
+    padding: 32px 28px 24px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: #181b14;
+    box-shadow: 0 18px 44px -34px rgba(0, 0, 0, 0.9);
+  }
+  .brand {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 4px;
+  }
+  .brand h1 {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+  .brand span {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--fg-3);
+    letter-spacing: 0.02em;
+  }
+  .sub {
+    margin: 0 0 24px;
+    font-size: 12.5px;
+    color: var(--fg-2);
+  }
+  label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 12px;
+    color: var(--fg-3);
+    letter-spacing: 0.04em;
+  }
+  input[type="password"] {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.035);
+    color: var(--fg);
+    font-family: var(--sans);
+    font-size: 15px;
+    letter-spacing: 0.06em;
+    outline: none;
+    transition: border-color 0.15s ease;
+  }
+  input[type="password"]:focus { border-color: var(--cy); }
+  button {
+    width: 100%;
+    margin-top: 16px;
+    padding: 11px 12px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: #a3c06b;
+    color: #1a1d10;
+    font-weight: 600;
+    font-family: var(--sans);
+    font-size: 14px;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: background 0.15s ease, opacity 0.15s ease;
+  }
+  button:hover { background: #b0cd7d; }
+  button:disabled { opacity: 0.5; cursor: default; }
+  .msg {
+    min-height: 20px;
+    margin: 12px 0 0;
+    font-size: 12.5px;
+    color: var(--fg-2);
+  }
+  .msg.bad { color: var(--bad); }
+  .msg.ok { color: var(--ok); }
+  .hint {
+    margin: 18px 0 0;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+    font-size: 11.5px;
+    line-height: 1.75;
+    color: var(--fg-3);
+  }
+  .hint code {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--fg-2);
+  }
+  .hint a { color: var(--cy); text-decoration: none; }
+  .hint a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+  <form class="login-card" id="loginForm" autocomplete="on">
+    <div class="brand">
+      <h1>禾眸智鉴</h1>
+      <span>操作员入口</span>
+    </div>
+    <p class="sub">这台看板已开启口令登录，请输入操作员口令。</p>
+
+    <label for="password">操作员口令</label>
+    <input type="password" id="password" name="password" autocomplete="current-password"
+           placeholder="输入口令" autofocus required />
+
+    <button type="submit" id="btnLogin">进入看板</button>
+    <p class="msg" id="msg">正在检查登录状态…</p>
+
+    <p class="hint" id="hintBox">
+      首次启动自动生成的口令在 <code>data/操作员口令.txt</code>，
+      控制台启动日志里也会打印一次。登录后可在「系统安全」页修改。
+    </p>
+    <p class="hint" id="offHint" hidden>
+      当前没有开启口令登录（只绑 127.0.0.1）。
+      <a href="http://127.0.0.1:5001/">直接进入看板</a><br />
+      如果是从文件管理器双击打开的本页，请改为访问 <code>http://127.0.0.1:5001/</code>。
+    </p>
+  </form>
+
+<script>
+(function () {
+  var form = document.getElementById('loginForm');
+  var input = document.getElementById('password');
+  var btn = document.getElementById('btnLogin');
+  var msg = document.getElementById('msg');
+
+  function say(text, kind) {
+    msg.textContent = text || '';
+    msg.className = 'msg' + (kind ? ' ' + kind : '');
+  }
+
+  // 已经是登录态就不要再让用户输一遍；不是登录态则按状态给出提示
+  fetch('/api/auth/status', { cache: 'no-store' })
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      var a = d && d.auth;
+      if (!a) { say('登录状态异常，可以直接尝试输入口令'); return; }
+      if (a.logged_in) {
+        say('当前无需登录，正在返回看板…', 'ok');
+        location.replace('/');
+        return;
+      }
+      if (!a.required) {
+        // 理论上不会走到这里：未强制登录时 logged_in 一定为 true
+        document.getElementById('offHint').hidden = false;
+        say('口令登录未开启');
+        return;
+      }
+      if (!a.has_password) {
+        say('服务端还没有口令：重启后台会自动生成，并写入 data/操作员口令.txt', 'bad');
+      } else {
+        say('请输入操作员口令');
+      }
+    })
+    .catch(function () {
+      say('连不上后台服务。请先运行 python app.py，或直接打开 http://127.0.0.1:5001/。', 'bad');
+      document.getElementById('offHint').hidden = false;
+    });
+
+  form.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var pw = input.value;
+    if (!pw) { say('请输入口令', 'bad'); input.focus(); return; }
+    btn.disabled = true;
+    say('正在验证…');
+    fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password: pw })
+    })
+      .then(function (r) { return r.json().then(function (d) { return { st: r.status, d: d }; }); })
+      .then(function (res) {
+        if (res.d && res.d.ok) {
+          say('登录成功，正在进入…', 'ok');
+          location.replace('/');
+          return;
+        }
+        btn.disabled = false;
+        input.select();
+        say((res.d && res.d.msg) || '登录失败', 'bad');
+      })
+      .catch(function () {
+        btn.disabled = false;
+        say('无法连接后台服务，请确认 python app.py 还在运行', 'bad');
+      });
+  });
+})();
+</script>
+</body>
+</html>

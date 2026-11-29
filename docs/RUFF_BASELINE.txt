@@ -1,0 +1,43 @@
+# ruff 存量基线（业务代码口径：app.py / core / gateway / mcp / 根脚本）
+# 生成方式：python scripts/ruff_histogram.py --root <旧代码目录> --write-baseline
+TOTAL 958
+B010 2
+B023 1
+BLE001 169
+C401 1
+C408 1
+F401 4
+F601 6
+F841 2
+FURB161 1
+FURB167 10
+I001 12
+PERF102 2
+PIE808 2
+PIE810 3
+PLR0124 2
+PLW0602 1
+PLW1510 6
+RUF012 3
+RUF034 1
+RUF046 12
+RUF059 6
+RUF100 23
+S110 43
+S112 5
+SIM102 4
+SIM114 1
+SIM115 11
+SIM117 1
+SIM201 1
+UP006 107
+UP009 31
+UP018 1
+UP031 435
+UP035 11
+UP041 8
+UP045 29
+ALLOW F401 5 再导出语句（from kv_decode/ivs_client import ...）在网关新模块里被算未使用；noqa 已标，剩 5 条为 --also 搬走的常量
+ALLOW F841 1 create_app 里的 cfg = app_state.cfg 随路由搬走不再被使用，保留原样
+ALLOW RUF100 15 新增 import 行沿用文件既有 # noqa: E402/F401 约定（app 7 + routes 6 + 网关 2）
+ALLOW UP035 12 新模块按「原样复制 import」纪律复制了源文件的 typing 导入（Dict/List/Optional），每文件各计一次

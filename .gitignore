@@ -1,0 +1,42 @@
+# ===== 本地配置（含密钥，绝不入库；首次运行由 config.example.json 自动生成）=====
+config.json
+config.local.json
+
+# ===== 数据区（真实业务数据，不进版本库）=====
+data/
+
+# ===== 模型权重（大二进制，本地保留）=====
+models/*.pt
+models/*.onnx
+models/*.engine
+
+# ===== Python 缓存 =====
+__pycache__/
+*.py[cod]
+*.pyd
+.pytest_cache/
+.ruff_cache/
+
+# ===== 上一轮整理残留（文件保留在磁盘，不进版本库）=====
+_优化前备份-*/
+*.step1bak_*
+*.bak-*
+*.bak
+
+# ===== 测试用数据副本（隔离区，不进版本库）=====
+data_test/
+.testsandbox/
+dist/
+build/
+
+# ===== 编辑器 / 系统 =====
+.vscode/
+.idea/
+desktop.ini
+Thumbs.db
+
+# 一次性工具（含 node_modules，不进版本库）
+.tools/
+.testsandbox_live/
+.oldsrc/
+.testsandbox_old/

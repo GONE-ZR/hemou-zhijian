@@ -1,0 +1,152 @@
+# 禾眸智鉴 · Hemou Zhijian
+
+> 仿真优先的智慧农业病虫害 AI 预警与决策后端。
+> 没有仿真平台、没有摄像头、没有真实传感器，也能完整跑通「感知 → 决策 → 执行」闭环。
+
+[![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
+
+---
+
+## 这是什么
+
+一套面向设施农业 / 大田场景的单机后台：
+
+- **感知**：MQTT 接收环境与虫情数据；USB 摄像头 + YOLOv8 分割模型识别虫口数与病斑面积
+- **决策**：PDI 前哨指数、四方案净收益比较、未来趋势预测、置信区间、人工确认后下发
+- **执行**：按继电器映射下发喷灌 / 喷药 / 杀虫灯 / 照明指令，带联锁与安全阈值
+- **看板**：单端口 Web 看板（SSE 实时推送），支持历史曲线、告警、处方、模型热切换
+- **留样**：自动保存识别图与标注，形成可持续迭代的数据集
+
+设计上刻意把**仿真**作为参考实现：仓库自带数据发生器，开箱即可演示；
+真实硬件通过 **MQTT 话题契约**接入，不需要改后端代码。
+
+## 架构
+
+```text
+真实传感器 / 仿真平台(IVS) / 脚本
+              │  MQTT（环境、虫量）
+              ▼
+       ┌──────────────┐      USB 摄像头
+       │  MQTT Bridge │◄──────────┐
+       └──────┬───────┘           │
+              │                   ▼
+              │            ┌─────────────┐
+              │            │ YOLOv8 推理 │
+              │            └──────┬──────┘
+              ▼                   ▼
+       ┌────────────────────────────────┐
+       │ 决策引擎（PDI / 净收益 / 预测） │
+       └──────────────┬─────────────────┘
+                      │
+          ┌───────────┼────────────┐
+          ▼           ▼            ▼
+      SQLite 存储   SSE/HTTP     MQTT 指令
+                   看板(5001)   继电器/执行器
+```
+
+## 快速开始
+
+环境：Windows 10/11 + Python 3.11（其他系统可跑，DPAPI 密钥加密会自动降级）。
+
+```powershell
+git clone https://github.com/GONE-ZR/hemou-zhijian.git
+cd hemou-zhijian
+python -m pip install -r requirements.txt
+
+copy config.example.json config.json
+python app.py
+```
+
+打开 <http://127.0.0.1:5001/>。
+
+首次启动若没有 `config.json`，程序会自动从 `config.example.json` 生成一份。
+默认 `simulator.enabled = true`：即使没有 MQTT、没有摄像头、没有模型，也会产生演示数据并跑通决策链路。
+
+> 摄像头和模型都是可选的。没有摄像头时视觉通道会提示离线，环境与虫情仍由模拟器驱动。
+
+## 三种运行模式
+
+| 模式 | 需要什么 | 适用场景 |
+| --- | --- | --- |
+| 纯仿真（默认） | 只要 Python | 体验、开发、比赛演示 |
+| 仿真 + 摄像头 | USB 摄像头 + `models/best.pt` | 演示识别与留样 |
+| 接真实硬件 | MQTT Broker + 你自己的传感器适配器 | 真实农田 / 实验台 |
+
+## 模型
+
+模型权重不随仓库分发。请二选一：
+
+1. 从本项目的 **Releases** 下载演示权重，放到 `models/best.pt`
+2. 使用你自己训练的 YOLOv8 分割权重，在「模型管理」页面上传并热切换
+
+没有 `models/best.pt` 时，视觉检测不可用，但仿真链路仍然完整。
+
+## 接入真实传感器
+
+后端只认 MQTT 话题，不关心数据来自仿真平台、PLC 还是树莓派。话题可在 `config.json → mqtt.topics`
+里改，默认值如下：
+
+| 方向 | 话题 | 用途 |
+| --- | --- | --- |
+| 上行 | `testtopic/farm/sensor/env` | 环境数据（温度、湿度、土壤、光照、CO₂ 等） |
+| 上行 | `testtopic/farm/vision/pest` | 虫口数 / 病斑面积 |
+| 下行 | `testtopic/farm/cmd/device` | 控制指令（喷灌、喷药、杀虫灯、照明） |
+| 上行 | `testtopic/farm/device/state` | 设备状态 |
+| 上行 | `testtopic/farm/device/ack` | 执行回执 |
+| 上行 | `testtopic/farm/notify/water_fertilizer` | 水肥农事提醒 |
+
+接入步骤：
+
+1. 起一个 MQTT Broker（本机可用 Mosquitto，默认 `127.0.0.1:1883`）
+2. 让你的传感器/网关按上表发布 JSON 数据
+3. 在 `config.json` 里填 Broker 地址、账号、话题前缀
+4. 重启后台，在「平台设备」页确认数据已入库
+
+`gateway/` 目录是 **IVS 虚拟仿真平台适配器示例**，不是必需组件。
+真实硬件不需要它，直接对接 MQTT 即可。
+
+> 执行类指令会驱动真实继电器。请先在无负载条件下验证，再接入喷药/灌溉设备；
+> 默认只监听 `127.0.0.1`，对外提供服务前务必开启口令鉴权并配置 HTTPS 反向代理。
+
+## 配置
+
+- `config.example.json`：完整配置模板（不含密钥）
+- `config.json`：本地配置，首次运行自动生成，已加入 `.gitignore`
+- 密钥（MQTT 密码、LLM API Key）在 Windows 上用 DPAPI 加密后落盘，换机器后需要重新填写
+- 模型、数据集、日志、SQLite 都在 `data/`，不会进版本库
+
+## 目录结构
+
+```text
+app.py                 入口：配置装配、应用创建、启动
+core/                  业务模块（决策、视觉、存储、MQTT、鉴权、路由）
+gateway/               IVS 仿真平台适配器示例（可选）
+web/                   看板前端（HTML + CSS + JS）
+models/                模型权重目录（不入库）
+scripts/               验收与诊断脚本
+tests/                 冒烟测试与接口快照
+docs/                  维护手册、数据形态、打包说明
+```
+
+## 测试
+
+```powershell
+python scripts/verify_all.py
+```
+
+包含沙箱重建、导入冒烟、接口快照比对、主链路冒烟与桌面形态检查。
+需要额外安装 `ruff`；没有 ruff 时可以先跑 `tests/smoke` 下的两个用例。
+
+## 许可证
+
+本项目使用 **GNU AGPL v3.0**，见 [LICENSE](LICENSE)。
+选择 AGPL 是因为视觉部分依赖 [Ultralytics](https://github.com/ultralytics/ultralytics)（AGPL-3.0）。
+如果你在网络上提供本项目的服务，需要按 AGPL 第 13 条向使用者提供对应源码。
+
+第三方组件与许可证见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+
+## 免责声明
+
+本项目用于科研、教学与技术验证，**不构成农药施用建议**。
+任何涉及实际施药、灌溉和设备控制的决策，应由具备资质的农技人员复核，
+并遵守当地农药登记、安全间隔期与环保法规。

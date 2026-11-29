@@ -1,0 +1,1048 @@
+{
+ "_is_relay_channel_on": {
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ "_merge_runtime_config": {
+  "error": "TypeError: _merge_runtime_config() takes 1 positional argument but 2 were given"
+ },
+ "_normalize_registry": {
+  "ok": {
+   "actuators": [
+    {
+     "builtin": false,
+     "channels": [
+      {
+       "ch": 1,
+       "desc": "自定义继电器通道",
+       "icon": "⚡",
+       "ivs_widget": "",
+       "name": "通道 1"
+      },
+      {
+       "ch": 2,
+       "desc": "自定义继电器通道",
+       "icon": "⚡",
+       "ivs_widget": "",
+       "name": "通道 2"
+      },
+      {
+       "ch": 3,
+       "desc": "自定义继电器通道",
+       "icon": "⚡",
+       "ivs_widget": "",
+       "name": "通道 3"
+      },
+      {
+       "ch": 4,
+       "desc": "自定义继电器通道",
+       "icon": "⚡",
+       "ivs_widget": "",
+       "name": "通道 4"
+      }
+     ],
+     "enabled": true,
+     "id": "relay_group_0_<SFX>",
+     "ivs_addr": "2001",
+     "kind": "relay_group",
+     "name": "继电器1",
+     "relay_alias": "group_0_<SFX>",
+     "zone": "自定义区"
+    }
+   ],
+   "interlocks": [
+    {
+     "actuator_id": "",
+     "blocked_action": "ON",
+     "channel": 1,
+     "enabled": true,
+     "id": "rule_0_<SFX>",
+     "message": "触发 L1 边缘安全联锁拦截",
+     "metric_key": "",
+     "name": "防淹",
+     "operator": ">",
+     "threshold": 0.0
+    }
+   ],
+   "sensors": [
+    {
+     "builtin": false,
+     "chart_color": "#f59e0b",
+     "chart_visible": true,
+     "dev_type": "0x31",
+     "enabled": true,
+     "field": "value",
+     "icon": "🧪",
+     "id": "virtual_temp",
+     "ivs_addr": "1",
+     "max_threshold": null,
+     "metric_key": "temp",
+     "min_threshold": null,
+     "name": "温度",
+     "sim_max": 100.0,
+     "sim_min": 0.0,
+     "sim_mode": "manual",
+     "sim_step": 1.0,
+     "sim_value": 50.0,
+     "source_type": "virtual",
+     "unit": "",
+     "value_type": "number",
+     "zone": "自定义区"
+    }
+   ]
+  }
+ },
+ "build_default_device_registry": {
+  "ok": {
+   "actuators": [
+    {
+     "builtin": true,
+     "channels": [
+      {
+       "ch": 1,
+       "desc": "低土壤墒情根区精准补水",
+       "icon": "💧",
+       "ivs_widget": "土壤喷灌",
+       "name": "土壤喷灌"
+      },
+      {
+       "ch": 2,
+       "desc": "玉米螟/蚜虫等靶向喷药处置",
+       "icon": "🧪",
+       "ivs_widget": "农药喷灌",
+       "name": "农药喷灌"
+      },
+      {
+       "ch": 3,
+       "desc": "1级轻度虫害物理诱杀(0化学农药)",
+       "icon": "💡",
+       "ivs_widget": "杀虫灯",
+       "name": "杀虫灯"
+      },
+      {
+       "ch": 4,
+       "desc": "田间补光/夜间作业照明",
+       "icon": "🔆",
+       "ivs_widget": "照明灯",
+       "name": "照明灯"
+      }
+     ],
+     "enabled": true,
+     "id": "relay_03",
+     "ivs_addr": "2003",
+     "kind": "relay_group",
+     "name": "继电器组 03 · 田间四路执行器",
+     "relay_alias": "03",
+     "zone": "夏玉米核心示范田"
+    }
+   ],
+   "interlocks": [
+    {
+     "actuator_id": "relay_03",
+     "blocked_action": "ON",
+     "channel": 1,
+     "enabled": true,
+     "id": "soil_hum_irrigation_lock",
+     "message": "土壤湿度 > 75%，L1 边缘安全联锁拦截开启土壤喷灌防沤根",
+     "metric_key": "soil_hum",
+     "name": "土壤高湿防涝灌溉联锁 (L1)",
+     "operator": ">",
+     "threshold": 75.0
+    },
+    {
+     "actuator_id": "relay_03",
+     "blocked_action": "ON",
+     "channel": 2,
+     "enabled": true,
+     "id": "soil_hum_spray_lock",
+     "message": "土壤湿度 > 75%，L1 边缘安全联锁拦截开启农药喷灌防涝害",
+     "metric_key": "soil_hum",
+     "name": "土壤高湿防涝喷药联锁 (L1)",
+     "operator": ">",
+     "threshold": 75.0
+    }
+   ],
+   "sensors": [
+    {
+     "builtin": true,
+     "chart_color": "#f59e0b",
+     "chart_visible": true,
+     "dev_type": "0x31",
+     "enabled": true,
+     "field": "air_temp",
+     "icon": "🌡️",
+     "id": "ivs_air_temp",
+     "ivs_addr": "*",
+     "max_threshold": 35.0,
+     "metric_key": "air_temp",
+     "min_threshold": 15.0,
+     "name": "空气温度",
+     "sim_max": 45.0,
+     "sim_min": 5.0,
+     "sim_mode": "random_walk",
+     "sim_step": 0.5,
+     "sim_value": 27.5,
+     "source_type": "ivs",
+     "unit": "°C",
+     "value_type": "number",
+     "zone": "夏玉米核心示范田"
+    },
+    {
+     "builtin": true,
+     "chart_color": "#38bdf8",
+     "chart_visible": true,
+     "dev_type": "0x31",
+     "enabled": true,
+     "field": "air_hum",
+     "icon": "💧",
+     "id": "ivs_air_hum",
+     "ivs_addr": "*",
+     "max_threshold": 78.0,
+     "metric_key": "air_hum",
+     "min_threshold": 35.0,
+     "name": "空气湿度",
+     "sim_max": 98.0,
+     "sim_min": 15.0,
+     "sim_mode": "random_walk",
+     "sim_step": 1.4,
+     "sim_value": 64.0,
+     "source_type": "ivs",
+     "unit": "%",
+     "value_type": "number",
+     "zone": "夏玉米核心示范田"
+    },
+    {
+     "builtin": true,
+     "chart_color": "#fb923c",
+     "chart_visible": false,
+     "dev_type": "0x32",
+     "enabled": true,
+     "field": "soil_temp",
+     "icon": "🌱",
+     "id": "ivs_soil_temp",
+     "ivs_addr": "*",
+     "max_threshold": 34.0,
+     "metric_key": "soil_temp",
+     "min_threshold": 12.0,
+     "name": "土壤温度",
+     "sim_max": 40.0,
+     "sim_min": 5.0,
+     "sim_mode": "random_walk",
+     "sim_step": 0.3,
+     "sim_value": 24.0,
+     "source_type": "ivs",
+     "unit": "°C",
+     "value_type": "number",
+     "zone": "夏玉米核心示范田"
+    },
+    {
+     "builtin": true,
+     "chart_color": "#10b981",
+     "chart_visible": true,
+     "dev_type": "0x32",
+     "enabled": true,
+     "field": "soil_hum",
+     "icon": "🏜️",
+     "id": "ivs_soil_hum",
+     "ivs_addr": "*",
+     "max_threshold": 80.0,
+     "metric_key": "soil_hum",
+     "min_threshold": 65.0,
+     "name": "土壤湿度",
+     "sim_max": 95.0,
+     "sim_min": 10.0,
+     "sim_mode": "random_walk",
+     "sim_step": 1.1,
+     "sim_value": 68.0,
+     "source_type": "ivs",
+     "unit": "%",
+     "value_type": "number",
+     "zone": "夏玉米核心示范田"
+    },
+    {
+     "builtin": true,
+     "chart_color": "#facc15",
+     "chart_visible": false,
+     "dev_type": "0x34",
+     "enabled": true,
+     "field": "value",
+     "icon": "☀️",
+     "id": "ivs_lux",
+     "ivs_addr": "*",
+     "max_threshold": null,
+     "metric_key": "lux",
+     "min_threshold": null,
+     "name": "光照强度",
+     "sim_max": 100000.0,
+     "sim_min": 200.0,
+     "sim_mode": "random_walk",
+     "sim_step": 1200.0,
+     "sim_value": 32000.0,
+     "source_type": "ivs",
+     "unit": "Lux",
+     "value_type": "number",
+     "zone": "夏玉米核心示范田"
+    },
+    {
+     "builtin": true,
+     "chart_color": "#a78bfa",
+     "chart_visible": false,
+     "dev_type": "0x33",
+     "enabled": true,
+     "field": "value",
+     "icon": "🌫️",
+     "id": "ivs_co2",
+     "ivs_addr": "*",
+     "max_threshold": 1500.0,
+     "metric_key": "co2",
+     "min_threshold": 300.0,
+     "name": "CO₂浓度",
+     "sim_max": 2000.0,
+     "sim_min": 300.0,
+     "sim_mode": "random_walk",
+     "sim_step": 15.0,
+     "sim_value": 435.0,
+     "source_type": "ivs",
+     "unit": "ppm",
+     "value_type": "number",
+     "zone": "夏玉米核心示范田"
+    },
+    {
+     "builtin": true,
+     "chart_color": "#60a5fa",
+     "chart_visible": false,
+     "dev_type": "0x3D",
+     "enabled": true,
+     "field": "value",
+     "icon": "🧪",
+     "id": "ivs_ph",
+     "ivs_addr": "*",
+     "max_threshold": 7.8,
+     "metric_key": "ph",
+     "min_threshold": 5.5,
+     "name": "PH值",
+     "sim_max": 10.0,
+     "sim_min": 4.0,
+     "sim_mode": "random_walk",
+     "sim_step": 0.1,
+     "sim_value": 7.0,
+     "source_type": "ivs",
+     "unit": "pH",
+     "value_type": "number",
+     "zone": "夏玉米核心示范田"
+    },
+    {
+     "builtin": true,
+     "chart_color": "#34d399",
+     "chart_visible": false,
+     "dev_type": "0x3C",
+     "enabled": true,
+     "field": "value",
+     "icon": "🧫",
+     "id": "ivs_nh3",
+     "ivs_addr": "*",
+     "max_threshold": 500.0,
+     "metric_key": "nh3",
+     "min_threshold": 0.0,
+     "name": "氨氮",
+     "sim_max": 500.0,
+     "sim_min": 0.0,
+     "sim_mode": "random_walk",
+     "sim_step": 2.0,
+     "sim_value": 100.0,
+     "source_type": "ivs",
+     "unit": "ppm",
+     "value_type": "number",
+     "zone": "夏玉米核心示范田"
+    },
+    {
+     "builtin": true,
+     "chart_color": "#fbbf24",
+     "chart_visible": false,
+     "dev_type": "0x43",
+     "enabled": true,
+     "field": "value",
+     "icon": "🧭",
+     "id": "ivs_pressure",
+     "ivs_addr": "*",
+     "max_threshold": 110.0,
+     "metric_key": "pressure",
+     "min_threshold": 80.0,
+     "name": "大气压力",
+     "sim_max": 120.0,
+     "sim_min": 0.0,
+     "sim_mode": "random_walk",
+     "sim_step": 0.5,
+     "sim_value": 10.0,
+     "source_type": "ivs",
+     "unit": "kPa",
+     "value_type": "number",
+     "zone": "夏玉米核心示范田"
+    },
+    {
+     "builtin": true,
+     "chart_color": "#f87171",
+     "chart_visible": false,
+     "dev_type": "0x51",
+     "enabled": true,
+     "field": "value",
+     "icon": "🔥",
+     "id": "ivs_flame",
+     "ivs_addr": "*",
+     "max_threshold": 1.0,
+     "metric_key": "flame",
+     "min_threshold": 0.0,
+     "name": "火焰",
+     "sim_max": 1,
+     "sim_min": 0,
+     "sim_mode": "manual",
+     "sim_step": 1,
+     "sim_value": 0,
+     "source_type": "ivs",
+     "unit": "",
+     "value_type": "boolean",
+     "zone": "夏玉米核心示范田"
+    },
+    {
+     "builtin": true,
+     "chart_color": "#c084fc",
+     "chart_visible": false,
+     "dev_type": "0x50",
+     "enabled": true,
+     "field": "value",
+     "icon": "👁️",
+     "id": "ivs_infrared",
+     "ivs_addr": "*",
+     "max_threshold": 1.0,
+     "metric_key": "infrared",
+     "min_threshold": 0.0,
+     "name": "红外热感",
+     "sim_max": 1,
+     "sim_min": 0,
+     "sim_mode": "manual",
+     "sim_step": 1,
+     "sim_value": 0,
+     "source_type": "ivs",
+     "unit": "",
+     "value_type": "boolean",
+     "zone": "夏玉米核心示范田"
+    }
+   ]
+  }
+ },
+ "compute_agronomic_indices#0": {
+  "ok": {
+   "pdi_risk": 33,
+   "pdi_status": "低风险平稳",
+   "vpd_kpa": null
+  }
+ },
+ "compute_agronomic_indices#1": {
+  "ok": {
+   "pdi_risk": 33,
+   "pdi_status": "低风险平稳",
+   "vpd_kpa": null
+  }
+ },
+ "compute_agronomic_indices#2": {
+  "ok": {
+   "pdi_risk": 33,
+   "pdi_status": "低风险平稳",
+   "vpd_kpa": null
+  }
+ },
+ "decode_frame#0": {
+  "error": "TypeError: decode_frame() takes 1 positional argument but 2 were given"
+ },
+ "decode_frame#1": {
+  "error": "TypeError: decode_frame() takes 1 positional argument but 2 were given"
+ },
+ "decode_frame#2": {
+  "error": "TypeError: decode_frame() takes 1 positional argument but 2 were given"
+ },
+ "decode_frame#3": {
+  "error": "TypeError: decode_frame() takes 1 positional argument but 2 were given"
+ },
+ "decode_frame#4": {
+  "error": "TypeError: decode_frame() takes 1 positional argument but 2 were given"
+ },
+ "encode_actuator_command#0": {
+  "error": "TypeError: encode_actuator_command() missing 2 required positional arguments: 'addr_int' and 'action'"
+ },
+ "encode_actuator_command#1": {
+  "error": "TypeError: encode_actuator_command() missing 2 required positional arguments: 'addr_int' and 'action'"
+ },
+ "encode_actuator_command#2": {
+  "error": "TypeError: encode_actuator_command() missing 2 required positional arguments: 'addr_int' and 'action'"
+ },
+ "encode_actuator_command#3": {
+  "error": "TypeError: encode_actuator_command() missing 2 required positional arguments: 'addr_int' and 'action'"
+ },
+ "encode_actuator_command#4": {
+  "error": "TypeError: encode_actuator_command() missing 2 required positional arguments: 'addr_int' and 'action'"
+ },
+ "encode_actuator_command#5": {
+  "error": "TypeError: encode_actuator_command() missing 2 required positional arguments: 'addr_int' and 'action'"
+ },
+ "encode_actuator_command#6": {
+  "error": "TypeError: encode_actuator_command() missing 2 required positional arguments: 'addr_int' and 'action'"
+ },
+ "evaluate_interlocks": {
+  "error": "TypeError: evaluate_interlocks() missing 2 required positional arguments: 'channel' and 'action'"
+ },
+ "format_type_hex": {
+  "ok": [
+   "0x00",
+   "0x01",
+   "0xFF",
+   "0xFF"
+  ]
+ },
+ "get_device_catalog": {
+  "ok": {
+   "actuators": [
+    {
+     "default_addr": "2001",
+     "description": "对应 IVS 4路继电器，支持独立控制 CH1~CH4 开关并保持其余通道状态",
+     "kind": "relay_group",
+     "label": "四路继电器控制组 (0x20)",
+     "supports_ivs": true,
+     "type_int": 32
+    },
+    {
+     "default_addr": "8001",
+     "description": "单路开关控制（ON/OFF）",
+     "kind": "smart_socket",
+     "label": "智能插座开关 (0x80)",
+     "supports_ivs": true,
+     "type_int": 128
+    },
+    {
+     "default_addr": "1001",
+     "description": "显示 4 位数字（0000~9999）与指示灯，可绑定实时传感器自动同步数值",
+     "kind": "digital_tube",
+     "label": "数码管显示牌 (0x10)",
+     "supports_ivs": true,
+     "type_int": 16
+    },
+    {
+     "default_addr": "B001",
+     "description": "支持开 (OPEN)、停 (STOP)、关 (CLOSE) 三态控制",
+     "kind": "electric_curtain",
+     "label": "通用三态电动执行机构 (0xB0)",
+     "supports_ivs": true,
+     "type_int": 176
+    },
+    {
+     "default_addr": "A001",
+     "description": "支持布防 (ARM) / 撤防 (DISARM)",
+     "kind": "door_alarm",
+     "label": "门磁报警器 (0xA0)",
+     "supports_ivs": true,
+     "type_int": 160
+    },
+    {
+     "default_addr": "",
+     "description": "无需 IVS 硬件节点，通过 MQTT 实时同步状态，用于新设备原型验证",
+     "kind": "virtual_switch",
+     "label": "虚拟仿真执行器 (软件模拟)",
+     "supports_ivs": false,
+     "type_int": null
+    }
+   ],
+   "ivs_sensors": [
+    {
+     "category": "农业气象",
+     "default_addr": "06",
+     "dev_type": "0x31",
+     "fields": [
+      {
+       "field": "air_temp",
+       "icon": "🌡️",
+       "label": "空气温度",
+       "type": "number",
+       "unit": "°C"
+      },
+      {
+       "field": "air_hum",
+       "icon": "💧",
+       "label": "空气湿度",
+       "type": "number",
+       "unit": "%"
+      }
+     ],
+     "label": "农业采集器 · 空气温湿度"
+    },
+    {
+     "category": "土壤墒情",
+     "default_addr": "06",
+     "dev_type": "0x32",
+     "fields": [
+      {
+       "field": "soil_temp",
+       "icon": "🌱",
+       "label": "土壤温度",
+       "type": "number",
+       "unit": "°C"
+      },
+      {
+       "field": "soil_hum",
+       "icon": "🏜️",
+       "label": "土壤湿度",
+       "type": "number",
+       "unit": "%"
+      }
+     ],
+     "label": "农业采集器 · 土壤温湿度"
+    },
+    {
+     "category": "农业气象",
+     "default_addr": "06",
+     "dev_type": "0x33",
+     "fields": [
+      {
+       "field": "value",
+       "icon": "🌫️",
+       "label": "CO₂浓度",
+       "type": "number",
+       "unit": "ppm"
+      }
+     ],
+     "label": "农业采集器 · CO₂浓度"
+    },
+    {
+     "category": "农业气象",
+     "default_addr": "06",
+     "dev_type": "0x34",
+     "fields": [
+      {
+       "field": "value",
+       "icon": "☀️",
+       "label": "光照强度",
+       "type": "number",
+       "unit": "Lux"
+      }
+     ],
+     "label": "农业采集器 · 光照强度"
+    },
+    {
+     "category": "环境监测",
+     "default_addr": "01",
+     "dev_type": "0x30",
+     "fields": [
+      {
+       "field": "temp",
+       "icon": "🌡️",
+       "label": "环境温度",
+       "type": "number",
+       "unit": "°C"
+      },
+      {
+       "field": "hum",
+       "icon": "💧",
+       "label": "环境湿度",
+       "type": "number",
+       "unit": "%"
+      }
+     ],
+     "label": "通用温湿度传感器 (0x30)"
+    },
+    {
+     "category": "环境监测",
+     "default_addr": "01",
+     "dev_type": "0x43",
+     "fields": [
+      {
+       "field": "value",
+       "icon": "🧭",
+       "label": "大气压力",
+       "type": "number",
+       "unit": "kPa"
+      }
+     ],
+     "label": "大气压力传感器 (0x43)"
+    },
+    {
+     "category": "水质监测",
+     "default_addr": "01",
+     "dev_type": "0x3C",
+     "fields": [
+      {
+       "field": "value",
+       "icon": "🧫",
+       "label": "氨氮",
+       "type": "number",
+       "unit": "ppm"
+      }
+     ],
+     "label": "氨氮传感器 (0x3C)"
+    },
+    {
+     "category": "水质监测",
+     "default_addr": "01",
+     "dev_type": "0x3D",
+     "fields": [
+      {
+       "field": "value",
+       "icon": "🧪",
+       "label": "PH值",
+       "type": "number",
+       "unit": "pH"
+      }
+     ],
+     "label": "PH值传感器 (0x3D)"
+    },
+    {
+     "category": "水质监测",
+     "default_addr": "01",
+     "dev_type": "0x3A",
+     "fields": [
+      {
+       "field": "value",
+       "icon": "🌡️",
+       "label": "水温",
+       "type": "number",
+       "unit": "°C"
+      }
+     ],
+     "label": "水温传感器 (0x3A)"
+    },
+    {
+     "category": "植株状态",
+     "default_addr": "01",
+     "dev_type": "0x45",
+     "fields": [
+      {
+       "field": "value",
+       "icon": "📐",
+       "label": "倒伏角度",
+       "type": "number",
+       "unit": "°"
+      }
+     ],
+     "label": "角度传感器 (0x45)"
+    },
+    {
+     "category": "工程测控",
+     "default_addr": "01",
+     "dev_type": "0x46",
+     "fields": [
+      {
+       "field": "value",
+       "icon": "🚪",
+       "label": "闸门开度",
+       "type": "number",
+       "unit": "mm"
+      }
+     ],
+     "label": "位移传感器 (0x46)"
+    },
+    {
+     "category": "工程测控",
+     "default_addr": "01",
+     "dev_type": "0x48",
+     "fields": [
+      {
+       "field": "value",
+       "icon": "⚖️",
+       "label": "肥桶余量",
+       "type": "number",
+       "unit": "g"
+      }
+     ],
+     "label": "拉压力传感器 (0x48)"
+    },
+    {
+     "category": "泵工况",
+     "default_addr": "01",
+     "dev_type": "0x62",
+     "fields": [
+      {
+       "field": "value",
+       "icon": "🌀",
+       "label": "转速",
+       "type": "number",
+       "unit": "rpm"
+      }
+     ],
+     "label": "光电编码器转速 (0x62)"
+    },
+    {
+     "category": "边界安防",
+     "default_addr": "01",
+     "dev_type": "0x70",
+     "fields": [
+      {
+       "field": "value",
+       "icon": "🚧",
+       "label": "光栅",
+       "type": "boolean",
+       "unit": ""
+      }
+     ],
+     "label": "红外对射光栅 (0x70)"
+    },
+    {
+     "category": "安全",
+     "default_addr": "01",
+     "dev_type": "0xCA",
+     "fields": [
+      {
+       "field": "value",
+       "icon": "🛑",
+       "label": "急停",
+       "type": "boolean",
+       "unit": ""
+      }
+     ],
+     "label": "紧急停泵按钮 (0xCA)"
+    },
+    {
+     "category": "环境监测",
+     "default_addr": "01",
+     "dev_type": "0x44",
+     "fields": [
+      {
+       "field": "value",
+       "icon": "💨",
+       "label": "PM2.5",
+       "type": "number",
+       "unit": "ug/m³"
+      }
+     ],
+     "label": "PM2.5 空气质量传感器 (0x44)"
+    },
+    {
+     "category": "灌溉水箱",
+     "default_addr": "01",
+     "dev_type": "0x49",
+     "fields": [
+      {
+       "field": "value",
+       "icon": "🌊",
+       "label": "液位高度",
+       "type": "number",
+       "unit": "mm"
+      }
+     ],
+     "label": "超声波液位传感器 (0x49)"
+    },
+    {
+     "category": "环境监测",
+     "default_addr": "01",
+     "dev_type": "0x4A",
+     "fields": [
+      {
+       "field": "value",
+       "icon": "🔥",
+       "label": "热偶温度",
+       "type": "number",
+       "unit": "°C"
+      }
+     ],
+     "label": "热偶温度传感器 (0x4A)"
+    },
+    {
+     "category": "环境监测",
+     "default_addr": "01",
+     "dev_type": "0x55",
+     "fields": [
+      {
+       "field": "value",
+       "icon": "🔆",
+       "label": "光照度",
+       "type": "number",
+       "unit": "Lux"
+      }
+     ],
+     "label": "光敏电阻传感器 (0x55)"
+    },
+    {
+     "category": "工程测控",
+     "default_addr": "01",
+     "dev_type": "0x41",
+     "fields": [
+      {
+       "field": "value",
+       "icon": "📏",
+       "label": "测距值",
+       "type": "number",
+       "unit": "mm"
+      }
+     ],
+     "label": "激光测距传感器 (0x41)"
+    },
+    {
+     "category": "安防预警",
+     "default_addr": "01",
+     "dev_type": "0x40",
+     "fields": [
+      {
+       "field": "value",
+       "icon": "🚨",
+       "label": "烟雾告警",
+       "type": "boolean",
+       "unit": ""
+      }
+     ],
+     "label": "烟雾传感器 (0x40)"
+    },
+    {
+     "category": "安防预警",
+     "default_addr": "01",
+     "dev_type": "0x51",
+     "fields": [
+      {
+       "field": "value",
+       "icon": "🔥",
+       "label": "火焰告警",
+       "type": "boolean",
+       "unit": ""
+      }
+     ],
+     "label": "火焰传感器 (0x51)"
+    },
+    {
+     "category": "安防预警",
+     "default_addr": "01",
+     "dev_type": "0x50",
+     "fields": [
+      {
+       "field": "value",
+       "icon": "👁️",
+       "label": "红外触发",
+       "type": "boolean",
+       "unit": ""
+      }
+     ],
+     "label": "人体红外传感器 (0x50)"
+    },
+    {
+     "category": "安防预警",
+     "default_addr": "01",
+     "dev_type": "0x63",
+     "fields": [
+      {
+       "field": "value",
+       "icon": "🔊",
+       "label": "声音触发",
+       "type": "boolean",
+       "unit": ""
+      }
+     ],
+     "label": "声音传感器 (0x63)"
+    },
+    {
+     "category": "安防预警",
+     "default_addr": "01",
+     "dev_type": "0x60",
+     "fields": [
+      {
+       "field": "value",
+       "icon": "📳",
+       "label": "震动触发",
+       "type": "boolean",
+       "unit": ""
+      }
+     ],
+     "label": "震动传感器 (0x60)"
+    }
+   ],
+   "virtual_templates": [
+    {
+     "icon": "🌧️",
+     "metric_key": "sim_rain_mm",
+     "name": "模拟降雨强度",
+     "sim_max": 50.0,
+     "sim_min": 0.0,
+     "sim_mode": "manual",
+     "sim_step": 1.0,
+     "sim_value": 0.0,
+     "unit": "mm/h",
+     "zone": "气象模拟"
+    },
+    {
+     "icon": "🧪",
+     "metric_key": "sim_soil_ph",
+     "name": "模拟土壤酸碱度 (pH)",
+     "sim_max": 8.5,
+     "sim_min": 4.5,
+     "sim_mode": "random_walk",
+     "sim_step": 0.1,
+     "sim_value": 6.8,
+     "unit": "pH",
+     "zone": "土壤模拟"
+    },
+    {
+     "icon": "🚰",
+     "metric_key": "sim_tank_pct",
+     "name": "模拟储水罐液位",
+     "sim_max": 100.0,
+     "sim_min": 0.0,
+     "sim_mode": "manual",
+     "sim_step": 2.0,
+     "sim_value": 80.0,
+     "unit": "%",
+     "zone": "灌溉模拟"
+    },
+    {
+     "icon": "🍃",
+     "metric_key": "sim_wind_ms",
+     "name": "模拟田间风速",
+     "sim_max": 15.0,
+     "sim_min": 0.0,
+     "sim_mode": "sine",
+     "sim_step": 1.5,
+     "sim_value": 2.5,
+     "unit": "m/s",
+     "zone": "气象模拟"
+    }
+   ]
+  }
+ },
+ "mask_runtime_config": {
+  "ok": {
+   "llm": {
+    "api_base": "https://api.deepseek.com/v1",
+    "api_key_masked": "sk-a****mnop",
+    "has_api_key": true,
+    "model": "deepseek-chat",
+    "provider": "deepseek"
+   },
+   "mqtt": {
+    "password": "secret"
+   }
+  }
+ },
+ "mqtt_reason_text": {
+  "ok": [
+   "0",
+   "5",
+   "unknown"
+  ]
+ },
+ "parse_ivs_address('')": {
+  "error": "ValueError: 设备地址不能为空"
+ },
+ "parse_ivs_address('10.0.0.5')": {
+  "error": "ValueError: invalid literal for int() with base 16: '10.0.0.5'"
+ },
+ "parse_ivs_address('192.168.56.1:4000')": {
+  "error": "ValueError: invalid literal for int() with base 16: '192.168.56.1:4000'"
+ },
+ "parse_ivs_address('bad')": {
+  "ok": 173
+ },
+ "parse_ivs_address('localhost:4000')": {
+  "error": "ValueError: invalid literal for int() with base 16: 'localhost:4000'"
+ },
+ "parse_relay_address": {
+  "error": "ValueError: invalid literal for int() with base 16: '2003:0x1234'"
+ },
+ "sanitize_digital_tube_text": {
+  "ok": "0012"
+ }
+}
